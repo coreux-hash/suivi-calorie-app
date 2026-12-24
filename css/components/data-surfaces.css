@@ -2,63 +2,16 @@
    4) TABLES / WRAPPERS
    ====================================================== */
 .meals-wrap{ overflow-x:auto; -webkit-overflow-scrolling:touch; width:100%; max-width:100%; }
-.meals-wrap table.wide-table{
-  width: max-content;
-  min-width: 600px;
-  table-layout: fixed;
-}
 
 /* colonnes wide-table */
-.meals-wrap table.wide-table th:nth-child(1),
-.meals-wrap table.wide-table td:nth-child(1){ width: 70px; }
-
-.meals-wrap table.wide-table th:nth-child(2),
-.meals-wrap table.wide-table td:nth-child(2){ width: 50px; }
-
-.meals-wrap table.wide-table th:nth-child(3),
-.meals-wrap table.wide-table td:nth-child(3),
-.meals-wrap table.wide-table th:nth-child(4),
-.meals-wrap table.wide-table td:nth-child(4),
-.meals-wrap table.wide-table th:nth-child(5),
-.meals-wrap table.wide-table td:nth-child(5){ width: 50px; }
-
-.meals-wrap table.wide-table th:nth-child(6),
-.meals-wrap table.wide-table td:nth-child(6){ width: 20px; }
 
 .meals-wrap th, .meals-wrap td{ white-space: nowrap; }
 .meals-wrap td{ min-width:0; }
 .meals-wrap td input{ width:100%; min-width:0; box-sizing:border-box; }
 
 /* Historique */
-.history-table{ table-layout: fixed; }
 
 /* colonnes history-table */
-.history-table th:nth-child(1),
-.history-table td:nth-child(1){ width: 110px; }
-
-.history-table th:nth-child(2),
-.history-table td:nth-child(2){ width: 80px; }
-
-.history-table th:nth-child(3),
-.history-table td:nth-child(3){ width: 90px; }
-
-.history-table th:nth-child(4),
-.history-table td:nth-child(4){ width: 120px; }
-
-.history-table th:nth-child(5),
-.history-table td:nth-child(5){ width: 160px; }
-
-.history-table th:nth-child(6),
-.history-table td:nth-child(6){ width: 90px; }
-
-.history-table th:nth-child(7),
-.history-table td:nth-child(7){ width: 100px; }
-
-.history-table th:nth-child(8),
-.history-table td:nth-child(8){ width: 70px; }
-
-.history-table th:nth-child(9),
-.history-table td:nth-child(9){ width: 90px; }
 
 /* ======================================================
    HISTORIQUE V2 — CALENDRIER + SIDEBAR
@@ -92,14 +45,9 @@
 }
 .histCalendarGrid{ display:grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .calDay{
-  position:relative;
-  min-height: 0;
   aspect-ratio: 1 / 1.05; /* quasi-carré (un peu plus haut) */
   border-radius: 14px;
   border:1px solid rgba(255,255,255,.10);
-  background: rgba(0,0,0,.12);
-  padding: 10px;
-  cursor:pointer;
   text-align:left;
   color: var(--text);
 }
@@ -107,7 +55,6 @@
 /* Nolio-like strict (Option B) : pas de KPI dans les cases.
    - archivé : fond léger
    - filled : halo vert (box-shadow, ne change pas la géométrie) */
-.calDay.is-past{ background: rgba(255,255,255,.04); }
 .calDay.is-filled{
   box-shadow:
     0 0 0 1px rgba(90,220,170,.28),
@@ -127,31 +74,9 @@
   opacity:.55;
 }
 .calDay.is-filled::after{
-  background: rgba(90,220,170,.95);
   opacity:1;
-  box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 0 10px rgba(90,220,170,.35);
 }
-
-.calDay:hover{ background: rgba(255,255,255,.06); }
 .calDay:active{ transform: translateY(1px); }
-.calDay.is-out{ opacity:.45; }
-.calDay.is-selected{
-  outline: 2px solid rgba(124,92,255,.45);
-  box-shadow: 0 0 0 5px rgba(124,92,255,.12);
-}
-.calDay.is-empty{
-  cursor: default;
-  opacity: .65;
-}
-.calDay.is-empty:hover{ background: rgba(0,0,0,.12); }
-@media (max-width: 560px){
-  .histCalendarWrap{ padding: 8px; }
-  .histCalendarGrid{ gap: 6px; }
-  .histCalendarDow{ gap: 6px; font-size:.75rem; }
-  .calDay{ padding: 6px; border-radius: 12px; min-height: 0; aspect-ratio: 1 / 1; }
-  .calNum{ font-size:.85rem; }
-}
-.calNum{ font-weight:900; font-size:.95rem; opacity:.92; }
 
 
 .histSidebar{ display:block; }
@@ -164,9 +89,6 @@
   top: 12px;
   overflow: auto;
   padding-right: 4px;
-}
-@media (max-width: 880px){
-  .histSidebar{ position: static; max-height: none; overflow: visible; padding-right: 0; }
 }
 
 .histSideStack{ display:flex; flex-direction:column; gap:10px; }
@@ -348,9 +270,6 @@
   grid-template-columns: repeat(3, minmax(0,1fr));
 }
 .accTile{
-  border:1px solid rgba(255,255,255,.08);
-  background: rgba(0,0,0,.10);
-  border-radius: 14px;
   padding: 10px;
 }
 .accTile label{ display:block; font-weight:900; margin-bottom:6px; }
@@ -390,15 +309,9 @@
 
   .calDay{
     min-width:0;
-    min-height:64px;
-    padding:8px;
     border-radius:12px;
     aspect-ratio: 1 / 1;
   }
-  .calNum{ font-size:.88rem; }
-  .calLine1 .k{ font-size:.86rem; }
-  .calLine2{ font-size:.78rem; }
-  .calEmpty{ padding:6px 7px; border-radius:11px; font-size:.78rem; }
 
   .pill{ padding:5px 7px; border-radius:11px; font-size:.76rem; }
   .calDay .pill:nth-of-type(2){ display:none; }
@@ -428,92 +341,29 @@
    ====================================================== */
 .calDay{
   min-height: 0;
-  padding: 8px;
-  display:flex;
   flex-direction:column;
-  justify-content:space-between;
   gap:6px;
 }
 .calNum{
   font-weight:950;
   font-size:.92rem;
-  opacity:.92;
 }
-.calEmpty{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  width:100%;
-  margin-top:auto;
-  padding: 5px 6px;
-  border-radius: 12px;
-  border:1px dashed rgba(255,255,255,.14);
-  background: rgba(255,255,255,.03);
-  color: rgba(255,255,255,.65);
-  font-weight:850;
-}
-.calLine1{
-  display:flex;
-  align-items:baseline;
-  justify-content:space-between;
-  gap:8px;
-  font-weight:950;
-}
-.calLine1 .k{ font-size:.92rem; }
-.calLine1 .d{ font-size:.86rem; opacity:.9; }
-.calLine2{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  font-weight:850;
-  font-size:.78rem;
-  opacity:.92;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-.calIcon{ opacity:.9; }
-.calSub{ opacity:.82; font-weight:800; }
 
 /* table-wrap (défini 2 fois dans ton CSS : on le garde tel quel) */
 .table-wrap{
-  overflow-x:auto;
   -webkit-overflow-scrolling:touch;
   width:100%;
-  border-radius: 16px;
 }
 
-table{width:100%;border-collapse:collapse;margin-top:.5rem;background: rgba(0,0,0,.12)}
+table{width:100%;margin-top:.5rem;background: rgba(0,0,0,.12)}
 th,td{
   border:1px solid rgba(255,255,255,.10);
   padding:.55rem;
   text-align:center
 }
-th{
-  background: rgba(255,255,255,.08);
-  color: rgba(255,255,255,.88);
-}
 .td-left{text-align:left}
 
 /* Table scroll générique */
-.table-scroll{
-  overflow-x:auto;
-  -webkit-overflow-scrolling:touch;
-  width:100%;
-  max-width:100%;
-}
-.table-scroll table{
-  min-width:720px;
-  table-layout:fixed;
-}
-.table-scroll th,
-.table-scroll td{ white-space:nowrap; }
-.table-scroll td{ min-width:0; }
-.table-scroll td input{
-  width:100%;
-  min-width:0;
-  box-sizing:border-box;
-}
 
 /* ======================================================
    6) NOTICE / WARN BLOCKS
@@ -527,10 +377,9 @@ th{
 }
 .notice--warn{background: var(--warn); border-color: var(--warn-b)}
 .notice--ok{background: var(--ok); border-color: var(--ok-b)}
-.notice--bad{background: var(--bad); border-color: var(--bad-b)}
 .noticeTitle{font-weight:850;margin-bottom:.25rem}
-.notice p{margin:.25rem 0;color: rgba(255,255,255,.88)}
-.notice ul{margin:.35rem 0 0; padding-left:1.1rem; color: rgba(255,255,255,.85)}
+.notice p{color: rgba(255,255,255,.88)}
+.notice ul{ color: rgba(255,255,255,.85)}
 .notice li{margin:.15rem 0}
 
 /* Bonus lisibilité messages 7j */
@@ -541,108 +390,18 @@ th{
 
 
 /* Notice compacte déroulante — visible sur tous les espaces */
-details.notice.notice--compact{
-  padding:.7rem .9rem;
-}
-details.notice.notice--compact > summary{
-  list-style:none;
-  cursor:pointer;
-}
-details.notice.notice--compact > summary::-webkit-details-marker{
-  display:none;
-}
-.noticeCompactSummary::marker{
-  content:"";
-}
-.noticeCompactSummary::before{
-  content:none !important;
-  display:none !important;
-}
-.noticeCompactHead{
-  display:flex;
-  align-items:flex-start;
-  justify-content:space-between;
-  gap:.75rem;
-}
-.noticeCompactHead .noticeTitle{
-  margin:0;
-}
-.noticeCompactToggle{
-  flex:0 0 auto;
-  display:inline-flex;
-  align-items:center;
-  gap:.35rem;
-  font-size:.78rem;
-  font-weight:800;
-  color:rgba(255,255,255,.84);
-  white-space:nowrap;
-}
-.noticeCompactToggle::before{
-  content:"▾";
-  font-size:.78rem;
-  line-height:1;
-}
-.noticeCompactToggle__open{
-  display:none;
-}
-.noticeCompactPreview{
-  display:grid;
-  gap:.22rem;
-  margin-top:.35rem;
-  padding-right:1.35rem;
-}
-.noticeCompactPreview p,
-.noticeCompactBody p{
-  margin:0;
-}
-.noticeCompactBody{
-  display:none;
-  margin-top:.35rem;
-}
-details.notice.notice--compact[open] .noticeCompactToggle::before{
-  content:"▴";
-}
-details.notice.notice--compact[open] .noticeCompactToggle__closed,
-details.notice.notice--compact[open] .noticeCompactPreview{
-  display:none;
-}
-details.notice.notice--compact[open] .noticeCompactToggle__open{
-  display:inline;
-}
-details.notice.notice--compact[open] .noticeCompactBody{
-  display:block;
-}
-@media (max-width: 640px){
-  details.notice.notice--compact{
-    padding:.65rem .8rem;
-  }
-  .noticeCompactHead{
-    gap:.55rem;
-  }
-  .noticeCompactToggle{
-    font-size:.72rem;
-  }
-  .noticeCompactPreview{
-    gap:.18rem;
-    padding-right:0;
-  }
-}
 
 /* v25.0 — Recherche d'ingrédients NutriApp (onglet « L'étiquette », desktop et mobile). */
-.nutriSearch{position:relative;margin:.6rem 0 .2rem}
 /* v25.6 : champ « Ce que tu as mangé » placé dans la carte de l'onglet ouvert (déplacé par phase6-meal-suggest.js). */
 .mealNameSlot{position:relative;margin:.6rem 0 .2rem}.mealNameSlot:empty{display:none}
 .mealNameBlock input{width:100%}
 body:has(#mealModeQuick.is-active) #mealNameInfo{display:none}
-.nutriSearch[hidden]{display:none}
-.nutriSearch input{width:100%}
 .nutriResults{list-style:none;margin:.35rem 0 0;padding:.25rem;border:1px solid var(--border);border-radius:12px;background:rgba(10,14,28,.96);max-height:16rem;overflow:auto}
 .nutriResults[hidden]{display:none}
 .nutriResult{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:.6rem;padding:.55rem .65rem;border:0;border-radius:10px;background:transparent;color:var(--text);text-align:left;font-weight:600}
 .nutriResult:hover,.nutriResult:focus-visible{background:rgba(124,92,255,.18)}
 .nutriResult strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nutriResult small{flex:0 0 auto;color:var(--muted);font-weight:500}
-.nutriResults__empty{padding:.55rem .65rem;font-size:.9rem}
 
 /* v25.5 — Suggestions sous « Ce que tu as mangé » : origine affichée sur chaque ligne. */
 .mealSuggest{position:relative;z-index:5}
