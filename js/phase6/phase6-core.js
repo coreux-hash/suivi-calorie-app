@@ -42,8 +42,8 @@
         diabetesEnabled: 'diabEnabled'
       },
       storageKeys: {
-        profiles: typeof global.PROFILES_KEY !== 'undefined' ? global.PROFILES_KEY : 'secheapp.profiles.v1',
-        activeProfile: typeof global.ACTIVE_PROFILE_KEY !== 'undefined' ? global.ACTIVE_PROFILE_KEY : 'secheapp.activeProfile.v1'
+        profiles: typeof global.PROFILES_KEY !== 'undefined' ? global.PROFILES_KEY : AppStorage.keys.profiles,
+        activeProfile: typeof global.ACTIVE_PROFILE_KEY !== 'undefined' ? global.ACTIVE_PROFILE_KEY : AppStorage.keys.activeProfile
       },
       normalizeDate(dateStr){
         const next = String(dateStr || '').slice(0,10);
@@ -92,14 +92,14 @@
         return normalized;
       },
       getActiveProfile(){
-        const fromStore = localStorage.getItem(this.storageKeys.activeProfile) || '';
+        const fromStore = AppStorage.get(this.storageKeys.activeProfile) || '';
         const fromSelect = this.getValue(this.controls.activeProfile, '');
         return String(fromStore || fromSelect || '').trim();
       },
       setActiveProfile(profileId, options = {}){
         const next = String(profileId || '').trim();
         if (!next) return this.getActiveProfile();
-        localStorage.setItem(this.storageKeys.activeProfile, next);
+        AppStorage.set(this.storageKeys.activeProfile, next);
         if (options.syncSelect !== false) this.syncProfileSelect(next);
         return next;
       },
@@ -108,12 +108,12 @@
         if (!profiles.length) {
           profiles = [{ id:'default', label:'default' }];
           this.saveProfiles(profiles);
-          writeJsonStorage('secheapp.default.loadOnboarding.v1', {
+          writeJsonStorage(AppStorage.keys.loadOnboarding('default'), {
             audience:'new',
             stage:'seed',
             updatedAt:new Date().toISOString()
           });
-          try { sessionStorage.setItem('secheapp.default.loadOnboarding.v1.newSession', '1'); } catch(_) {}
+          try { sessionStorage.setItem(AppStorage.keys.loadOnboardingSession('default'), '1'); } catch(_) {}
         }
         const active = this.getActiveProfile() || profiles[0]?.id || 'default';
         this.setActiveProfile(active, { syncSelect:false });
@@ -155,11 +155,11 @@
       },
       getDaysKey(profileId){
         const id = String(profileId || this.getActiveProfile() || 'default').trim() || 'default';
-        return `secheapp.${id}.days.v6`;
+        return AppStorage.keys.days(id);
       },
       getSettingsKey(profileId){
         const id = String(profileId || this.getActiveProfile() || 'default').trim() || 'default';
-        return `secheapp.${id}.settings.v2`;
+        return AppStorage.keys.settings(id);
       },
       snapshot(){
         return {

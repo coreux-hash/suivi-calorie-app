@@ -1,10 +1,9 @@
 /* Mobile daily surface. It ports existing DOM nodes only: data, persistence and calculation stay legacy-owned. */
 (function mobileDailySurface(global, doc){
   'use strict';
-  const BREAKPOINT = '(max-width: 860px)';
   const $ = (id) => doc.getElementById(id);
   const qa = (selector) => Array.from(doc.querySelectorAll(selector));
-  const media = global.matchMedia(BREAKPOINT);
+  const media = global.Viewport.list('mobile');
   let activeView = 'today';
   let syncTimer = null;
   let activeAction = 'spend';
@@ -21,19 +20,22 @@
   };
 
   const PORTS = [
-    { selector: '.phase1PulseCard--spendEdit', mobile: 'mobileDailySpendSlot', desktop: '.phase1PulseGrid' },
+    { selector: '.phase1PulseCard--spendEdit', mobile: 'mobileDailySpendSlot', desktop: '#journalSpend' },
     { selector: '.phase2JournalPanel--meals', mobile: 'mobileDailyMealsSlot', desktop: '.phase2Grid--journal' },
-    { selector: '#mealsTableWrap', mobile: 'mobileDailyMealsHistorySlot', desktop: '#mealsTableDesktopSlot' },
     { selector: '.phase2JournalPanel--activity', mobile: 'mobileDailyActivitySlot', desktop: '.phase2Grid--journal' },
     { selector: '.phase2JournalPanel--sleep', mobile: 'mobileDailyMoreSlot', desktop: '.phase2Grid--journal' },
     { selector: '.phase2JournalPanel--metrics', mobile: 'mobileDailyMoreSlot', desktop: '.phase2Grid--journal' },
     { selector: '.phase2JournalPanel--diabetes', mobile: 'mobileDailyMoreSlot', desktop: '.phase2Grid--journal' },
-    { selector: '#historyMainPanel', mobile: 'mobileDailyHistoryMainSlot', desktop: '.phase2Grid--history .phase2MainCol' },
-    { selector: '#playfulTrajectoryPanel', mobile: 'mobileDailyHistoryPlayfulSlot', desktop: '.phase2Screen[data-tabsection="history"]' },
-    { selector: '#playfulBadgesPanel', mobile: 'mobileDailyHistoryPlayfulSlot', desktop: '.phase2Screen[data-tabsection="history"]' },
+    /* v26.4 : Historique en deux zones. Analyse = semaine, tendances, poids, activité et charge ;
+       Archives = calendrier et jour choisi, glycémie du jour, badges. Chaque panneau a son hôte :
+       l'ordre ne dépend plus de l'ordre des appendChild après un aller-retour mobile/ordinateur. */
+    { selector: '#playfulTrajectoryPanel', mobile: 'mobileDailyHistorySummarySlot', desktop: '#historyAnalysisSummaryHost' },
     { selector: '#historyTrendPanel', mobile: 'mobileDailyHistoryMoreSlot', desktop: '.phase2HistoryRail' },
     { selector: '#historyHealthPanel', mobile: 'mobileDailyHistoryMoreSlot', desktop: '.phase2HistoryRail' },
-    { selector: '#historyDiabPanel', mobile: 'mobileDailyHistoryMoreSlot', desktop: '.phase2HistoryRail' },
+    { selector: '#historyActivityPanel', mobile: 'mobileDailyHistoryActivitySlot', desktop: '#historyAnalysisZone' },
+    { selector: '#historyMainPanel', mobile: 'mobileDailyHistoryMainSlot', desktop: '.phase2Grid--history .phase2MainCol' },
+    { selector: '#historyDiabPanel', mobile: 'mobileDailyHistoryDiabSlot', desktop: '#historyArchiveDiabHost' },
+    { selector: '#playfulBadgesPanel', mobile: 'mobileDailyHistoryPlayfulSlot', desktop: '#historyArchiveBadgesHost' },
     { selector: '.phase2Grid--settings', mobile: 'mobileDailySettingsSlot', desktop: '.phase2Screen[data-tabsection="settings"]' }
   ];
 
@@ -152,7 +154,7 @@
 
   /* v23.5 : carte « Montre et dépense » — libellés courts et aides masquées sur mobile,
      libellés d'origine restaurés au retour desktop. */
-  const MOBILE_SHORT_LABELS = { watchBrand:'Ta montre', errMode:'Marge', montre:'Kcal / jour', errPct:'Marge (%)' };
+  const MOBILE_SHORT_LABELS = { watchBrand:'Ta montre', errMode:'Marge', watchDefault:'Défaut (kcal)', errPct:'Marge (%)' };
   function shortenWatchLabels(isMobile){
     Object.entries(MOBILE_SHORT_LABELS).forEach(([id, short]) => {
       const control = $(id);
@@ -171,37 +173,6 @@
       if (hint.querySelector('.info-dot')) return;
       hint.classList.toggle('mobileWatchHint', isMobile);
     });
-  }
-
-  /* v23 (D1) : la surface mobile ignore le mode d'affichage Simple/Sportif/Expert
-     pour ses cartes de saisie. #sportCard et #sleepCard portent data-um="sport"
-     (masqués hors Sportif/Expert par visibility.css) ; on neutralise l'attribut
-     pendant le portage mobile et on le restaure au retour desktop. */
-  const MOBILE_UNGATED_CARDS = ['sportCard', 'sleepCard'];
-  /* Seconde garde legacy : le registre de navigation (phase6SyncShellPanels,
-     legacy-shell-observers.js) pose .hidden/aria-hidden sur ces panneaux hors
-     mode Sportif. Le mécanisme reste intact ; sur mobile on annule son effet
-     sur ces deux panneaux seulement, et on le laisse rejouer au retour desktop. */
-  const MOBILE_UNGATED_PANELS = ['.phase2JournalPanel--activity', '.phase2JournalPanel--sleep'];
-  let panelGateObserver = null;
-  function revealMobilePanel(panel){
-    if (!panel) return;
-    if (panel.classList.contains('hidden')) panel.classList.remove('hidden');
-    if (panel.getAttribute('aria-hidden') === 'true') panel.setAttribute('aria-hidden', 'false');
-  }
-  function ungateMobileCards(){
-    MOBILE_UNGATED_CARDS.forEach((id) => setMobileUseMode($(id), 'mobile'));
-    const panels = MOBILE_UNGATED_PANELS.map((selector) => doc.querySelector(selector)).filter(Boolean);
-    panels.forEach(revealMobilePanel);
-    if (!panelGateObserver && panels.length) {
-      panelGateObserver = new MutationObserver((records) => records.forEach((record) => revealMobilePanel(record.target)));
-      panels.forEach((panel) => panelGateObserver.observe(panel, { attributes:true, attributeFilter:['class', 'aria-hidden'] }));
-    }
-  }
-  function regateMobileCards(){
-    if (panelGateObserver) { panelGateObserver.disconnect(); panelGateObserver = null; }
-    MOBILE_UNGATED_CARDS.forEach((id) => restoreMobileUseMode($(id)));
-    try { if (typeof global.phase6SyncShellAvailability === 'function') global.phase6SyncShellAvailability(); } catch (_) { }
   }
 
   /* v23 (D2) : bouton « Confirmer » 1 tap dans la carte Dépense. Il rejoue le
@@ -243,7 +214,7 @@
     const raw = Number($('todaySpendEdit')?.value);
     /* #flow_spendKcal = dépense ajustée écrite par le moteur à chaque recalcul, journée
        sauvegardée ou non (#p1TodaySpend retombe sur la valeur brute hors journée saisie). */
-    const retained = Number((text('flow_spendKcal').match(/\d+/) || [])[0]);
+    const retained = global.dayBalance?.montreAdjusted;
     if (!(raw > 0) || !(retained > 0)) { el.hidden = true; return; }
     el.hidden = false;
     if (Math.round(retained) === Math.round(raw)) {
@@ -253,8 +224,8 @@
     const pct = Number($('errPct')?.value) || 0;
     const mode = $('errMode')?.value;
     const modalText = mode === 'optimistic'
-      ? `Ta montre dit ${Math.round(raw)} kcal. Tu as choisi d’en ajouter ${pct} % : l’app retient ${Math.round(retained)} kcal, et c’est ce chiffre qui fixe ta cible du jour.\nTu changes cette marge dans Mon cadre › Ce que tu brûles.`
-      : `Ta montre dit ${Math.round(raw)} kcal. Par prudence, l’app en retire ${pct} % : elle retient ${Math.round(retained)} kcal, et c’est ce chiffre qui fixe ta cible du jour.\nTu changes cette marge dans Mon cadre › Ce que tu brûles.`;
+      ? `Ta montre dit ${Math.round(raw)} kcal. Tu as choisi d’en ajouter ${pct} % : l’app retient ${Math.round(retained)} kcal, et c’est ce chiffre qui fixe ta cible du jour.\nTu changes cette marge dans Réglages › Ce que tu brûles.`
+      : `Ta montre dit ${Math.round(raw)} kcal. Par prudence, l’app en retire ${pct} % : elle retient ${Math.round(retained)} kcal, et c’est ce chiffre qui fixe ta cible du jour.\nTu changes cette marge dans Réglages › Ce que tu brûles.`;
     el.innerHTML = `Ta montre dit <strong>${Math.round(raw)}</strong>, l’app retient <strong>${Math.round(retained)} kcal</strong> <span class="info-dot mobileDailyInlineInfo mobileDailySpendInfo" role="button" tabindex="0" aria-label="Pourquoi ${Math.round(retained)} kcal ?" data-modaltext="${modalText.replace(/"/g, '&quot;')}">ℹ️</span>`;
   }
 
@@ -268,17 +239,17 @@
      sa dernière note est antérieure ou égale à cette date ; une note un jour suivant le ramène. */
   function forgottenMealsKey(){
     let profile = 'default';
-    try { profile = global.localStorage.getItem('secheapp.activeProfile.v1') || $('profileSelect')?.value || 'default'; } catch (_) { }
-    return `secheapp.${profile}.forgottenMeals.v1`;
+    try { profile = global.AppStorage.get(global.AppStorage.keys.activeProfile) || $('profileSelect')?.value || 'default'; } catch (_) { }
+    return global.AppStorage.keys.forgottenMeals(profile);
   }
   /* v25.4 : la corbeille ne retire plus de recettes (elles se choisissent par la recherche de « Les valeurs »).
      Les retraits déjà faits (clé secheapp.<profil>.hiddenNutriRecipes.v1) restent lus par le pont NutriApp. */
   function loadForgottenMeals(){
-    try { const parsed = JSON.parse(global.localStorage.getItem(forgottenMealsKey()) || '{}'); return parsed && typeof parsed === 'object' ? parsed : {}; }
+    try { const parsed = JSON.parse(global.AppStorage.get(forgottenMealsKey()) || '{}'); return parsed && typeof parsed === 'object' ? parsed : {}; }
     catch (_) { return {}; }
   }
   function saveForgottenMeals(map){
-    try { global.localStorage.setItem(forgottenMealsKey(), JSON.stringify(map || {})); } catch (_) { }
+    try { global.AppStorage.set(forgottenMealsKey(), JSON.stringify(map || {})); } catch (_) { }
   }
   function recentMealKey(name, k, p, c, f){
     return name.toLowerCase() === 'repas' ? `repas|${k}|${p}|${c}|${f}` : name.toLowerCase();
@@ -315,13 +286,6 @@
     const map = loadForgottenMeals();
     map[meal.key] = meal.lastDate || '';
     saveForgottenMeals(map);
-  }
-  function addRecentMeal(meal){
-    if (!meal || !$('btnAddMeal')) return;
-    const fields = { mealName:meal.name, mealK:meal.k, mealP:meal.p, mealC:meal.c, mealF:meal.f };
-    Object.entries(fields).forEach(([id, value]) => { const el = $(id); if (el) el.value = String(value); });
-    $('btnAddMeal').click();
-    queueSync(140);
   }
   /* v25.5 : préremplissage par nom (v23.4) retiré : remplacé par les suggestions de phase6-meal-suggest.js. */
   /* v24.5 : la liste vit sous le champ « Ce que tu as mangé ». Choisir un repas remplit le nom
@@ -440,16 +404,27 @@
     box.remove();
   }
 
-  /* v23 : décompte du jour — lecture de #rK (reste à consommer, calculé par le
-     moteur legacy) et #eK (déjà consommé). Aucun calcul ici. */
+  /* v26.2 : décompte du jour signé. Même lecture que le détail de l'Historique
+     (legacy-history.js : consommé arrondi − cible arrondie). Aucun plafonnement à zéro :
+     reste > 0 → « Reste N kcal » ; dépassement → « Dépassement +N kcal » ;
+     écart nul → « Cible atteinte » uniquement si la dépense est confirmée.
+     La mention « dépense estimée » signale que la cible repose sur une dépense non confirmée. */
   function syncRemaining(){
     const el = $('mobileDailyRemaining');
     if (!el) return;
-    const rest = text('rK');
-    if (!rest) { el.hidden = true; return; }
+    const balance = global.dayBalance;
+    if (!balance) { el.hidden = true; return; }
     el.hidden = false;
-    const target = text('tK');
-    el.innerHTML = `Reste <strong>${rest} kcal</strong>${target ? ` <span>sur cible de ${target} kcal</span>` : ''}`;
+    const target = Math.round(balance.targetKcal);
+    const gap = Math.round(balance.eatenK) - target;
+    const confirmed = DayDomain.facts(activeDay()).spend;
+    const reached = gap === 0 && target > 0 && confirmed;
+    const head = gap > 0 ? `Dépassement <strong>+${gap} kcal</strong>`
+      : reached ? '<strong>Cible atteinte</strong>'
+      : `Reste <strong>${-gap} kcal</strong>`;
+    const basis = confirmed ? '' : ' · dépense estimée';
+    el.dataset.gap = gap > 0 ? 'over' : reached ? 'reached' : 'left';
+    el.innerHTML = `${head}${target ? ` <span>${reached ? `${target} kcal · dépense confirmée` : `sur cible de ${target} kcal${basis}`}</span>` : ''}`;
   }
 
   function text(id){ return $(id)?.textContent?.trim() || ''; }
@@ -457,29 +432,14 @@
     const date = $('dayDate')?.value;
     try { return typeof global.getDay === 'function' ? global.getDay(date) : null; } catch (_) { return null; }
   }
-  function hasSpend(){ return activeDay()?.energyExplicit === true; }
-  function missions(){
-    try { return global.__PlayfulTracking?.missionsDuJour?.(activeDay() || {}) || []; } catch (_) { return []; }
-  }
-  function hasMission(key){ return missions().some((mission) => mission.key === key && mission.done); }
-  function hasMeals(){ return hasMission('meals'); }
-  /* v23 (D4) : l'essentiel « Activité » ne compte qu'une séance réellement saisie.
-     La mission playful « activity » vaut aussi pour une simple dépense montre
-     (hasSpend || hasSport) — sémantique des badges, pas celle d'un geste du jour. */
-  function hasActivity(){
-    const day = activeDay() || {};
-    const sessions = Array.isArray(day.sportSessions) ? day.sportSessions : [];
-    const sport = day.sport || {};
-    return sessions.length > 0 || Number(sport.minutes) > 0 || Number(sport.kcal) > 0;
-  }
-
-  /* Optional cues never participate in the 3 essentials.  The panels themselves
+  /* Optional cues never participate in the 2 essentials.  The panels themselves
      remain legacy-owned; this only controls their mobile visibility and adds
      presentational hooks to the real diabetes controls. */
   function syncOptionalPanels(){
     const diabetesPanel = doc.querySelector('.phase2JournalPanel--diabetes');
     const diabetesEnabled = $('diabEnabled')?.checked === true;
     if (diabetesPanel) diabetesPanel.hidden = !diabetesEnabled;
+    $('optionalLabel').textContent=diabetesEnabled?'Sommeil, poids, glycémie':'Sommeil et poids';
 
     const contextCard = $('diab_dayActivity')?.closest('.card');
     const glucoseCard = $('diab_gValue')?.closest('.card');
@@ -557,7 +517,7 @@
       if (slot) slot.hidden = !open;
       if (button) button.setAttribute('aria-expanded', String(open));
     });
-    if (options.scroll) scrollUnderAppbar(doc.querySelector(`[data-mobile-action="${action}"]`)); /* v24.5 : même geste que Mon cadre */
+    if (options.scroll) scrollUnderAppbar(doc.querySelector(`[data-mobile-action="${action}"]`)); /* v24.5 : même geste que Réglages */
     if (options.focus) global.setTimeout(() => $(`mobileDaily${action[0].toUpperCase()}${action.slice(1)}Slot`)?.querySelector('input, button, select')?.focus({ preventScroll:true }), 40);
   }
 
@@ -598,10 +558,11 @@
     installMobileTruncationHints();
     applyMobileDiabetesHistoryToolbar();
     syncOptionalPanels();
-    const spend = hasSpend();
-    const meals = hasMeals();
-    const activity = hasActivity();
-    const count = [spend, meals, activity].filter(Boolean).length;
+    const {spend, meals, sport:activity} = DayDomain.facts(activeDay());
+    /* v26.5 : deux saisies essentielles (dépense, repas). L'activité est facultative :
+       un jour de repos n'est pas une journée incomplète. */
+    const ESSENTIALS = 2;
+    const count = [spend, meals].filter(Boolean).length;
     const state = $('mobileDailyState');
     const countEl = $('mobileDailyCount');
     const progressEl = $('mobileDailyProgress');
@@ -609,21 +570,25 @@
     const date = $('dayDate')?.value;
     const dateText = date ? new Intl.DateTimeFormat('fr-BE', { weekday:'long', day:'numeric', month:'long' }).format(new Date(`${date}T12:00:00`)) : 'Aujourd’hui';
     if ($('mobileDailyDate')) $('mobileDailyDate').textContent = dateText;
-    if (countEl) { countEl.setAttribute('aria-label', `${count} choses notées sur 3`); countEl.innerHTML = `${count}<span>/3</span>`; }
-    if (progressEl) progressEl.textContent = `${count}/3 choses notées`;
-    if (label) label.textContent = count === 3 ? 'Tout est noté' : count ? 'En cours' : 'C’est parti';
-    if (state) state.dataset.tone = count === 3 ? 'ok' : (count ? 'warn' : 'muted');
-    setCard('mobileDailySpendCard', spend, spend ? `${text('p1TodaySpend') || 'Confirmé'}` : 'À confirmer');
+    if (countEl) { countEl.setAttribute('aria-label', `${count} saisies essentielles sur ${ESSENTIALS}`); countEl.innerHTML = `${count}<span>/${ESSENTIALS}</span>`; }
+    if (progressEl) progressEl.textContent = `${count}/${ESSENTIALS} saisies essentielles`;
+    if (label) label.textContent = count === ESSENTIALS ? 'Saisies complètes' : (count || activity) ? 'En cours' : 'Rien noté';
+    if (state) state.dataset.tone = count === ESSENTIALS ? 'ok' : ((count || activity) ? 'warn' : 'muted');
+    /* v26.2 : même formulation que Aujourd’hui/Journal (daily-ui.js) et l'Historique :
+       dépense retenue + état « confirmée » / « estimée ». */
+    const retainedSpend = Math.round(global.dayBalance?.montreAdjusted || 0);
+    setCard('mobileDailySpendCard', spend, retainedSpend > 0 ? `${retainedSpend} kcal · ${spend ? 'confirmée' : 'estimée'}` : 'À confirmer');
     setCard('mobileDailyMealsCard', meals, meals ? text('p1TodayMeals') : 'Rien noté encore');
     setCard('mobileDailyActivityCard', activity, activity ? text('p1TodaySport') : 'Si tu as bougé, note-le');
-    const mealCount = Array.isArray(activeDay()?.meals) ? activeDay().meals.length : 0;
-    if ($('mobileDailyHistoryMealsCount')) $('mobileDailyHistoryMealsCount').textContent = `· ${mealCount}`;
+
+
+    global.DailyUI?.refresh();
     syncRemaining();
     syncSpendChain();
     syncRecentMeals();
     syncNextBadge();
     syncMobileSetup();
-    if (previousEssentialCount !== null && previousEssentialCount < 3 && count === 3) showCompletionFeedback();
+    if (previousEssentialCount !== null && previousEssentialCount < ESSENTIALS && count === ESSENTIALS) showCompletionFeedback();
     previousEssentialCount = count;
   }
 
@@ -656,7 +621,7 @@
     if (stateLabel) stateLabel.textContent = complete ? 'Ton cadre est prêt' : `${readyCount} étape${readyCount > 1 ? 's' : ''} faite${readyCount > 1 ? 's' : ''}`;
     if (progress) progress.textContent = complete ? 'Tu peux passer à ta journée.' : `${readyCount}/4 étapes faites`;
     if (count) { count.setAttribute('aria-label', `${readyCount} étapes faites sur 4`); count.innerHTML = `${readyCount}<span>/4</span>`; }
-    if (title) title.textContent = complete ? 'Mon cadre' : 'On règle ton suivi';
+    if (title) title.textContent = complete ? 'Réglages' : 'On règle ton suivi';
     if (lead) lead.textContent = complete ? 'Change seulement ce dont tu as besoin.' : 'Quatre étapes, cinq minutes, et l’app sait de quoi elle parle.';
     if (today) today.hidden = !complete;
     qa('[data-mobile-setup]').forEach((button) => {
@@ -695,7 +660,7 @@
     scrollUnderAppbar(stepBtn || slot);
   }
 
-  /* v24.5 : commun Mon cadre / Aujourd'hui. On amène l'onglet ouvert juste sous l'appbar
+  /* v24.5 : commun Réglages / Aujourd'hui. On amène l'onglet ouvert juste sous l'appbar
      fixe (block:'start' l'alignerait sur y=0, sous l'appbar). */
   function scrollUnderAppbar(anchor){
     if (!anchor) return;
@@ -747,18 +712,18 @@
   }
 
   function setView(view, options = {}){
-    if (!['today','history','settings'].includes(view)) view = 'today';
+    if (!['today','journalEntry','history','settings'].includes(view)) view = 'today';
     activeView = view;
     resetScrollSpacer();
-    const map = { today:'mobileDailyToday', history:'mobileDailyHistory', settings:'mobileDailySettings' };
+    const map = { today:'mobileDailyToday', journalEntry:'mobileDailyJournal', history:'mobileDailyHistory', settings:'mobileDailySettings' };
     Object.entries(map).forEach(([key, id]) => {
       const el = $(id); if (!el) return;
       const current = key === view;
       el.hidden = !current; el.classList.toggle('is-active', current);
     });
-    qa('[data-mobile-view]').forEach((button) => button.classList.toggle('is-active', button.dataset.mobileView === view));
+    qa('[data-mobile-view]').forEach((button) => {const active = button.dataset.mobileView === view; button.classList.toggle('is-active', active); button.setAttribute('aria-current',active ? 'page' : 'false');});
     if (options.runLegacy !== false && typeof global.setActiveTab === 'function') {
-      const legacyTab = view === 'today' ? 'journalEntry' : view;
+      const legacyTab = view;
       try { global.setActiveTab(legacyTab); } catch (error) { console.warn('mobile daily tab synchronization failed', error); }
     }
     if (options.scroll !== false) global.scrollTo(0, 0);
@@ -771,7 +736,7 @@
     doc.documentElement.classList.add('mobile-daily-active');
     portNodes(true);
     portMobileSetupContext(true);
-    ungateMobileCards();
+
     shortenWatchLabels(true);
     splitUnitLabels();
     installSpendConfirm();
@@ -781,8 +746,9 @@
     syncOptionalPanels();
     watchContextDrawer();
     setAction(activeAction);
+    global.DailyUI?.refresh();
     const locked = doc.documentElement.classList.contains('app-locked');
-    setView(locked ? 'settings' : activeView, { runLegacy:false, scroll:false });
+    setView(locked ? 'settings' : (doc.body.dataset.tab || activeView), { runLegacy:false, scroll:false });
     queueSync(120);
   }
 
@@ -795,7 +761,7 @@
     removeSpendConfirm();
     removeRecentMeals();
     shortenWatchLabels(false);
-    regateMobileCards();
+
     portMobileSetupContext(false);
     portNodes(false);
     $('mobileDailyApp').hidden = true;
@@ -848,7 +814,7 @@
     if (bar.dataset.mobileDrawerReady === 'true') return true;
     bar.dataset.mobileDrawerReady = 'true';
     bar.classList.add('phase5StatusBar--drawer');
-    /* v25.3 : plus de bouton « Changer mon cadre » ici : Mon cadre s'ouvre par le menu ☰ (accès unique).
+    /* v25.3 : plus de bouton « Changer mon cadre » ici : Réglages s'ouvre par le menu ☰ (accès unique).
        Le tiroir ne sert qu'à lire le contexte du jour. */
     /* v23.3 : fermeture explicite (croix) et fermeture au tap en dehors du tiroir. */
     const closeDrawer = () => {
@@ -916,6 +882,8 @@
     $('mobileDailySettingsSlot')?.addEventListener('input', () => queueSync(40));
     $('mobileDailySettingsSlot')?.addEventListener('change', () => queueSync(40));
     $('mobileDailyNextBadge')?.addEventListener('click', () => setView('history'));
+    /* v26.4 : même entrée du registre que « Calendrier » sur ordinateur (history → calendar). */
+    $('mobileHistoryGoCalendar')?.addEventListener('click', (event) => window.phase6NavigateRegisteredEntry?.('history', 'calendar', event));
     global.addEventListener('storage', (event) => { if (!event.key || event.key.startsWith('nutriapp.')) queueSync(40); }); /* v25.0 */
     ['dayDate','todaySpendEdit','btnAddMeal','btnClearMeals','btnSportSave','diabEnabled'].forEach((id) => $(id)?.addEventListener('change', () => queueSync()));
     doc.addEventListener('click', (event) => {
@@ -927,7 +895,7 @@
     media.matches ? activate() : deactivate();
   }
 
-  global.__MobileDailySurface = Object.freeze({ activate, deactivate, setView, sync:syncDailyState });
+  global.__MobileDailySurface = Object.freeze({ activate, deactivate, setView, setAction, sync:syncDailyState });
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', () => global.setTimeout(bind, 160));
   else global.setTimeout(bind, 160);
 })(window, document);

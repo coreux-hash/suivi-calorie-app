@@ -35,7 +35,7 @@
         const savedProfile = options.saveProfile === false ? null : SettingsUI.saveProfile();
         const compute = options.recompute === false
           ? null
-          : LegacyBridges.recompute(options.saveToJournal !== false, !!options.scrollToResults, { source: options.source || 'settings-mutation' });
+          : LegacyBridges.recompute(options.saveToJournal !== false && !!getDay(date), !!options.scrollToResults, { source: options.source || 'settings-mutation' });
         return { date, savedProfile, compute, reason: options.reason || 'settings-save' };
       },
       afterBodyCompSave(dateStr, options = {}){
@@ -288,7 +288,7 @@
         'goalPct','fatPerKg','protPerKg','carbGuardEnabled','lowCarbEnabled','lowCarbLevel','lowCarbStep',
         'morningWeight','fatPct','musclePct','boneKg','diabEnabled'
       ],
-      genericAutoSaveIds: ['sex','age','height','weight','montre','errPct','errMode'],
+      genericAutoSaveIds: ['sex','age','height','weight','errPct','errMode'],
       isDedicated(id){
         return this.dedicatedChangeIds.includes(String(id || ''));
       },
@@ -410,12 +410,12 @@
           profiles.push({ id, label: cleanLabel });
           AppState.saveProfiles(profiles);
           try {
-            localStorage.setItem(`secheapp.${id}.loadOnboarding.v1`, JSON.stringify({
+            AppStorage.set(AppStorage.keys.loadOnboarding(id), JSON.stringify({
               audience:'new',
               stage:'seed',
               updatedAt:new Date().toISOString()
             }));
-            sessionStorage.setItem(`secheapp.${id}.loadOnboarding.v1.newSession`, '1');
+            sessionStorage.setItem(AppStorage.keys.loadOnboardingSession(id), '1');
           } catch(_) {}
         }
         AppState.setActiveProfile(id);
@@ -429,10 +429,10 @@
           alert("Le profil 'default' ne peut pas être supprimé.");
           return { deleted:false, reason:'protected-default' };
         }
-        localStorage.removeItem(AppState.getDaysKey(active));
-        localStorage.removeItem(AppState.getSettingsKey(active));
-        localStorage.removeItem(`secheapp.${active}.loadOnboarding.v1`);
-        try { sessionStorage.removeItem(`secheapp.${active}.loadOnboarding.v1.newSession`); } catch(_) {}
+        AppStorage.remove(AppState.getDaysKey(active));
+        AppStorage.remove(AppState.getSettingsKey(active));
+        AppStorage.remove(AppStorage.keys.loadOnboarding(active));
+        try { sessionStorage.removeItem(AppStorage.keys.loadOnboardingSession(active)); } catch(_) {}
         const profiles = AppState.getProfiles().filter(p => p.id !== active);
         AppState.saveProfiles(profiles);
         const next = profiles[0]?.id || 'default';

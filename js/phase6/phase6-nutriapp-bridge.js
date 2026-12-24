@@ -163,9 +163,6 @@
     return starts.concat(contains).slice(0, limit || 8);
   }
 
-  function browserStorage() {
-    try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (_) { return null; }
-  }
 
   /* v25.4 : recettes retirées par l'ancienne corbeille de Suivi (v25.1), par profil. Lecture seule,
      pour qu'une recette retirée ne revienne pas. */
@@ -180,98 +177,11 @@
     return visibleRecipes(listRecipes(storage), readHiddenRecipes(storage));
   }
 
-  /* ---------------------------------------------------------------------------------------
-     Interface : recherche d'ingrédients dans « L'étiquette » (v25.0, généralisée en v25.4).
-     Ingrédient NutriApp → nom + valeurs /100 g ; curseur sur le poids.
-     Chaque champ n'apparaît que s'il y a des données NutriApp correspondantes sur l'appareil.
-     --------------------------------------------------------------------------------------- */
-  const SEARCHES = [
-    {
-      box: 'nutriSearchBox', input: 'nutriSearch', results: 'nutriResults',
-      list: listIngredients,
-      meta: (item) => `${item.k100} kcal / 100 g`,
-      empty: 'Aucun ingrédient NutriApp sous ce nom.',
-      fill: { mealName: 'name', qKcal100: 'k100', qP100: 'p100', qC100: 'c100', qF100: 'f100' },
-      focus: 'qWeight'
-    },
-    /* v25.5 : les recettes sont proposées dans « Ce que tu as mangé » (phase6-meal-suggest.js). */
-  ];
-
-  function installSearch(doc, cfg) {
-    const box = doc.getElementById(cfg.box);
-    const input = doc.getElementById(cfg.input);
-    const results = doc.getElementById(cfg.results);
-    if (!box || !input || !results || box.dataset.ready === '1') return;
-    box.dataset.ready = '1';
-    let current = [];
-    const close = () => { results.textContent = ''; results.hidden = true; input.setAttribute('aria-expanded', 'false'); };
-    const pickItem = (item) => {
-      if (!item) return;
-      Object.entries(cfg.fill).forEach(([id, field]) => { const el = doc.getElementById(id); if (el) el.value = String(item[field]); });
-      input.value = '';
-      close();
-      doc.getElementById(cfg.focus)?.focus();
-    };
-    const render = () => {
-      current = search(cfg.list(browserStorage()), input.value, 8);
-      results.textContent = '';
-      current.forEach((item, index) => {
-        const li = doc.createElement('li');
-        const btn = doc.createElement('button');
-        btn.type = 'button';
-        btn.className = 'nutriResult';
-        btn.dataset.nutriIndex = String(index);
-        btn.setAttribute('role', 'option');
-        const strong = doc.createElement('strong'); strong.textContent = item.name;
-        const small = doc.createElement('small'); small.textContent = cfg.meta(item);
-        btn.append(strong, small);
-        li.appendChild(btn);
-        results.appendChild(li);
-      });
-      if (!current.length && text(input.value)) {
-        const li = doc.createElement('li');
-        li.className = 'nutriResults__empty muted';
-        li.textContent = cfg.empty;
-        results.appendChild(li);
-      }
-      results.hidden = !results.children.length;
-      input.setAttribute('aria-expanded', String(!results.hidden));
-    };
-    input.addEventListener('input', render);
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') close();
-      if (e.key === 'Enter') { e.preventDefault(); pickItem(current[0]); }
-    });
-    results.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-nutri-index]');
-      if (btn) pickItem(current[Number(btn.dataset.nutriIndex)]);
-    });
-    doc.addEventListener('click', (e) => { if (!box.contains(e.target)) close(); });
-  }
-  /* Sans donnée NutriApp correspondante sur cet appareil, le champ n'apparaît pas. */
-  function syncSearches(doc) {
-    SEARCHES.forEach((cfg) => {
-      const box = doc.getElementById(cfg.box);
-      if (box) box.hidden = cfg.list(browserStorage()).length === 0;
-    });
-  }
-  function syncIngredientSearch(doc) { syncSearches(doc); } /* nom conservé (v25.0) */
-
-  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-    const start = () => { SEARCHES.forEach((cfg) => installSearch(document, cfg)); syncSearches(document); };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-    else start();
-    /* NutriApp ouverte dans un autre onglet : le navigateur signale ses écritures. */
-    window.addEventListener('storage', (e) => {
-      if (!e.key || e.key.startsWith('nutriapp.') || /hiddenNutriRecipes/.test(e.key)) syncSearches(document);
-    });
-  }
-
   /* v25.1 : une recette retirée revient quand NutriApp la modifie après le retrait. Pure. */
   function visibleRecipes(recipes, hidden) {
     const map = hidden && typeof hidden === 'object' ? hidden : {};
     return (recipes || []).filter((r) => !map[r.key] || (r.updatedAt && r.updatedAt > String(map[r.key])));
   }
 
-  return { KEYS, toIngredient, toCalcIngredient, toRecipe, readExportSelection, readHiddenRecipes, listIngredients, listRecipes, listSuiviRecipes, visibleRecipes, search, syncIngredientSearch, syncSearches };
+  return { KEYS, toIngredient, toCalcIngredient, toRecipe, readExportSelection, readHiddenRecipes, listIngredients, listRecipes, listSuiviRecipes, visibleRecipes, search };
 });

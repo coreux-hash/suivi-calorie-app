@@ -115,6 +115,7 @@
     const JournalUI = {
       renderForDate(dateStr, options = {}){
         const date = AppState.setActiveDate(dateStr || AppState.getActiveDate());
+        global.DailyUI?.bindDay(date);
         const hasExistingDay = options.forceFresh !== true && AppState.hasDay(date);
 
         if (hasExistingDay) {

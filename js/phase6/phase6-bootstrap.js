@@ -39,7 +39,7 @@ function initPhase6Shell(){
 
   function readJsonStorage(key, fallback){
     try{
-      const raw = localStorage.getItem(key);
+      const raw = AppStorage.get(key);
       if (raw == null || raw === '') return fallback;
       const parsed = JSON.parse(raw);
       return parsed == null ? fallback : parsed;
@@ -51,7 +51,7 @@ function initPhase6Shell(){
 
   function writeJsonStorage(key, value){
     try{
-      localStorage.setItem(key, JSON.stringify(value));
+      AppStorage.set(key, JSON.stringify(value));
       return true;
     }catch(err){
       console.warn('[Phase6:storage:write]', key, err);
@@ -62,7 +62,7 @@ function initPhase6Shell(){
   const coreFactory = window.__Phase6Factories?.createCore;
   if (typeof coreFactory !== 'function') throw new Error('[Phase6] Missing phase6-core.js / __Phase6Factories.createCore');
   const domById = (typeof $ !== "undefined") ? $ : (globalThis.$ || null);
-  const isoTodayFn = (typeof isoToday !== "undefined") ? isoToday : (globalThis.isoToday || function(){ return new Date().toISOString().slice(0,10); });
+  const isoTodayFn = (typeof isoToday !== "undefined") ? isoToday : (globalThis.isoToday || function(){ return DayDomain.today(); });
 
   const coreCtx = {
     $: domById,
