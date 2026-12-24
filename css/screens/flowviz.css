@@ -20,7 +20,6 @@
   align-items:center;
 }
 .flowviz .kv b{ font-weight:700; }
-.flowviz .muted{ opacity:.85; }
 .flowviz .barRow{
   display:grid;
   grid-template-columns: 110px 1fr 70px;
@@ -75,10 +74,9 @@
 
 
 /* --- Carb repères : panneau explicatif (UI) --- */
-.calcPanel{border:1px dashed #d9d9d9;border-radius:12px;padding:.55rem .65rem;background:rgba(0,0,0,.02)}
+.calcPanel{padding:.55rem .65rem}
 .calcRow{display:flex;justify-content:space-between;gap:.75rem;align-items:baseline;margin:.15rem 0}
 .calcLabel{color:#555;font-size:.88rem}
-.calcValue{font-variant-numeric:tabular-nums}
 #carbCalcCapSrc{margin-left:.35rem}
 
 
@@ -90,22 +88,11 @@
   font-size:.95rem;
   padding:.45rem .65rem;
 }
-
-.miniChart{ margin-top:.65rem;
-  padding:.6rem .65rem;
-  background: rgba(0,0,0,.10);
-  border-color: rgba(255,255,255,.08);
-}
-.miniChartCard{ margin-top:.75rem; }
-
-.miniChartHead{ display:flex; align-items:baseline; justify-content:space-between; gap:.65rem; }
-.miniChartTitle{ font-weight:700; }
 .miniChartWrap{ width:100%; overflow:hidden; border-radius: 12px; margin-top:.45rem; }
 #diabMiniChart{ width:100%; height:140px; display:block; }
 
 @media (max-width: 520px){
   #diabMiniChart{ height: 160px; }
-  .miniChartHead{ flex-direction:column; align-items:flex-start; }
 }
 
 
@@ -113,100 +100,6 @@
 /* ======================================================
    PHASE 0 — CADRAGE UX / CARTOGRAPHIE (shell 4 espaces)
    ====================================================== */
-.phase0Hero{
-  display:grid;
-  grid-template-columns: 1.3fr .9fr;
-  gap:12px;
-  align-items:start;
-}
-.phase0Hero .phase0Intro{
-  min-height:100%;
-}
-.phase0Badge{
-  display:inline-flex;
-  align-items:center;
-  gap:.45rem;
-  padding:.35rem .65rem;
-  border-radius:999px;
-  border:1px solid rgba(255,255,255,.14);
-  background:rgba(255,255,255,.06);
-  font-size:.78rem;
-  color:var(--muted);
-}
-.phase0Kicker{
-  text-transform:uppercase;
-  letter-spacing:.12em;
-  font-size:.76rem;
-  color:var(--accent2);
-  font-weight:800;
-  margin-bottom:.55rem;
-}
-.phase0Title{
-  margin:0 0 .45rem;
-  font-size:1.3rem;
-}
-.phase0Lead{
-  color:var(--muted);
-  margin:0;
-}
-.phase0ActionGrid,
-.phase0SectionGrid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-}
-.phase0ActionCard,
-.phase0SectionCard{
-  border:1px solid rgba(255,255,255,.10);
-  background:rgba(255,255,255,.04);
-  border-radius:16px;
-  padding:12px;
-}
-.phase0ActionCard h3,
-.phase0SectionCard h3{
-  margin:0 0 .35rem;
-}
-.phase0ActionCard p,
-.phase0SectionCard p{
-  margin:.25rem 0 0;
-  color:var(--muted);
-  font-size:.92rem;
-}
-.phase0ActionRow{
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin-top:10px;
-}
-.phase0Subnav{
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin:12px 0 14px;
-}
-.phase0Subnav button{
-  border-radius:999px;
-  padding:.55rem .9rem;
-  background:rgba(255,255,255,.06);
-  border:1px solid rgba(255,255,255,.12);
-}
-.phase0SectionWrap{
-  margin-top:14px;
-}
-.phase0SectionWrap > .phase0BlockHead{
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-  gap:12px;
-  margin:0 0 10px;
-}
-.phase0SectionWrap > .phase0BlockHead h2{
-  margin:0;
-}
-.phase0SectionWrap > .phase0BlockHead p{
-  margin:.15rem 0 0;
-  color:var(--muted);
-}
 .phase0Stack > * + *{
   margin-top:12px;
 }
@@ -220,13 +113,6 @@
 .phase0Shell details.notice:first-child{
   margin-top:0;
 }
-@media (max-width: 900px){
-  .phase0Hero,
-  .phase0ActionGrid,
-  .phase0SectionGrid{
-    grid-template-columns:1fr;
-  }
-}
 
 
 
@@ -235,15 +121,9 @@
    ====================================================== */
 .phase1PrimaryNav{
   position:sticky;
-  top:74px;
   z-index:980;
-  margin:14px 0 16px;
-  padding:12px;
-  backdrop-filter: blur(10px);
-  background: linear-gradient(180deg, rgba(18,24,44,.88), rgba(18,24,44,.72));
 }
 .phase1PrimaryNav__head{
-  display:flex;
   justify-content:space-between;
   align-items:center;
   gap:12px;
@@ -261,76 +141,42 @@
 .phase1PrimaryNav__tabs{
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:10px;
-  margin-top:12px;
 }
 .phase1PrimaryNav .tabBtn{
   width:100%;
   min-width:0;
-  padding:.85rem .95rem;
-  border-radius:16px;
   border:1px solid rgba(255,255,255,.10);
-  background:rgba(255,255,255,.04);
   color:var(--text);
   display:flex;
   flex-direction:column;
   align-items:flex-start;
-  gap:.2rem;
   text-align:left;
   cursor:pointer;
 }
-.phase1PrimaryNav .tabBtn strong{ font-size:.95rem; }
-.phase1PrimaryNav .tabBtn span{ color:var(--muted); font-size:.8rem; }
-.phase1PrimaryNav .tabBtn.is-active{
-  background: linear-gradient(135deg, rgba(124,92,255,.24), rgba(45,212,191,.12));
-  border-color: rgba(124,92,255,.55);
-  box-shadow: 0 14px 36px rgba(5,8,18,.26);
-}
-.phase1PulseGrid,
-.phase1ContextGrid{
+.phase1PulseGrid{
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
   gap:12px;
   margin:14px 0 2px;
 }
-.phase1PulseCard,
-.phase1ContextCard{
-  border:1px solid rgba(255,255,255,.10);
-  background:rgba(255,255,255,.045);
+.phase1PulseCard{
   border-radius:16px;
   padding:12px 13px;
-  box-shadow: 0 10px 24px rgba(0,0,0,.12);
 }
-.phase1PulseLabel,
-.phase1ContextLabel{
+.phase1PulseLabel{
   font-size:.76rem;
   text-transform:uppercase;
   letter-spacing:.08em;
-  color:var(--muted2);
   margin-bottom:.4rem;
   font-weight:700;
 }
-.phase1PulseValue,
-.phase1ContextValue{
+.phase1PulseValue{
   font-size:1.03rem;
   font-weight:800;
 }
-.phase1PulseMeta,
-.phase1ContextMeta{
+.phase1PulseMeta{
   margin-top:.35rem;
-  color:var(--muted);
   font-size:.84rem;
-}
-.phase1SectionWrap{
-  border:1px solid rgba(255,255,255,.09);
-  border-radius:20px;
-  padding:14px;
-  background:rgba(255,255,255,.035);
-  box-shadow: 0 14px 34px rgba(0,0,0,.12);
-}
-.phase1SectionWrap .phase0BlockHead{
-  padding-bottom:10px;
-  border-bottom:1px solid rgba(255,255,255,.08);
 }
 .phase1SplitNote{
   margin:0 0 12px;
@@ -350,39 +196,14 @@
   padding:.24rem .55rem;
   border:1px solid rgba(255,255,255,.12);
   color:var(--muted);
-  background:rgba(255,255,255,.05);
-}
-.phase1CardHead{
-  margin-bottom:10px;
-  padding-bottom:10px;
-  border-bottom:1px solid rgba(255,255,255,.08);
-}
-.phase1CardHead h3{
-  margin:0 0 .25rem;
-  font-size:1rem;
-}
-.phase1CardHead p{
-  margin:0;
-  color:var(--muted);
-  font-size:.9rem;
-}
-.phase1Shell .card,
-.phase1Shell details.acc,
-.phase1Shell details.notice{
-  scroll-margin-top: 140px;
 }
 @media (max-width: 900px){
-  .phase1PrimaryNav{ top:70px; }
-  .phase1PrimaryNav__tabs,
-  .phase1PulseGrid,
-  .phase1ContextGrid{
+  .phase1PrimaryNav__tabs,.phase1PulseGrid{
     grid-template-columns:1fr 1fr;
   }
 }
 @media (max-width: 640px){
-  .phase1PrimaryNav__tabs,
-  .phase1PulseGrid,
-  .phase1ContextGrid{
+  .phase1PrimaryNav__tabs,.phase1PulseGrid{
     grid-template-columns:1fr;
   }
 }
@@ -397,12 +218,6 @@
 .phase2Shell details.notice{
   scroll-margin-top: 148px;
 }
-.phase2HeroCard{
-  background:linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.035));
-  border-radius:22px;
-  padding:18px;
-  box-shadow: 0 18px 44px rgba(0,0,0,.16);
-}
 .phase2HeroTop{
   display:flex;
   align-items:flex-start;
@@ -411,10 +226,7 @@
   flex-wrap:wrap;
 }
 .phase2Eyebrow{
-  font-size:.76rem;
   text-transform:uppercase;
-  letter-spacing:.10em;
-  color:var(--accent2);
   font-weight:800;
 }
 .phase2Title{
@@ -433,38 +245,14 @@
 .phase2TitleRow .info-dot{
   margin-top:-.05rem;
 }
-.phase2Lead{
-  margin:0;
-  max-width:68ch;
-  color:var(--muted);
-}
-.phase2HeroBadges,
-.phase2JumpRow,
-.phase2ActionRail,
 .phase2InlineActions{
   display:flex;
   gap:10px;
   flex-wrap:wrap;
 }
-.phase2HeroBadges{ margin-top:14px; }
-.phase2Chip{
-  display:inline-flex;
-  align-items:center;
-  gap:.4rem;
-  padding:.32rem .68rem;
-  border-radius:999px;
-  border:1px solid rgba(255,255,255,.12);
-  background:rgba(255,255,255,.045);
-  color:var(--muted);
-  font-size:.82rem;
-}
-.phase2JumpRow,
-.phase2ActionRail,
 .phase2InlineActions{
   margin-top:14px;
 }
-.phase2JumpRow button,
-.phase2ActionRail button,
 .phase2InlineActions button{
   border-radius:14px;
 }
@@ -479,17 +267,10 @@
 .phase2Grid--journal{
   grid-template-columns:minmax(0,1.55fr) minmax(320px,.95fr);
 }
-.phase2MainCol,
-.phase2RailCol{
+.phase2MainCol{
   display:grid;
   gap:14px;
   align-content:start;
-}
-.phase2Panel{
-  background:rgba(255,255,255,.04);
-  border-radius:20px;
-  padding:14px;
-  box-shadow:0 14px 34px rgba(0,0,0,.12);
 }
 .phase2Panel--subtle{
   background:rgba(255,255,255,.03);
@@ -506,50 +287,13 @@
 }
 .phase2Panel__title{
   margin:0;
-  font-size:1.02rem;
 }
 .phase2Panel__desc{
   margin:.2rem 0 0;
-  color:var(--muted);
   font-size:.9rem;
 }
 .phase2Slot > *:first-child{ margin-top:0; }
 .phase2Slot > *:last-child{ margin-bottom:0; }
-.phase2QuickRail{
-  display:grid;
-  gap:14px;
-}
-.phase2ActionList{
-  display:grid;
-  gap:10px;
-}
-.phase2ActionList button{
-  width:100%;
-  justify-content:flex-start;
-}
-.phase2ContextGrid{
-  grid-template-columns:1fr;
-  margin:0;
-}
-.phase2Split2,
-.phase2Split3{
-  display:grid;
-  gap:14px;
-}
-.phase2Split2{ grid-template-columns:repeat(2,minmax(0,1fr)); }
-.phase2Split3{ grid-template-columns:repeat(3,minmax(0,1fr)); }
-.phase2Stack{
-  display:grid;
-  gap:14px;
-}
-.phase2EditHint{
-  color:var(--muted);
-  font-size:.88rem;
-  padding:.7rem .8rem;
-  border-radius:14px;
-  border:1px solid rgba(255,255,255,.08);
-  background:rgba(255,255,255,.03);
-}
 .phase2MicroHead{
   display:flex;
   align-items:flex-start;
@@ -561,21 +305,11 @@
 }
 .phase2MicroHead h3{
   margin:0;
-  font-size:.98rem;
 }
 .phase2MicroHead p{
   margin:.18rem 0 0;
   color:var(--muted);
   font-size:.86rem;
-}
-.phase2StickyRail{
-  position:sticky;
-  top:144px;
-}
-.phase2Divider{
-  height:1px;
-  background:rgba(255,255,255,.08);
-  margin:12px 0;
 }
 .phase2CompactNotice{
   font-size:.85rem;
@@ -600,25 +334,13 @@
   padding:.2rem .5rem;
   border-radius:999px;
   border:1px solid rgba(124,92,255,.28);
-  background:rgba(124,92,255,.10);
   color:#ddd3ff;
   font-size:.74rem;
   font-weight:700;
 }
 @media (max-width: 980px){
-  .phase2Grid--today,
-  .phase2Grid--history,
-  .phase2Grid--settings,
-  .phase2Grid--journal,
-  .phase2SettingsGrid,
-  .phase2Split2,
-  .phase2Split3{
+  .phase2Grid--today,.phase2Grid--history,.phase2Grid--settings,.phase2Grid--journal,.phase2SettingsGrid{
     grid-template-columns:1fr;
-  }
-  .phase2StickyRail{ position:static; }
-
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2RailCol{
-    order:1;
   }
 
   .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2MainCol{
@@ -626,7 +348,6 @@
   }
 }
 @media (max-width: 640px){
-  .phase2HeroCard{ padding:15px; }
   .phase2Title{ font-size:1.35rem; }
 }
 
@@ -697,7 +418,6 @@
   border-left:3px solid var(--accent);
   background:rgba(0,0,0,.03);
 }
-.phase4Shell .phase2QuickRail,
 .phase4Shell .phase2HistoryRail{
   gap:14px;
 }
@@ -719,15 +439,6 @@
 .phase5GateBar{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:10px;
-  margin:12px 0 12px;
-}
-.phase5GateCard{
-  background:rgba(255,255,255,.04);
-  border:1px solid rgba(255,255,255,.10);
-  border-radius:16px;
-  padding:12px 14px;
-  box-shadow:0 8px 24px rgba(0,0,0,.14);
 }
 .phase5GateCard--access[data-state="locked"]{
   border-color:rgba(124,92,255,.24);
@@ -772,12 +483,8 @@
 .phase5TutoCard__body > *:first-child{ margin-top:0; }
 .phase5TutoCard__body > *:last-child{ margin-bottom:0; }
 .phase5GateCard__eyebrow{
-  font-size:.76rem;
-  letter-spacing:.06em;
   text-transform:uppercase;
-  color:var(--muted2);
   font-weight:800;
-  margin-bottom:8px;
 }
 .phase5GateCard__row{
   display:grid;
@@ -786,52 +493,35 @@
   align-items:center;
 }
 .phase5GateCard__title{
-  font-size:1rem;
   font-weight:800;
   color:var(--text);
 }
 .phase5GateCard__text{
   margin-top:4px;
   color:var(--muted);
-  font-size:.88rem;
-  line-height:1.45;
 }
 .phase5GateCard__actions{
   display:flex;
   align-items:center;
   justify-content:flex-end;
 }
-.phase5GateCard__actions button{
-  min-height:38px;
-  padding:.5rem .82rem;
-}
 .phase5StatusBar{
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:10px;
-  margin:12px 0 18px;
 }
 .phase5StatusCard{
   background:rgba(255,255,255,.05);
   border:1px solid rgba(255,255,255,.10);
-  border-radius:16px;
-  padding:12px 14px;
-  box-shadow:0 8px 30px rgba(0,0,0,.18);
 }
 .phase5StatusLabel{
-  font-size:.78rem;
   color:var(--muted);
-  margin-bottom:4px;
 }
 .phase5StatusValue{
-  font-size:1rem;
   font-weight:700;
   color:var(--text);
 }
 .phase5StatusMeta{
-  font-size:.82rem;
   color:var(--muted2);
-  margin-top:4px;
 }
 .phase5Banner{
   display:flex;
@@ -885,27 +575,7 @@
   outline:1px solid rgba(255,255,255,.06);
 }
 @media (min-width: 861px) and (max-width: 1180px){
-  .phase5GateBar{
-    gap:7px;
-    padding:0 8px 8px;
-  }
-  .phase5GateCard{
-    padding:9px 10px;
-    border-radius:13px;
-  }
-  .phase5GateCard__eyebrow{
-    font-size:.68rem;
-  }
-  .phase5GateCard__title{
-    font-size:.86rem;
-  }
-  .phase5GateCard__text{
-    font-size:.75rem;
-    line-height:1.26;
-  }
   .phase5GateCard__actions button{
-    min-height:34px;
-    padding:.42rem .68rem;
     font-size:.84rem;
   }
 }
@@ -915,13 +585,8 @@
   .phase5GateCard__row{ grid-template-columns:1fr; align-items:start; }
   .phase5GateCard__actions{ justify-content:stretch; }
   .phase5GateCard__actions button{ width:100%; }
-  .phase5StatusBar{ grid-template-columns:1fr 1fr; }
   .phase5TutoCard{ padding:10px 12px; }
   .phase5Banner{ flex-direction:column; }
-}
-
-@media (max-width: 560px){
-  .phase5StatusBar{ grid-template-columns:1fr; }
 }
 
 /* ======================================================
@@ -931,7 +596,6 @@
    améliorer la lecture desktop/mobile sans toucher au moteur.
    ====================================================== */
 .phase2Screen[data-tabsection="settings"] .phase2HeroCard{
-  background: linear-gradient(180deg, rgba(255,255,255,.042), rgba(255,255,255,.026));
   border-color: rgba(255,255,255,.08);
   box-shadow: 0 8px 24px rgba(0,0,0,.12);
   padding: 16px;
@@ -941,11 +605,6 @@
   margin: .18rem 0 .38rem;
 }
 
-.phase2Screen[data-tabsection="settings"] .phase2Lead{
-  max-width: 62ch;
-  color: rgba(255,255,255,.68);
-}
-
 .phase2Screen[data-tabsection="settings"] .phase2SectionTag{
   border-color: rgba(124,92,255,.20);
   background: rgba(124,92,255,.08);
@@ -953,15 +612,10 @@
 }
 
 .phase2Screen[data-tabsection="settings"] .phase2Grid--settings{
-  grid-template-columns: minmax(0,1.72fr) minmax(260px,.88fr);
   gap: 12px;
 }
 
-.phase2Screen[data-tabsection="settings"] .phase2MainCol,
-.phase2Screen[data-tabsection="settings"] .phase2RailCol,
-.phase2Screen[data-tabsection="settings"] .phase2QuickRail,
-.phase2Screen[data-tabsection="settings"] .phase2SettingsGrid,
-.phase2Screen[data-tabsection="settings"] .phase2Stack{
+.phase2Screen[data-tabsection="settings"] .phase2MainCol,.phase2Screen[data-tabsection="settings"] .phase2SettingsGrid{
   gap: 12px;
 }
 
@@ -992,28 +646,6 @@
   font-size: .88rem;
 }
 
-.phase2Screen[data-tabsection="settings"] .phase1ContextCard{
-  background: rgba(255,255,255,.024);
-  border-color: rgba(255,255,255,.08);
-  box-shadow: none;
-  padding: 11px 12px;
-}
-
-.phase2Screen[data-tabsection="settings"] .phase1ContextLabel{
-  color: rgba(255,255,255,.48);
-}
-
-.phase2Screen[data-tabsection="settings"] .phase1ContextMeta{
-  color: rgba(255,255,255,.60);
-}
-
-.phase2Screen[data-tabsection="settings"] .phase2EditHint{
-  background: rgba(255,255,255,.02);
-  border-color: rgba(255,255,255,.07);
-  color: rgba(255,255,255,.64);
-  padding: .62rem .72rem;
-}
-
 .phase2Screen[data-tabsection="settings"] .calcPanel{
   border: 1px dashed rgba(255,255,255,.16);
   border-radius: 12px;
@@ -1027,12 +659,6 @@
 
 .phase2Screen[data-tabsection="settings"] .calcRow{
   margin: .18rem 0;
-}
-
-@media (min-width: 1180px){
-  .phase2Screen[data-tabsection="settings"] .phase2Grid--settings{
-    grid-template-columns: minmax(0,1.78fr) minmax(280px,.86fr);
-  }
 }
 
 @media (max-width: 980px){
@@ -1057,20 +683,10 @@
    du flux principal, rendre le contexte visible plus tôt,
    exploiter mieux le desktop sans casser le moteur.
    ====================================================== */
-.phase2Screen[data-tabsection="settings"] .phase2InlineActions--settings{
-  margin-top: 12px;
-}
-.phase2Screen[data-tabsection="settings"] .phase2InlineActions--settings button{
-  min-height: 38px;
-  padding: .5rem .78rem;
-}
 .phase2Screen[data-tabsection="settings"] .phase2Grid--settings{
-  grid-template-columns: minmax(0,1.5fr) minmax(280px,.72fr);
-  grid-template-areas: "main rail";
   align-items: start;
 }
 .phase2Screen[data-tabsection="settings"] .phase2MainCol{ grid-area: main; }
-.phase2Screen[data-tabsection="settings"] .phase2RailCol{ grid-area: rail; }
 
 .phase2Screen[data-tabsection="settings"] .phase2SettingsGrid--settingsV2{
   grid-template-columns: repeat(2, minmax(0,1fr));
@@ -1079,54 +695,6 @@
 }
 .phase2Screen[data-tabsection="settings"] .settingsPanel--span2{
   grid-column: 1 / -1;
-}
-.phase2Screen[data-tabsection="settings"] .settingsPanel--access,
-.phase2Screen[data-tabsection="settings"] .settingsPanel--maintenance{
-  align-self: start;
-}
-.phase2Screen[data-tabsection="settings"] .phase2Panel--entry{
-  background: rgba(255,255,255,.026);
-}
-.phase2Screen[data-tabsection="settings"] .settingsEntryGrid{
-  display: grid;
-  grid-template-columns: minmax(0,1fr) auto;
-  gap: 12px;
-  align-items: center;
-}
-.phase2Screen[data-tabsection="settings"] .settingsEntryStat{
-  min-width: 0;
-}
-.phase2Screen[data-tabsection="settings"] .settingsEntryLabel{
-  font-size: .76rem;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,.46);
-  margin-bottom: .28rem;
-  font-weight: 800;
-}
-.phase2Screen[data-tabsection="settings"] .settingsEntryValue{
-  font-size: 1.04rem;
-  font-weight: 800;
-  color: rgba(255,255,255,.92);
-}
-.phase2Screen[data-tabsection="settings"] .settingsEntryMeta{
-  margin-top: .18rem;
-  color: rgba(255,255,255,.62);
-  font-size: .87rem;
-  line-height: 1.45;
-}
-.phase2Screen[data-tabsection="settings"] .settingsEntryActions{
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-}
-
-.phase2Screen[data-tabsection="settings"] .phase2Panel--context .phase2Panel__desc{
-  max-width: 34ch;
-}
-.phase2Screen[data-tabsection="settings"] .phase2Panel--context .phase1ContextGrid{
-  grid-template-columns: 1fr;
-  gap: 10px;
 }
 
 .modal__panel--settings{
@@ -1147,51 +715,13 @@
   margin-bottom: 0;
 }
 
-@media (min-width: 1180px){
-  .phase2Screen[data-tabsection="settings"] .phase2Grid--settings{
-    grid-template-columns: minmax(0,1.58fr) minmax(300px,.70fr);
-  }
-}
-
 @media (max-width: 980px){
-  .phase2Screen[data-tabsection="settings"] .phase2Grid--settings{
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "rail"
-      "main";
-  }
   .phase2Screen[data-tabsection="settings"] .phase2SettingsGrid--settingsV2{
     grid-template-columns: 1fr;
-  }
-  .phase2Screen[data-tabsection="settings"] .settingsEntryGrid{
-    grid-template-columns: 1fr;
-    align-items: start;
-  }
-  .phase2Screen[data-tabsection="settings"] .settingsEntryActions{
-    justify-content: stretch;
-  }
-  .phase2Screen[data-tabsection="settings"] .settingsEntryActions button{
-    width: 100%;
-  }
-  .phase2Screen[data-tabsection="settings"] .phase2Panel--context .phase1ContextGrid{
-    grid-template-columns: repeat(3, minmax(0,1fr));
-  }
-  .phase2Screen[data-tabsection="settings"] .phase2Panel--context .phase1ContextMeta{
-    display:none;
   }
 }
 
 @media (max-width: 640px){
-  .phase2Screen[data-tabsection="settings"] .phase2Panel--context .phase2Panel__head{
-    padding-bottom: 8px;
-    margin-bottom: 8px;
-  }
-  .phase2Screen[data-tabsection="settings"] .phase2Panel--context .phase1ContextGrid{
-    grid-template-columns: repeat(2, minmax(0,1fr));
-  }
-  .phase2Screen[data-tabsection="settings"] .phase2Panel--context .phase1ContextCard:last-child{
-    grid-column: 1 / -1;
-  }
   .modal__panel--settings,
   .modal__panel--settingsCloud{
     width: min(94vw, 94vw);
@@ -1207,28 +737,6 @@
 .phase2Screen[data-tabsection="settings"] .phase2HeroCard--settings{
   display:block;
 }
-.phase2Screen[data-tabsection="settings"] .phase2Panel--contextInHero{
-  margin-top: 14px;
-  padding: 12px;
-  background: rgba(255,255,255,.022);
-  border: 1px solid rgba(255,255,255,.08);
-  box-shadow: none;
-}
-.phase2Screen[data-tabsection="settings"] .phase2Panel--contextInHero .phase2Panel__head{
-  margin-bottom: 10px;
-  padding-bottom: 8px;
-}
-.phase2Screen[data-tabsection="settings"] .phase2Panel--contextInHero .phase2Panel__desc{
-  max-width: 46ch;
-}
-.phase2Screen[data-tabsection="settings"] .phase2ContextGrid--settingsHero{
-  grid-template-columns: repeat(4, minmax(0,1fr));
-  gap: 10px;
-  margin: 0;
-}
-.phase2Screen[data-tabsection="settings"] .phase2ContextGrid--settingsHero .phase1ContextCard{
-  min-width: 0;
-}
 .phase2Screen[data-tabsection="settings"] .phase2Grid--settings{
   grid-template-columns: 1fr;
   grid-template-areas: "main";
@@ -1236,28 +744,9 @@
 .phase2Screen[data-tabsection="settings"] .phase2MainCol{
   width: 100%;
 }
-.phase2Screen[data-tabsection="settings"] .phase2RailCol{
-  display: none;
-}
-@media (max-width: 1100px){
-  .phase2Screen[data-tabsection="settings"] .phase2ContextGrid--settingsHero{
-    grid-template-columns: repeat(2, minmax(0,1fr));
-  }
-}
 @media (max-width: 640px){
   .phase2Screen[data-tabsection="settings"] .phase2HeroCard--settings{
     padding: 14px;
-  }
-  .phase2Screen[data-tabsection="settings"] .phase2Panel--contextInHero{
-    margin-top: 12px;
-    padding: 10px;
-  }
-  .phase2Screen[data-tabsection="settings"] .phase2ContextGrid--settingsHero{
-    grid-template-columns: repeat(2, minmax(0,1fr));
-    gap: 8px;
-  }
-  .phase2Screen[data-tabsection="settings"] .phase2ContextGrid--settingsHero .phase1ContextMeta{
-    display: none;
   }
 }
 
@@ -1269,25 +758,6 @@
    - desktop >= 641px : 4 colonnes sur 1 ligne
    - mobile <= 640px : 2 colonnes / 2 lignes
    ====================================================== */
-@media (min-width: 641px){
-  .phase2Screen[data-tabsection="settings"] .phase2Panel--context.phase2Panel--contextInHero .phase1ContextGrid.phase2ContextGrid--settingsHero{
-    grid-template-columns: repeat(4, minmax(0,1fr));
-    gap: 10px;
-  }
-  .phase2Screen[data-tabsection="settings"] .phase2Panel--context.phase2Panel--contextInHero .phase1ContextGrid.phase2ContextGrid--settingsHero .phase1ContextCard{
-    grid-column: auto;
-  }
-}
-@media (max-width: 640px){
-  .phase2Screen[data-tabsection="settings"] .phase2Panel--context.phase2Panel--contextInHero .phase1ContextGrid.phase2ContextGrid--settingsHero{
-    grid-template-columns: repeat(2, minmax(0,1fr));
-    gap: 8px;
-  }
-  .phase2Screen[data-tabsection="settings"] .phase2Panel--context.phase2Panel--contextInHero .phase1ContextGrid.phase2ContextGrid--settingsHero .phase1ContextCard,
-  .phase2Screen[data-tabsection="settings"] .phase2Panel--context.phase2Panel--contextInHero .phase1ContextGrid.phase2ContextGrid--settingsHero .phase1ContextCard:last-child{
-    grid-column: auto;
-  }
-}
 
 
 /* ======================================================
@@ -1317,7 +787,6 @@
   }
   .phase5GateCard__actions{
     margin-top:auto;
-    padding-top:14px;
     justify-content:flex-start;
     align-items:flex-start;
     min-width:0;
@@ -1334,26 +803,10 @@
    ====================================================== */
 .phase1PrimaryNav{
   margin:10px 0 10px;
-  padding:8px 10px;
-  border:1px solid rgba(255,255,255,.08);
-  background:rgba(14,20,36,.72);
-  box-shadow:0 6px 18px rgba(0,0,0,.10);
-  backdrop-filter: blur(8px);
-}
-.phase1PrimaryNav__head{
-  display:none;
-}
-.phase1PrimaryNav__tabs{
-  margin-top:0;
-  gap:8px;
 }
 .phase1PrimaryNav .tabBtn{
-  padding:.65rem .8rem;
-  border-radius:14px;
   gap:.15rem;
 }
-.phase1PrimaryNav .tabBtn strong{ font-size:.9rem; }
-.phase1PrimaryNav .tabBtn span{ font-size:.76rem; }
 
 .phase5ShellLine{
   display:grid;
@@ -1366,10 +819,6 @@
 
 .phase5GateDisclosure{
   margin:0;
-  border:1px solid rgba(255,255,255,.08);
-  border-radius:14px;
-  background:rgba(14,20,36,.62);
-  box-shadow:0 6px 18px rgba(0,0,0,.10);
   overflow:hidden;
 }
 .phase5GateDisclosure[open]{
@@ -1379,7 +828,6 @@
   display:flex;
   align-items:center;
   gap:.55rem;
-  padding:.7rem .9rem;
   margin:0;
   cursor:pointer;
   list-style:none;
@@ -1403,13 +851,7 @@
 }
 
 .phase5GateBar{
-  gap:8px;
   padding:0 10px 10px;
-}
-.phase5GateCard{
-  padding:10px 12px;
-  border-radius:14px;
-  box-shadow:0 6px 18px rgba(0,0,0,.12);
 }
 .phase5GateCard__eyebrow{
   margin-bottom:6px;
@@ -1625,12 +1067,6 @@
    Objectif : remplacer les gros boutons du hero Aujourd’hui
    par une navigation rapide alignée sur Réglages.
    ====================================================== */
-.phase2Screen[data-tabsection="today"] .phase2HeroQuickNav--today{
-  margin-top: 14px;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0,1fr));
-  gap: 10px;
-}
 .phase2Screen[data-tabsection="today"] .phase2HeroQuickNav__btn{
   min-width: 0;
   min-height: 56px;
@@ -1671,10 +1107,6 @@
   transform: translateY(-1px);
 }
 @media (max-width: 640px){
-  .phase2Screen[data-tabsection="today"] .phase2HeroQuickNav--today{
-    grid-template-columns: repeat(3, minmax(0,1fr));
-    gap: 8px;
-  }
   .phase2Screen[data-tabsection="today"] .phase2HeroQuickNav__btn{
     min-height: 54px;
     padding: .62rem .64rem;
@@ -1702,30 +1134,23 @@
   display:block;
 }
 .phase2Screen[data-tabsection="history"] .phase2HeroQuickNav--history{
-  margin-top:14px;
   display:grid;
   grid-template-columns:repeat(6,minmax(0,1fr));
-  gap:10px;
 }
 .phase2Screen[data-tabsection="history"] .phase2HeroQuickNav__btn--history{
   min-width:0;
-  min-height:56px;
-  padding:.72rem .8rem;
   display:flex;
   flex-direction:column;
   align-items:flex-start;
   justify-content:flex-start;
   align-content:flex-start;
   text-align:left;
-  gap:.18rem;
   border-radius:16px;
   overflow:hidden;
 }
 .phase2Screen[data-tabsection="history"] .phase2HeroQuickNav__btn--history strong{
   display:block;
   width:100%;
-  font-size:.98rem;
-  line-height:1.1;
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
@@ -1733,9 +1158,6 @@
 .phase2Screen[data-tabsection="history"] .phase2HeroQuickNav__btn--history span{
   display:-webkit-box;
   width:100%;
-  font-size:.8rem;
-  line-height:1.2;
-  color:rgba(255,255,255,.68);
   overflow:hidden;
   text-overflow:ellipsis;
   -webkit-box-orient:vertical;
@@ -1748,42 +1170,8 @@
 }
 .phase2Screen[data-tabsection="history"] .phase2HeroQuickNav__btn--history[disabled],
 .phase2Screen[data-tabsection="history"] .phase2HeroQuickNav__btn--history.is-disabled{
-  opacity:.52;
   transform:none !important;
   cursor:not-allowed;
-  filter:saturate(.55);
-}
-.phase2Screen[data-tabsection="history"] .phase2HeroQuickNav__btn--history[disabled] span,
-.phase2Screen[data-tabsection="history"] .phase2HeroQuickNav__btn--history.is-disabled span{
-  color:rgba(255,255,255,.46);
-}
-.phase2Screen[data-tabsection="history"] .phase2Panel--contextInHeroHistory{
-  margin-top:14px;
-  padding:12px;
-  background:rgba(255,255,255,.022);
-  border:1px solid rgba(255,255,255,.08);
-  box-shadow:none;
-}
-.phase2Screen[data-tabsection="history"] .phase2Panel--contextInHeroHistory .phase2Panel__head{
-  margin-bottom:10px;
-  padding-bottom:8px;
-}
-.phase2Screen[data-tabsection="history"] .phase2Panel--contextInHeroHistory .phase2Panel__desc{
-  max-width:54ch;
-}
-.phase2Screen[data-tabsection="history"] .phase2ContextGrid--historyHero{
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
-  margin:0;
-}
-.phase2Screen[data-tabsection="history"] .phase2ContextGrid--historyHero .phase1ContextCard{
-  min-width:0;
-}
-.phase2Screen[data-tabsection="history"] .phase2Grid--history{
-  grid-template-columns:minmax(0,1.35fr) minmax(320px,.95fr);
-}
-.phase2Screen[data-tabsection="history"] .phase2HistoryRail{
-  gap:12px;
 }
 .phase2Screen[data-tabsection="history"] .phase2Panel{
   padding:13px;
@@ -1801,37 +1189,15 @@
 .phase2Screen[data-tabsection="history"] .phase2HistoryPanel .phase4Slot > *:last-child{
   margin-bottom:0;
 }
-@media (max-width: 980px){
-}
 @media (max-width: 640px){
   .phase2Screen[data-tabsection="history"] .phase2HeroCard--history{
     padding:14px;
   }
   .phase2Screen[data-tabsection="history"] .phase2HeroQuickNav--history{
     grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:8px;
   }
   .phase2Screen[data-tabsection="history"] .phase2HeroQuickNav__btn--history{
-    min-height:54px;
-    padding:.62rem .64rem;
     border-radius:14px;
-  }
-  .phase2Screen[data-tabsection="history"] .phase2HeroQuickNav__btn--history strong{
-    font-size:.9rem;
-  }
-  .phase2Screen[data-tabsection="history"] .phase2HeroQuickNav__btn--history span{
-    font-size:.72rem;
-  }
-  .phase2Screen[data-tabsection="history"] .phase2Panel--contextInHeroHistory{
-    margin-top:12px;
-    padding:10px;
-  }
-  .phase2Screen[data-tabsection="history"] .phase2ContextGrid--historyHero{
-    grid-template-columns:1fr;
-    gap:8px;
-  }
-  .phase2Screen[data-tabsection="history"] .phase2ContextGrid--historyHero .phase1ContextMeta{
-    display:none;
   }
 }
 
@@ -1848,15 +1214,10 @@
 }
 .phase2Screen[data-tabsection="settings"] .phase2HeroQuickNav__btn--settings{
   min-width: 0;
-  min-height: 56px;
-  padding: .72rem .8rem;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
   align-content: flex-start;
   text-align: left;
-  gap: .18rem;
   border-radius: 16px;
   overflow: hidden;
 }
@@ -1864,7 +1225,6 @@
   display: block;
   width: 100%;
   font-size: .98rem;
-  line-height: 1.1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1891,12 +1251,7 @@
     gap: 8px;
   }
   .phase2Screen[data-tabsection="settings"] .phase2HeroQuickNav__btn--settings{
-    min-height: 54px;
-    padding: .62rem .64rem;
     border-radius: 14px;
-  }
-  .phase2Screen[data-tabsection="settings"] .phase2HeroQuickNav__btn--settings strong{
-    font-size: .9rem;
   }
   .phase2Screen[data-tabsection="settings"] .phase2HeroQuickNav__btn--settings span{
     font-size: .72rem;
@@ -1910,10 +1265,8 @@
    cartes d'accès rapide de même langage visuel que Réglages.
    ====================================================== */
 .phase2Screen[data-tabsection="journalEntry"] .phase2HeroQuickNav--journal{
-  margin-top: 14px;
   display: grid;
   grid-template-columns: repeat(6, minmax(0,1fr));
-  gap: 10px;
 }
 .phase2Screen[data-tabsection="journalEntry"] .phase2HeroQuickNav__btn--journal{
   min-width: 0;
@@ -1925,15 +1278,12 @@
   justify-content: flex-start;
   align-content: flex-start;
   text-align: left;
-  gap: .18rem;
   border-radius: 16px;
   overflow: hidden;
 }
 .phase2Screen[data-tabsection="journalEntry"] .phase2HeroQuickNav__btn--journal strong{
   display: block;
   width: 100%;
-  font-size: .98rem;
-  line-height: 1.1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1941,9 +1291,6 @@
 .phase2Screen[data-tabsection="journalEntry"] .phase2HeroQuickNav__btn--journal span{
   display: -webkit-box;
   width: 100%;
-  font-size: .8rem;
-  line-height: 1.2;
-  color: rgba(255,255,255,.68);
   overflow: hidden;
   text-overflow: ellipsis;
   -webkit-box-orient: vertical;
@@ -1967,18 +1314,11 @@
 @media (max-width: 640px){
   .phase2Screen[data-tabsection="journalEntry"] .phase2HeroQuickNav--journal{
     grid-template-columns: repeat(3, minmax(0,1fr));
-    gap: 8px;
   }
   .phase2Screen[data-tabsection="journalEntry"] .phase2HeroQuickNav__btn--journal{
     min-height: 54px;
     padding: .62rem .64rem;
     border-radius: 14px;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2HeroQuickNav__btn--journal strong{
-    font-size: .9rem;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2HeroQuickNav__btn--journal span{
-    font-size: .72rem;
   }
 }
 
@@ -2156,7 +1496,6 @@
    ====================================================== */
 @media (min-width: 981px){
   .tabSection.is-active.phase2Screen[data-tabsection="today"]{
-    display:grid;
     grid-template-columns:minmax(0,1.28fr) minmax(320px,.92fr);
     gap:14px;
     align-items:start;
@@ -2165,7 +1504,6 @@
   .phase2Screen[data-tabsection="today"] > .phase2HeroCard{
     grid-column:1 / -1;
     grid-row:1;
-    margin:0;
   }
 
   .phase2Screen[data-tabsection="today"] > .phase5Banner{
@@ -2177,67 +1515,6 @@
     box-sizing:border-box;
   }
 
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today{
-    display:contents;
-  }
-
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2RailCol,
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2RailCol > .phase2StickyRail,
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2RailCol > .phase2StickyRail > .phase2QuickRail{
-    display:contents;
-  }
-
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2RailCol .phase2QuickRail > .phase2Panel:nth-child(1){
-    grid-column:2;
-    grid-row:2;
-    align-self:stretch;
-    height:100%;
-    box-sizing:border-box;
-  }
-
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2RailCol .phase2QuickRail > .phase2Panel:nth-child(2){
-    grid-column:1 / -1;
-    grid-row:3;
-  }
-
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2MainCol{
-    grid-column:1 / -1;
-    grid-row:4;
-  }
-
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2RailCol .phase2QuickRail > .phase2Panel:nth-child(1) .phase2ActionList{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:10px;
-  }
-
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2RailCol .phase2QuickRail > .phase2Panel:nth-child(1) .phase2ActionList button{
-    height:100%;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel{
-    display:grid;
-    grid-template-columns:minmax(240px,.68fr) minmax(0,1.32fr);
-    gap:14px 16px;
-    align-items:start;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > .phase2Panel__head{
-    grid-column:1 / -1;
-    margin-bottom:0;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > .phase1PulseGrid{
-    grid-column:1;
-    grid-row:2 / span 2;
-    grid-template-columns:1fr;
-    margin:0;
-    align-self:start;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > #todayMainSlot{
-    display:contents;
-  }
-
   .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > #todayMainSlot > details.notice{
     grid-column:1 / -1;
     grid-row:2;
@@ -2247,13 +1524,6 @@
   .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > #todayMainSlot > #out{
     grid-column:2;
     grid-row:3;
-    margin:0;
-  }
-
-  .phase2Screen[data-tabsection="today"] #todayQuickSlot{
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:12px;
   }
 
   .phase2Screen[data-tabsection="today"] #todayQuickSlot > *{
@@ -2269,10 +1539,6 @@
    au desktop, et maintenir les phase1PulseCard sur 2 colonnes.
    ====================================================== */
 @media (max-width: 980px){
-  .phase2Screen[data-tabsection="today"] .phase2Panel{
-    padding:12px;
-    border-radius:18px;
-  }
 
   .phase2Screen[data-tabsection="today"] .phase2Panel__head{
     gap:10px;
@@ -2287,12 +1553,6 @@
   .phase2Screen[data-tabsection="today"] .phase2Panel__desc{
     font-size:.86rem;
     line-height:1.35;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > .phase1PulseGrid{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:10px;
-    margin:10px 0 0;
   }
 
   .phase2Screen[data-tabsection="today"] .phase1PulseCard{
@@ -2316,16 +1576,6 @@
     margin-top:.28rem;
     font-size:.77rem;
     line-height:1.28;
-  }
-
-  .phase2Screen[data-tabsection="today"] #todayQuickSlot{
-    grid-template-columns:1fr;
-    gap:10px;
-  }
-
-  .phase2Screen[data-tabsection="today"] #todayQuickSlot > *,
-  .phase2Screen[data-tabsection="today"] #todayMainSlot > *{
-    min-width:0;
   }
 
   .phase2Screen[data-tabsection="today"] #miniSummaryGoalCard,
@@ -2377,11 +1627,7 @@
     box-sizing:border-box;
   }
 
-  .phase2Screen[data-tabsection="today"] .phase2RailCol,
-  .phase2Screen[data-tabsection="today"] .phase2MainCol,
-  .phase2Screen[data-tabsection="today"] .phase2QuickRail,
-  .phase2Screen[data-tabsection="today"] #todayQuickSlot,
-  .phase2Screen[data-tabsection="today"] #todayMainSlot{
+  .phase2Screen[data-tabsection="today"] .phase2MainCol,.phase2Screen[data-tabsection="today"] #todayQuickSlot,.phase2Screen[data-tabsection="today"] #todayMainSlot{
     min-width:0;
   }
 
@@ -2461,9 +1707,6 @@
 .phase2Screen[data-tabsection="today"] #todayMainSlot > details.notice{
   display:none !important;
 }
-.phase2Screen[data-tabsection="today"] .phase2QuickRail{
-  gap:12px;
-}
 .phase2Screen[data-tabsection="today"] #todayQuickSlot{
   display:grid;
   grid-template-columns:1fr;
@@ -2492,68 +1735,9 @@
   box-shadow:none;
 }
 @media (min-width: 981px){
-  .tabSection.is-active.phase2Screen[data-tabsection="today"]{
-    display:block;
-  }
 
   .phase2Screen[data-tabsection="today"] > .phase2HeroCard{
     margin:0;
-  }
-
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today{
-    display:grid;
-    grid-template-columns:minmax(0,1fr);
-    gap:14px;
-    align-items:start;
-  }
-
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2RailCol{
-    order:1;
-  }
-
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2MainCol{
-    order:2;
-  }
-
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2RailCol,
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2RailCol > .phase2StickyRail,
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2RailCol > .phase2StickyRail > .phase2QuickRail{
-    display:block;
-  }
-
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2RailCol .phase2QuickRail > .phase2Panel:nth-child(1){
-    width:100%;
-    align-self:start;
-    height:auto;
-    box-sizing:border-box;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel{
-    display:grid;
-    grid-template-columns:minmax(320px,.92fr) minmax(0,1.08fr);
-    gap:14px;
-    align-items:start;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > .phase2Panel__head{
-    grid-column:1 / -1;
-    margin-bottom:0;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > .phase1PulseGrid{
-    grid-column:1;
-    grid-row:2;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:10px;
-    margin:0;
-    align-self:start;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > #todayMainSlot{
-    grid-column:2;
-    grid-row:2;
-    display:block;
-    min-width:0;
   }
 
   .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > .phase1PulseGrid > .phase1PulseCard{
@@ -2564,22 +1748,12 @@
   .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > .phase1PulseGrid > .phase1PulseCard:nth-child(2){ grid-column:2; }
   .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > .phase1PulseGrid > .phase1PulseCard:nth-child(3){ grid-column:3; }
   .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > .phase1PulseGrid > .phase1PulseCard:nth-child(4){ grid-column:4; }
-
-  .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > #todayMainSlot > #out{
-    margin:0;
-  }
 }
 
 @media (max-width: 980px){
   .phase2Screen[data-tabsection="today"] .phase2Panel{
     padding:12px;
     border-radius:18px;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > .phase1PulseGrid{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:10px;
-    margin:10px 0 0;
   }
 }
 
@@ -2589,21 +1763,7 @@
     grid-template-columns:1fr;
   }
 }
-
-.phase2Screen[data-tabsection="journalEntry"] .phase2Grid--journal{
-  grid-template-columns:minmax(0,1.34fr) minmax(300px,.9fr);
-  align-items:start;
-}
-.phase2Screen[data-tabsection="journalEntry"] .phase2MainCol,
-.phase2Screen[data-tabsection="journalEntry"] .phase2RailCol,
-.phase2Screen[data-tabsection="journalEntry"] .phase2Panel,
-.phase2Screen[data-tabsection="journalEntry"] .phase2Slot,
-.phase2Screen[data-tabsection="journalEntry"] .phase2Slot > *,
-.phase2Screen[data-tabsection="journalEntry"] .card,
-.phase2Screen[data-tabsection="journalEntry"] .grid,
-.phase2Screen[data-tabsection="journalEntry"] .grid > *,
-.phase2Screen[data-tabsection="journalEntry"] .row,
-.phase2Screen[data-tabsection="journalEntry"] .row > div{
+.phase2Screen[data-tabsection="journalEntry"] .phase2MainCol,.phase2Screen[data-tabsection="journalEntry"] .phase2Panel,.phase2Screen[data-tabsection="journalEntry"] .phase2Slot,.phase2Screen[data-tabsection="journalEntry"] .phase2Slot > *,.phase2Screen[data-tabsection="journalEntry"] .card,.phase2Screen[data-tabsection="journalEntry"] .grid,.phase2Screen[data-tabsection="journalEntry"] .grid > *,.phase2Screen[data-tabsection="journalEntry"] .row,.phase2Screen[data-tabsection="journalEntry"] .row > div{
   min-width:0;
 }
 .phase2Screen[data-tabsection="journalEntry"] .phase2Panel{
@@ -2631,30 +1791,6 @@
 .phase2Screen[data-tabsection="journalEntry"] #sleepCard .sleepCardHead{
   align-items:flex-start !important;
 }
-.phase2Screen[data-tabsection="journalEntry"] .phase2JournalNoteCard{
-  padding:.85rem .9rem;
-  border-radius:16px;
-  border:1px solid rgba(124,92,255,.24);
-  background:rgba(124,92,255,.10);
-}
-.phase2Screen[data-tabsection="journalEntry"] .phase2JournalSleepMeta{
-  display:flex;
-  flex-wrap:wrap;
-  gap:.45rem;
-  margin-top:.7rem;
-}
-.phase2Screen[data-tabsection="journalEntry"] .phase2JournalSleepMeta span{
-  display:inline-flex;
-  align-items:center;
-  gap:.35rem;
-  padding:.24rem .55rem;
-  border-radius:999px;
-  border:1px solid rgba(255,255,255,.12);
-  background:rgba(0,0,0,.18);
-  color:rgba(255,255,255,.92);
-  font-size:.82rem;
-  line-height:1.2;
-}
 .phase2Screen[data-tabsection="journalEntry"] #mealsTableWrap{
   display:block;
   width:100%;
@@ -2664,8 +1800,7 @@
 .phase2Screen[data-tabsection="journalEntry"] #journalMetricsSlot .accGrid3{
   grid-template-columns:repeat(3,minmax(0,1fr));
 }
-.phase2Screen[data-tabsection="journalEntry"] #journalMetricsSlot .accTile,
-.phase2Screen[data-tabsection="journalEntry"] #journalMetricsSlot .phase1ContextCard{
+.phase2Screen[data-tabsection="journalEntry"] #journalMetricsSlot .accTile{
   min-width:0;
 }
 @media (max-width: 980px){
@@ -2696,10 +1831,6 @@
   .phase2Screen[data-tabsection="journalEntry"] #journalMetricsSlot .accGrid3{
     grid-template-columns:1fr;
   }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalSleepMeta{
-    flex-direction:column;
-    align-items:stretch;
-  }
 }
 
 
@@ -2722,8 +1853,6 @@
   padding:.72rem .8rem;
   border-radius:14px;
   border:1px solid rgba(255,255,255,.10);
-  background:rgba(255,255,255,.045);
-  color:var(--text);
   font-weight:800;
   font-size:.94rem;
   line-height:1.08;
@@ -2733,15 +1862,6 @@
 .phase2Screen[data-tabsection="journalEntry"] .phase2MealModeBtn:hover,
 .phase2Screen[data-tabsection="journalEntry"] .phase2MealModeBtn:focus-visible{
   transform:translateY(-1px);
-}
-.phase2Screen[data-tabsection="journalEntry"] .phase2MealModeBtn.is-active{
-  border-color:rgba(124,92,255,.34);
-  background:linear-gradient(180deg, rgba(124,92,255,.24), rgba(124,92,255,.14));
-  color:#fff;
-  box-shadow:0 8px 18px rgba(0,0,0,.12);
-}
-.phase2Screen[data-tabsection="journalEntry"] #sleepSummary{
-  display:block;
 }
 .phase2Screen[data-tabsection="journalEntry"] #sleepSummary .muted{
   margin-top:0;
@@ -2764,31 +1884,14 @@
    Repas -> Activité -> Sommeil -> Poids -> Diabète.
    ====================================================== */
 @media (max-width: 980px){
-  .phase2Screen[data-tabsection="journalEntry"] .phase2Grid--journal{
-    grid-template-columns:1fr;
-  }
   .phase2Screen[data-tabsection="journalEntry"] .phase2MainCol{
     order:1;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2RailCol{
-    order:2;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2StickyRail,
-  .phase2Screen[data-tabsection="journalEntry"] .phase2QuickRail{
-    display:grid;
-    gap:14px;
   }
 }
 
 /* ======================================================
    PHASE 6.5.1 — JOURNAL / MESURES DU JOUR
    ====================================================== */
-.phase2Screen[data-tabsection="journalEntry"] .phase2QuickRail > .phase2Panel:first-child > .phase2MicroHead{
-  margin-bottom:12px;
-}
-.phase2Screen[data-tabsection="journalEntry"] .phase2QuickRail > .phase2Panel:first-child > .phase2MicroHead .phase2SectionTag{
-  display:none !important;
-}
 .phase2Screen[data-tabsection="journalEntry"] #phase3BodyMetricsCard > .phase2MicroHead,
 .phase2Screen[data-tabsection="journalEntry"] #phase3BodyMetricsCard > .phase2SectionTag{
   display:none !important;
@@ -2826,11 +1929,6 @@
    ====================================================== */
 .phase2Screen[data-tabsection="journalEntry"] .phase2Grid--journal{
   grid-template-columns:repeat(2,minmax(0,1fr));
-  grid-template-areas:
-    "meals meals"
-    "activity sleep"
-    "diabetes diabetes"
-    "metrics metrics";
   align-items:start;
 }
 .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel,
@@ -2857,7 +1955,6 @@
 @media (max-width: 980px){
   .phase2Screen[data-tabsection="journalEntry"] .phase2Grid--journal{
     grid-template-columns:1fr;
-    grid-template-areas:none;
   }
   .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--meals,
   .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--activity,
@@ -2939,92 +2036,16 @@
 
 @media (min-width: 981px){
   .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid{
-    grid-template-columns:repeat(2, minmax(0, 1fr));
-    gap:14px;
     align-items:start;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card{
-    min-width:0;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card > h2,
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card > p.muted{
-    margin-left:0;
-    margin-right:0;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card label{
-    display:block;
-    min-height:2.35em;
-    line-height:1.22;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card input,
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card select,
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card button{
-    width:100%;
-    min-width:0;
-    box-sizing:border-box;
   }
   .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:first-child > .row,
   .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row{
     margin-top:.55rem;
   }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:first-child > .row{
-    display:grid;
-    gap:12px;
-    align-items:end;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:first-child > .row:first-of-type{
-    grid-template-columns:repeat(3, minmax(0, 1fr));
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:first-child > .row:nth-of-type(2){
-    grid-template-columns:minmax(0, .9fr) minmax(0, .9fr) minmax(0, 1.45fr);
-  }
   .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:first-child > .row > div,
   .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row > div{
     min-width:0 !important;
     flex:none !important;
-  }
-
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes #diab_dayKpis{
-    display:block;
-    width:100%;
-    margin:.5rem 0 .65rem;
-    align-self:auto !important;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes #diab_dayNote{
-    margin:.15rem 0 .8rem;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:first-of-type{
-    display:grid;
-    grid-template-columns:minmax(0, 1.15fr) minmax(0, .95fr) minmax(0, 1fr) minmax(0, .9fr);
-    gap:12px;
-    align-items:end;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:first-of-type > .row{
-    display:contents;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:nth-of-type(2){
-    display:grid;
-    grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr);
-    gap:12px;
-    align-items:start;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:nth-of-type(2) > div:nth-child(1){
-    grid-column:1;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:nth-of-type(2) > div:nth-child(2){
-    grid-column:2;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:nth-of-type(2) > div:nth-child(3){
-    grid-column:1;
-    align-self:end;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:nth-of-type(2) > div:nth-child(4){
-    grid-column:2;
-    align-self:end;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:nth-of-type(2) > div:nth-child(3) > button,
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:nth-of-type(2) > div:nth-child(4) > button{
-    width:100%;
   }
 }
 
@@ -3097,41 +2118,10 @@
     width:100%;
     margin:.15rem 0 .8rem;
   }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:first-of-type{
-    display:grid;
-    grid-template-columns:repeat(2, minmax(0, 1fr));
-    gap:12px;
-    align-items:end;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:first-of-type > .row{
-    display:contents;
-  }
   .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:first-of-type > div,
   .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:nth-of-type(2) > div{
     min-width:0 !important;
     flex:none !important;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:nth-of-type(2){
-    display:grid;
-    grid-template-columns:repeat(2, minmax(0, 1fr));
-    gap:12px;
-    align-items:start;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:nth-of-type(2) > div:nth-child(1),
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:nth-of-type(2) > div:nth-child(2){
-    grid-column:1 / -1;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:nth-of-type(2) > div:nth-child(3){
-    grid-column:1;
-    align-self:end;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:nth-of-type(2) > div:nth-child(4){
-    grid-column:2;
-    align-self:end;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:nth-of-type(2) > div:nth-child(3) > button,
-  .phase2Screen[data-tabsection="journalEntry"] .phase2JournalPanel--diabetes .grid > .card:nth-child(2) > .row:nth-of-type(2) > div:nth-child(4) > button{
-    width:100%;
   }
 }
 
@@ -3320,9 +2310,6 @@
 }
 .phase2Screen[data-tabsection="history"] .phase2MainCol{
   order:1 !important;
-}
-.phase2Screen[data-tabsection="history"] .phase2RailCol{
-  order:2 !important;
 }
 .phase2Screen[data-tabsection="history"] .phase2HistoryRail{
   display:grid;
@@ -3528,29 +2515,17 @@
    - les rendre inaccessibles quand le panneau cible n’existe pas dans l’état courant
    - masquer les phase2Panel structurellement vides selon mode / diabète
    ====================================================== */
-.phase2HeroQuickNav__btn.is-disabled,
-.phase2SettingsJumpFloat__btn.is-disabled,
-.phase2ActionList > button.is-disabled,
-.phase5Banner__actions > button.is-disabled{
+.phase2HeroQuickNav__btn.is-disabled,.phase2SettingsJumpFloat__btn.is-disabled,.phase5Banner__actions > button.is-disabled{
   opacity:.46;
   filter:saturate(.62);
   cursor:not-allowed;
   box-shadow:none;
 }
-.phase2HeroQuickNav__btn.is-disabled strong,
-.phase2SettingsJumpFloat__btn.is-disabled,
-.phase2ActionList > button.is-disabled,
-.phase5Banner__actions > button.is-disabled{
+.phase2HeroQuickNav__btn.is-disabled strong,.phase2SettingsJumpFloat__btn.is-disabled,.phase5Banner__actions > button.is-disabled{
   color:rgba(255,255,255,.72);
 }
 .phase2HeroQuickNav__btn.is-disabled span{
   color:rgba(255,255,255,.46);
-}
-.phase2HeroQuickNav__btn.is-disabled:focus-visible,
-.phase2SettingsJumpFloat__btn.is-disabled:focus-visible,
-.phase2ActionList > button.is-disabled:focus-visible,
-.phase5Banner__actions > button.is-disabled:focus-visible{
-  outline:none;
 }
 .phase2JournalPanel.hidden,
 .phase2HistoryPanel.hidden{
@@ -3565,30 +2540,20 @@
    - remettre les phase1PulseCard en lecture horizontale
    - placer la lecture consolidée sous la pulse grid
    ====================================================== */
-.phase2Screen[data-tabsection="today"] .phase2HeroQuickNav--today{
-  display:grid;
-  grid-template-columns:repeat(6,minmax(0,1fr));
-  gap:10px;
-}
 .phase2Screen[data-tabsection="today"] .phase2HeroQuickNav__btn--today{
   min-width:0;
-  min-height:56px;
-  padding:.72rem .8rem;
   display:flex;
   flex-direction:column;
   align-items:flex-start;
   justify-content:flex-start;
   align-content:flex-start;
   text-align:left;
-  gap:.18rem;
   border-radius:16px;
   overflow:hidden;
 }
 .phase2Screen[data-tabsection="today"] .phase2HeroQuickNav__btn--today strong{
   display:block;
   width:100%;
-  font-size:.98rem;
-  line-height:1.1;
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
@@ -3596,9 +2561,6 @@
 .phase2Screen[data-tabsection="today"] .phase2HeroQuickNav__btn--today span{
   display:-webkit-box;
   width:100%;
-  font-size:.8rem;
-  line-height:1.2;
-  color:rgba(255,255,255,.68);
   overflow:hidden;
   text-overflow:ellipsis;
   -webkit-box-orient:vertical;
@@ -3610,71 +2572,10 @@
   transform:translateY(-1px);
 }
 
-@media (min-width: 981px){
-  .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel{
-    display:grid;
-    grid-template-columns:minmax(0,1fr);
-    gap:14px;
-    align-items:start;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > .phase2Panel__head{
-    grid-column:1;
-    grid-row:1;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > .phase1PulseGrid{
-    grid-column:1;
-    grid-row:2;
-    display:grid;
-    grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:10px;
-    margin:0;
-    align-self:start;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > #todayMainSlot{
-    grid-column:1;
-    grid-row:3;
-    display:block;
-    min-width:0;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > #todayMainSlot > #out{
-    margin:0;
-  }
-}
-
 @media (max-width: 640px){
-  .phase2Screen[data-tabsection="today"] .phase2HeroQuickNav--today{
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:8px;
-  }
 
   .phase2Screen[data-tabsection="today"] .phase2HeroQuickNav__btn--today{
-    min-height:54px;
-    padding:.62rem .64rem;
     border-radius:14px;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2HeroQuickNav__btn--today strong{
-    font-size:.9rem;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2HeroQuickNav__btn--today span{
-    font-size:.72rem;
-  }
-}
-
-@media (max-width: 980px){
-  .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > .phase1PulseGrid{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:10px;
-    margin:10px 0 0;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel > #todayMainSlot{
-    display:block;
   }
 }
 
@@ -3702,35 +2603,9 @@
 }
 
 @media (min-width: 981px){
-  .tabSection.is-active.phase2Screen[data-tabsection="today"]{
-    display:block;
-  }
-
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today{
-    display:grid;
-    grid-template-columns:minmax(0,1fr);
-    gap:14px;
-    align-items:start;
-  }
-
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2RailCol,
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2RailCol > .phase2StickyRail,
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2RailCol > .phase2StickyRail > .phase2QuickRail{
-    display:block;
-  }
-
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2RailCol{
-    order:1;
-  }
 
   .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2MainCol{
     order:2;
-  }
-
-  .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2RailCol .phase2QuickRail > .phase2Panel:nth-child(1){
-    width:100%;
-    height:auto;
-    box-sizing:border-box;
   }
 
   .phase2Screen[data-tabsection="today"] .phase2MainCol > .phase2Panel{
@@ -3801,7 +2676,6 @@
   display:grid;
   grid-template-columns:repeat(6,minmax(0,1fr));
   width:100%;
-  gap:10px;
 }
 
 .phase2HeroQuickNavNote{
@@ -3846,8 +2720,8 @@
 
 .phase2Screen[data-tabsection="today"] #todayReadingPanel > .phase1PulseGrid > .phase1PulseCard{
   min-width:0;
-  grid-column:auto !important;
-  grid-row:auto !important;
+  grid-column:span 2 !important; /* v26.3 : trois cartes sur six colonnes (était auto, cinq cartes) */
+  grid-row:auto;
 }
 
 .phase2Screen[data-tabsection="today"] #todayReadingPanel > .phase1PulseGrid > .phase1PulseCard--goalSummary{
@@ -3892,14 +2766,12 @@
 .phase2Screen[data-tabsection="today"] .phase1PulseSummaryMount > #miniSummaryGoalCard label{
   display:block;
   margin:0 0 2px;
-  font-size:11px;
   line-height:1.25;
-  color:rgba(255,255,255,.62);
 }
 
 .phase2Screen[data-tabsection="today"] .phase1PulseSummaryMount > #miniSummaryGoalCard input{
   display:block;
-  width:auto;
+  width:100%; /* v26.3 : était auto → largeur intrinsèque du champ, qui débordait de la carte */
   min-height:0;
   padding:0;
   border:0;
@@ -3907,9 +2779,6 @@
   box-shadow:none;
   border-radius:0;
   color:rgba(255,255,255,.96);
-  font-size:.96rem;
-  font-weight:800;
-  line-height:1.14;
   pointer-events:none;
 }
 
@@ -3951,7 +2820,7 @@
   .phase2Screen[data-tabsection="today"] #todayReadingPanel > .phase1PulseGrid{
     display:grid !important;
     grid-template-columns:repeat(6, minmax(0, 1fr)) !important;
-    grid-auto-flow:row !important;
+    grid-auto-flow:row;
     gap:10px !important;
     align-items:stretch !important;
     margin:0 !important;
@@ -3968,10 +2837,9 @@
     grid-column:1 / span 2 !important;
   }
 
-  .phase2Screen[data-tabsection="today"] #todayReadingPanel > .phase1PulseGrid > .phase1PulseCard:nth-child(2){ grid-column:3 !important; }
-  .phase2Screen[data-tabsection="today"] #todayReadingPanel > .phase1PulseGrid > .phase1PulseCard:nth-child(3){ grid-column:4 !important; }
-  .phase2Screen[data-tabsection="today"] #todayReadingPanel > .phase1PulseGrid > .phase1PulseCard:nth-child(4){ grid-column:5 !important; }
-  .phase2Screen[data-tabsection="today"] #todayReadingPanel > .phase1PulseGrid > .phase1PulseCard:nth-child(5){ grid-column:6 !important; }
+  /* v26.3 : trois cartes au premier niveau (reste, consommé, dépense) ; Activité et Sommeil sont dans #todaySecond. */
+  .phase2Screen[data-tabsection="today"] #todayReadingPanel > .phase1PulseGrid > .phase1PulseCard:nth-child(2){ grid-column:3 / span 2 !important; }
+  .phase2Screen[data-tabsection="today"] #todayReadingPanel > .phase1PulseGrid > .phase1PulseCard:nth-child(3){ grid-column:5 / span 2 !important; }
 }
 
 .phase2Screen[data-tabsection="today"] .phase1PulseSummaryMount > #miniSummaryGoalCard label{
@@ -4007,30 +2875,15 @@
   grid-template-columns:repeat(2, minmax(0,1fr));
   gap:.5rem;
 }
-.phase2Screen[data-tabsection="journalEntry"] #sleepSummary{
-  display:block;
-}
-.phase2Screen[data-tabsection="journalEntry"] #sleepSummary .sleepSummaryTop{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:.75rem;
-}
 .phase2Screen[data-tabsection="journalEntry"] #sleepSummary #sleepSummaryDur{
   line-height:1;
 }
 .phase2Screen[data-tabsection="journalEntry"] #sleepSummary #sleepSummaryScore{
-  white-space:nowrap;
   margin-top:0;
 }
 @media (max-width: 640px){
   .phase2Screen[data-tabsection="journalEntry"] .durationSplitGrid{
     grid-template-columns:1fr;
-  }
-  .phase2Screen[data-tabsection="journalEntry"] #sleepSummary .sleepSummaryTop{
-    align-items:flex-start;
-    flex-direction:column;
-    gap:.3rem;
   }
 }
 
@@ -4061,16 +2914,6 @@
   .phase2Screen[data-tabsection="history"] .phase2HeroQuickNav--history,
   .phase2Screen[data-tabsection="settings"] .phase2HeroQuickNav--settings{
     align-items: stretch;
-    grid-auto-rows: 56px;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2HeroQuickNav--today > .phase2HeroQuickNav__btn,
-  .phase2Screen[data-tabsection="journalEntry"] .phase2HeroQuickNav--journal > .phase2HeroQuickNav__btn,
-  .phase2Screen[data-tabsection="history"] .phase2HeroQuickNav--history > .phase2HeroQuickNav__btn,
-  .phase2Screen[data-tabsection="settings"] .phase2HeroQuickNav--settings > .phase2HeroQuickNav__btn{
-    height: 100%;
-    min-height: 56px;
-    box-sizing: border-box;
   }
 }
 
@@ -4083,39 +2926,6 @@
    - réduire l'effet de texte “mangé” par les marges latérales
    - augmenter de 5px la hauteur commune des quicknav hero
    ====================================================== */
-@media (min-width: 981px){
-  .phase2Screen[data-tabsection="today"] .phase2HeroQuickNav--today,
-  .phase2Screen[data-tabsection="journalEntry"] .phase2HeroQuickNav--journal,
-  .phase2Screen[data-tabsection="history"] .phase2HeroQuickNav--history,
-  .phase2Screen[data-tabsection="settings"] .phase2HeroQuickNav--settings{
-    grid-auto-rows: 61px;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2HeroQuickNav--today > .phase2HeroQuickNav__btn,
-  .phase2Screen[data-tabsection="journalEntry"] .phase2HeroQuickNav--journal > .phase2HeroQuickNav__btn,
-  .phase2Screen[data-tabsection="history"] .phase2HeroQuickNav--history > .phase2HeroQuickNav__btn,
-  .phase2Screen[data-tabsection="settings"] .phase2HeroQuickNav--settings > .phase2HeroQuickNav__btn{
-    min-height: 61px;
-    height: 100%;
-    padding: 9px 10px 8px;
-    gap: 2px;
-    box-sizing: border-box;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2HeroQuickNav--today > .phase2HeroQuickNav__btn strong,
-  .phase2Screen[data-tabsection="journalEntry"] .phase2HeroQuickNav--journal > .phase2HeroQuickNav__btn strong,
-  .phase2Screen[data-tabsection="history"] .phase2HeroQuickNav--history > .phase2HeroQuickNav__btn strong,
-  .phase2Screen[data-tabsection="settings"] .phase2HeroQuickNav--settings > .phase2HeroQuickNav__btn strong{
-    line-height: 1.06;
-  }
-
-  .phase2Screen[data-tabsection="today"] .phase2HeroQuickNav--today > .phase2HeroQuickNav__btn span,
-  .phase2Screen[data-tabsection="journalEntry"] .phase2HeroQuickNav--journal > .phase2HeroQuickNav__btn span,
-  .phase2Screen[data-tabsection="history"] .phase2HeroQuickNav--history > .phase2HeroQuickNav__btn span,
-  .phase2Screen[data-tabsection="settings"] .phase2HeroQuickNav--settings > .phase2HeroQuickNav__btn span{
-    line-height: 1.16;
-  }
-}
 
 
 /* ======================================================
@@ -4270,16 +3080,11 @@
   padding:7.2px 9.6px;
   border:1px solid rgba(255,255,255,.12);
   border-radius:12px;
-  background:rgba(255,255,255,.03);
-  color:#fffffb;
   line-height:1;
   box-sizing:border-box;
   position:static;
   margin:0;
   flex:0 0 auto;
-}
-.phase2Screen[data-tabsection="journalEntry"] #btnSleepDelete:hover{
-  background:rgba(255,255,255,.06);
 }
 .phase2Screen[data-tabsection="journalEntry"] #sleepSummaryRange{
   white-space:nowrap;
@@ -4319,126 +3124,22 @@
 /* ======================================================
    PHASE 6.6.3 — BINARY PROFILE READINESS
    ====================================================== */
-.phase5GateCard--access[data-profile="missing"]{
-  border-color:rgba(255,184,77,.28);
-  background:linear-gradient(180deg, rgba(255,184,77,.10), rgba(255,255,255,.035));
-}
-.phase5GateCard--access[data-profile="ready"]{
-  border-color:rgba(46,204,113,.22);
-}
-.phase5BinaryState{
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:.45rem .55rem;
-  margin-top:10px;
-  padding:8px 10px;
-  border-radius:12px;
-  border:1px solid rgba(255,255,255,.10);
-  background:rgba(7,13,27,.34);
-}
-.phase5BinaryState__dot{
-  width:10px;
-  height:10px;
-  border-radius:999px;
-  flex:0 0 auto;
-  background:rgba(255,184,77,.95);
-  box-shadow:0 0 0 4px rgba(255,184,77,.16);
-}
-.phase5BinaryState__label{
-  font-size:.86rem;
-  color:var(--text);
-}
-.phase5BinaryState__meta{
-  font-size:.8rem;
-  color:var(--muted);
-}
-.phase5BinaryState[data-binary="ready"]{
-  border-color:rgba(46,204,113,.18);
-  background:rgba(46,204,113,.08);
-}
-.phase5BinaryState[data-binary="ready"] .phase5BinaryState__dot{
-  background:rgba(46,204,113,.95);
-  box-shadow:0 0 0 4px rgba(46,204,113,.14);
-}
-.phase2BinaryPanel{
-  margin:0 0 12px;
-  padding:12px 14px;
-  border-radius:16px;
-  border:1px solid rgba(255,255,255,.10);
-  background:rgba(255,255,255,.04);
-  box-shadow:0 8px 24px rgba(0,0,0,.12);
-}
-.phase2BinaryPanel[data-binary="missing"]{
-  border-color:rgba(255,184,77,.28);
-  background:linear-gradient(180deg, rgba(255,184,77,.08), rgba(255,255,255,.035));
-}
-.phase2BinaryPanel[data-binary="ready"]{
-  border-color:rgba(46,204,113,.20);
-  background:linear-gradient(180deg, rgba(46,204,113,.08), rgba(255,255,255,.03));
-}
-.phase2BinaryPanel__row{
-  display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
-  gap:12px;
-  align-items:start;
-}
-.phase2BinaryPanel__eyebrow{
-  font-size:.74rem;
-  font-weight:800;
-  text-transform:uppercase;
-  letter-spacing:.06em;
-  color:var(--muted2);
-  margin-bottom:6px;
-}
-.phase2BinaryPanel__title{
-  font-size:1rem;
-  font-weight:800;
-  color:var(--text);
-}
-.phase2BinaryPanel__text{
-  margin-top:4px;
-  font-size:.88rem;
-  line-height:1.45;
-  color:var(--muted);
-}
-.phase2BinaryPanel__badge{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  min-height:34px;
-  padding:.35rem .7rem;
-  border-radius:999px;
-  border:1px solid rgba(255,255,255,.12);
-  font-size:.8rem;
-  font-weight:800;
-  color:var(--text);
-  background:rgba(7,13,27,.34);
-  white-space:nowrap;
-}
 
 
 /* gate keeps base access-app behavior; quicknav readiness styling preserved below */
 .phase2Screen[data-tabsection="settings"] .phase2HeroQuickNav__btn--settings{
-  gap:.22rem;
   justify-content:flex-start;
   align-items:flex-start;
-  min-height:84px;
-  padding:.84rem .96rem .82rem;
 }
 .phase2Screen[data-tabsection="settings"] .phase2HeroQuickNav__btn--settings .phase2HeroQuickNav__state{
   display:block;
   width:100%;
   max-width:100%;
-  margin-top:3px;
   padding:0;
   border:0;
   border-radius:0;
   background:none;
   color:var(--muted2);
-  font-size:.74rem;
-  font-weight:400;
-  line-height:1.25;
   letter-spacing:0;
   white-space:normal;
   text-align:left;
@@ -4447,9 +3148,6 @@
   -webkit-line-clamp:unset;
   line-clamp:unset;
   overflow-wrap:anywhere;
-}
-.phase2Screen[data-tabsection="settings"] .phase2HeroQuickNav__btn--settings .phase2HeroQuickNav__state strong{
-  font-weight:700;
 }
 .phase2Screen[data-tabsection="settings"] .phase2HeroQuickNav__btn--settings[data-ready="ready"]{
   border-color:rgba(46,204,113,.24);
@@ -4465,18 +3163,8 @@
   color:rgba(255,240,211,.78);
 }
 @media (max-width: 860px){
-  .phase2Screen[data-tabsection="settings"] .phase2HeroQuickNav__btn--settings{
-    min-height:86px;
-    padding:.78rem .86rem .8rem;
-    gap:.18rem;
-  }
   .phase2Screen[data-tabsection="settings"] .phase2HeroQuickNav__btn--settings strong{
     font-size:.92rem;
-  }
-  .phase2Screen[data-tabsection="settings"] .phase2HeroQuickNav__btn--settings .phase2HeroQuickNav__state{
-    margin-top:3px;
-    font-size:.74rem;
-    line-height:1.25;
   }
 }
 
@@ -4517,7 +3205,6 @@
   .phase2Screen[data-tabsection="settings"] .phase2HeroQuickNav__btn--settings .phase2HeroQuickNav__state{
     margin-top:1px;
     font-size:.74rem;
-    line-height:1.22;
   }
 }
 
@@ -4838,14 +3525,8 @@
   background:transparent;
 }
 
-.phase2Screen[data-tabsection="settings"] .settingsCarbGuardHead__note,
 .phase2Screen[data-tabsection="settings"] .settingsCarbOptionsPanel__note{
   margin:0;
-}
-
-.phase2Screen[data-tabsection="settings"] .settingsCarbGuardHead__note{
-  flex:1 1 100%;
-  padding-left:1.45rem;
 }
 
 .phase2Screen[data-tabsection="settings"] .settingsCarbOptionsPanel{
@@ -4930,11 +3611,6 @@
   .phase2Screen[data-tabsection="settings"] .settingsCarbGuardHead{
     display:block;
   }
-
-  .phase2Screen[data-tabsection="settings"] .settingsCarbGuardHead__note{
-    padding-left:0;
-    margin-top:.12rem;
-  }
 }
 
 /* ---- Passe visuelle ciblée : settingsGoalsSlot — harmoniser les hints de plage ---- */
@@ -4948,93 +3624,6 @@
 }
 
 /* ---- Passe ciblée : Réglages mobile / macros compacts + ellipsis ---- */
-@media (max-width: 680px){
-  .phase2Screen[data-tabsection="settings"] .settingsRow--macros{
-    display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    gap:.7rem;
-    align-items:start;
-  }
-
-  .phase2Screen[data-tabsection="settings"] .settingsRow--macros > div{
-    min-width:0;
-  }
-
-  .phase2Screen[data-tabsection="settings"] .settingsRow--macros input,
-  .phase2Screen[data-tabsection="settings"] .settingsRow--macros select{
-    width:100%;
-  }
-
-  .phase2Screen[data-tabsection="settings"] .settingsRow--macrosSecondary > #fatPerKgBox[hidden]{
-    display:none !important;
-  }
-
-  .phase2Screen[data-tabsection="settings"] #lowCarbBox,
-  .phase2Screen[data-tabsection="settings"] #carbGuardBox{
-    display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    gap:.7rem;
-    align-items:start;
-  }
-
-  .phase2Screen[data-tabsection="settings"] #lowCarbBox > div,
-  .phase2Screen[data-tabsection="settings"] #carbGuardBox > div{
-    min-width:0;
-  }
-
-  .phase2Screen[data-tabsection="settings"] #lowCarbBox input,
-  .phase2Screen[data-tabsection="settings"] #lowCarbBox select,
-  .phase2Screen[data-tabsection="settings"] #carbGuardBox input,
-  .phase2Screen[data-tabsection="settings"] #carbGuardBox select{
-    width:100%;
-  }
-
-  .phase2Screen[data-tabsection="settings"] #carbGuardBox select.phaseEllipsisTapTarget{
-    min-width:0;
-  }
-
-  .phase2Screen[data-tabsection="settings"] .settingsRow--macros label.phaseEllipsisTapTarget,
-  .phase2Screen[data-tabsection="settings"] .settingsRow--macros .muted.phaseEllipsisTapTarget,
-  .phase2Screen[data-tabsection="settings"] .settingsRow--macros #protRangeHint.phaseEllipsisTapTarget,
-  .phase2Screen[data-tabsection="settings"] .settingsRow--macros #fatRangeHint.phaseEllipsisTapTarget,
-  .phase2Screen[data-tabsection="settings"] .settingsRow--macros #carbGoalHelp.phaseEllipsisTapTarget,
-  .phase2Screen[data-tabsection="settings"] .settingsRow--macros #lowCarbHelp.phaseEllipsisTapTarget,
-  .phase2Screen[data-tabsection="settings"] .settingsRow--macros #carbCalcStatus.phaseEllipsisTapTarget,
-  .phase2Screen[data-tabsection="settings"] .settingsRow--macros #carbCalcCapKg.phaseEllipsisTapTarget,
-  .phase2Screen[data-tabsection="settings"] .settingsRow--macros #carbCalcCapSrc.phaseEllipsisTapTarget,
-  .phase2Screen[data-tabsection="settings"] #lowCarbBox label.phaseEllipsisTapTarget,
-  .phase2Screen[data-tabsection="settings"] #carbGuardBox label.phaseEllipsisTapTarget,
-  .phase2Screen[data-tabsection="settings"] #lowCarbBox .muted.phaseEllipsisTapTarget,
-  .phase2Screen[data-tabsection="settings"] #carbGuardBox .muted.phaseEllipsisTapTarget{
-    display:flex;
-    align-items:center;
-    gap:.42rem;
-    min-width:0;
-    max-width:100%;
-  }
-
-
-  .phase2Screen[data-tabsection="settings"] #lowCarbBox label.phaseEllipsisTapTarget,
-  .phase2Screen[data-tabsection="settings"] #carbGuardBox label.phaseEllipsisTapTarget,
-  .phase2Screen[data-tabsection="settings"] #lowCarbBox .muted.phaseEllipsisTapTarget,
-  .phase2Screen[data-tabsection="settings"] #carbGuardBox .muted.phaseEllipsisTapTarget{
-    overflow:hidden;
-  }
-
-  .phase2Screen[data-tabsection="settings"] .phaseEllipsisTap__text,
-  .phase2Screen[data-tabsection="settings"] .phaseEllipsisTap__content{
-    display:block;
-    min-width:0;
-    flex:1 1 auto;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-  }
-
-  .phase2Screen[data-tabsection="settings"] label.phaseEllipsisTapTarget .info-dot{
-    flex:0 0 auto;
-  }
-}
 
 .phaseEllipsisTapPopover{
   position:fixed;
@@ -5071,17 +3660,13 @@
   }
 
   .phase2Screen[data-tabsection="today"] > .phase2Grid--today > .phase2MainCol{
-    grid-column:auto !important;
-    grid-row:auto !important;
+    grid-column:auto;
+    grid-row:auto;
   }
 }
 
 
 /* ---- Passe visuelle ciblée : settingsGoalsSlot — cadrage glucidique ---- */
-.phase2Screen[data-tabsection="settings"] .settingsCarbModesRow{
-  align-items:stretch;
-  gap:.7rem;
-}
 
 .phase2Screen[data-tabsection="settings"] .settingsCarbToggle{
   min-height:44px;
@@ -5110,28 +3695,6 @@
 .phase2Screen[data-tabsection="settings"] .settingsCarbGuardToggle input,
 .phase2Screen[data-tabsection="settings"] .settingsCarbLowToggle input{
   margin:0;
-}
-
-@media (min-width: 681px){
-  .phase2Screen[data-tabsection="settings"] .settingsCarbModesRow{
-    display:grid;
-    grid-template-columns:minmax(0,1.2fr) minmax(0,.95fr);
-  }
-}
-
-@media (max-width: 680px){
-  .phase2Screen[data-tabsection="settings"] .settingsCarbModesRow{
-    display:grid;
-    grid-template-columns:minmax(0,1fr);
-  }
-
-  .phase2Screen[data-tabsection="settings"] .settingsCarbModePrimary{
-    order:1;
-  }
-
-  .phase2Screen[data-tabsection="settings"] .settingsCarbModeSecondary{
-    order:2;
-  }
 }
 
 
@@ -5342,9 +3905,6 @@
 
 
 /* ---- Stepper mobile discret : surcouche ciblée sans refonte layout ---- */
-.phase2Screen .mobileStepperHost{
-  position:relative;
-}
 
 .phase2Screen .mobileDiscreteStepper{
   display:none;
@@ -5431,10 +3991,6 @@
 .uxDecisionPanel > h2,
 .uxDecisionCard > h2{
   letter-spacing:-.015em;
-}
-.uxDecisionCard{
-  border-color:rgba(146,127,255,.28);
-  background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.025));
 }
 .uxDecisionCard > .muted,
 .uxCarbPanel > .muted{
@@ -5650,34 +4206,15 @@
   .meals-wrap tr,
   .meals-wrap td,
   .meals-wrap th{
-    display:block;
     width:100%;
   }
-  .meals-wrap thead{
-    display:none;
-  }
-  .meals-wrap tr{
-    border:1px solid rgba(255,255,255,.12);
-    border-radius:14px;
-    padding:.62rem .7rem;
-    margin:.55rem 0;
-    background:rgba(255,255,255,.035);
-  }
   .meals-wrap td{
-    border:0;
-    padding:.28rem 0;
-    display:grid;
-    grid-template-columns:5.5rem 1fr;
     gap:.55rem;
     align-items:center;
   }
   .meals-wrap td::before{
-    content:attr(data-label);
     color:rgba(235,239,255,.72);
     font-size:.88rem;
-  }
-  .meals-wrap td input{
-    min-width:0;
   }
   #diab_glucoseTableWrap .table-wrap table,
   #diab_glucoseTableWrap .table-wrap thead,
@@ -5755,7 +4292,6 @@ body.phase6ModalLock{
   padding:12px 14px;
   border-radius:16px;
   border:1px solid rgba(255,255,255,.10);
-  background:rgba(255,255,255,.04);
   color:rgba(255,255,255,.88);
   line-height:1.45;
 }
@@ -5764,7 +4300,6 @@ body.phase6ModalLock{
   padding:14px;
   border-radius:16px;
   border:1px solid rgba(255,255,255,.10);
-  background:rgba(255,255,255,.032);
 }
 
 .pilotagePlan__section h3{
@@ -5790,7 +4325,6 @@ body.phase6ModalLock{
 
 .pilotagePlan__section--role{
   border-color:rgba(124,92,255,.20);
-  background:linear-gradient(180deg, rgba(124,92,255,.075), rgba(255,255,255,.032));
 }
 
 .pilotagePlan__section--warning{
@@ -5830,7 +4364,6 @@ body.phase6ModalLock{
   padding:11px 12px;
   border-radius:14px;
   border:1px solid rgba(255,255,255,.10);
-  background:rgba(7,13,27,.28);
 }
 
 .pilotagePlanCard__eyebrow{
@@ -5877,7 +4410,6 @@ body.phase6ModalLock{
   padding:11px 12px;
   border-radius:14px;
   border:1px solid rgba(255,255,255,.10);
-  background:rgba(7,13,27,.30);
 }
 
 .pilotagePlanFlow li > span{
@@ -6114,26 +4646,7 @@ body{
 }
 
 /* Cartes et panneaux : structure métier unifiée */
-.card,
-details.acc,
-details.notice,
-.phase1PrimaryNav,
-.phase2HeroCard,
-.phase2Panel,
-.phase5GateDisclosure,
-.phase5GateCard,
-.settingsPanel,
-.uxDecisionCard,
-.uxDecisionPanel,
-.uxCarbPanel,
-.settingsCarbOptionsPanel,
-.settingsCarbGuardHead,
-.phase1PulseCard,
-.phase1ContextCard,
-.accTile,
-.calcPanel,
-.diab-panel,
-.miniChart{
+.card,details.acc,details.notice,.phase1PrimaryNav,.phase2HeroCard,.phase2Panel,.phase5GateDisclosure,.phase5GateCard,.settingsPanel,.uxDecisionCard,.uxDecisionPanel,.uxCarbPanel,.settingsCarbOptionsPanel,.settingsCarbGuardHead,.phase1PulseCard,.accTile,.calcPanel,.diab-panel{
   border:1px solid var(--ux-border);
   background:linear-gradient(180deg, rgba(255,255,255,.072), rgba(255,255,255,.045));
   box-shadow:0 16px 42px rgba(0,0,0,.18);
@@ -6150,15 +4663,7 @@ details.notice,
   border-radius:var(--ux-radius-lg);
 }
 
-details.acc,
-details.notice,
-.phase5GateCard,
-.settingsCarbOptionsPanel,
-.settingsCarbGuardHead,
-.accTile,
-.calcPanel,
-.diab-panel,
-.miniChart{
+details.acc,details.notice,.phase5GateCard,.settingsCarbOptionsPanel,.settingsCarbGuardHead,.accTile,.calcPanel,.diab-panel{
   border-radius:var(--ux-radius-md);
 }
 
@@ -6203,19 +4708,12 @@ details.notice,
   background:rgba(255,255,255,.06);
 }
 
-.phase1PrimaryNav .tabBtn.is-active{
-  border-color:rgba(139,124,255,.58);
-  background:linear-gradient(135deg, rgba(139,124,255,.31), rgba(56,213,198,.12));
-  box-shadow:0 16px 38px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.08);
-}
-
 .phase1PrimaryNav .tabBtn strong{
   font-size:1rem;
   letter-spacing:-.015em;
 }
 
 .phase1PrimaryNav .tabBtn span{
-  color:rgba(255,255,255,.62);
   font-size:.78rem;
 }
 
@@ -6258,8 +4756,6 @@ details.notice,
   position:relative;
   padding:22px;
   overflow:hidden;
-  background:
-    linear-gradient(135deg, rgba(139,124,255,.15), rgba(56,213,198,.065) 48%, rgba(255,255,255,.045));
 }
 
 .phase2HeroCard::before{
@@ -6268,7 +4764,6 @@ details.notice,
   inset:18px auto 18px 0;
   width:5px;
   border-radius:999px;
-  background:linear-gradient(180deg, rgba(139,124,255,.95), rgba(56,213,198,.80));
 }
 
 .phase2Eyebrow{
@@ -6282,7 +4777,6 @@ details.notice,
   letter-spacing:-.035em;
 }
 
-.phase2Lead,
 .phase2Panel__desc{
   color:rgba(255,255,255,.69);
 }
@@ -6299,9 +4793,7 @@ details.notice,
 }
 
 /* Titres de panneaux : hiérarchie plus nette */
-.phase2Panel__head,
-.phase2MicroHead,
-.phase1CardHead{
+.phase2Panel__head,.phase2MicroHead{
   border-bottom-color:rgba(255,255,255,.075);
 }
 
@@ -6332,7 +4824,6 @@ details.notice,
   justify-content:center;
   border:1px solid rgba(118,174,255,.46);
   background:linear-gradient(180deg, rgba(65,139,255,.34), rgba(65,139,255,.16));
-  color:#dbeaff;
   box-shadow:0 8px 18px rgba(0,0,0,.22);
   font-size:0;
   vertical-align:middle;
@@ -6400,19 +4891,6 @@ button:hover{
   background:rgba(139,124,255,.12);
 }
 
-button:focus-visible,
-.btn:focus-visible,
-.btn-ghost:focus-visible,
-.btn-mini:focus-visible,
-.btn-icon:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-summary:focus-visible{
-  outline:2px solid rgba(56,213,198,.72);
-  outline-offset:2px;
-}
-
 /* Formulaires : plus lisibles, plus proches app métier */
 input,
 select,
@@ -6444,25 +4922,15 @@ label,
 }
 
 /* KPI / données : meilleure lecture tabulaire */
-.kpi,
-.phase1PulseCard,
-.phase1ContextCard,
-.uxResponsiveTable,
-.table-wrap{
+.kpi,.phase1PulseCard,.uxResponsiveTable,.table-wrap{
   background:rgba(7,12,24,.30);
 }
 
-.kpi b,
-.phase1PulseValue,
-.phase1ContextValue,
-.calcValue{
+.kpi b,.phase1PulseValue,.calcValue{
   font-variant-numeric:tabular-nums;
 }
 
-.pill,
-.phase2Chip,
-.phase1BlockTag,
-.phase2SectionTag{
+.pill,.phase1BlockTag,.phase2SectionTag{
   border-color:rgba(255,255,255,.115);
   background:rgba(255,255,255,.048);
 }
@@ -6671,10 +5139,7 @@ th{
     font-size:1.42rem;
   }
 
-  .phase2Grid,
-  .phase2MainCol,
-  .phase2RailCol,
-  .phase2SettingsGrid{
+  .phase2Grid,.phase2MainCol,.phase2SettingsGrid{
     gap:12px;
   }
 
@@ -6877,7 +5342,6 @@ th{
   margin-top:0;
 }
 .playfulTrajectoryPanel{
-  margin:0 0 14px;
   border-color:rgba(124,92,255,.18);
   background:linear-gradient(135deg, rgba(124,92,255,.10), rgba(18,26,43,.92));
 }
@@ -7414,7 +5878,6 @@ th{
   min-width:0;
   white-space:normal;
 }
-.syncTransfer__grid > button.is-solo{ grid-column:1 / -1; }
 
 .syncTransfer__status{
   margin-top:12px;
@@ -7706,9 +6169,6 @@ body:has(#mealModeManual.is-active) .mealQuickActions{ display:none !important; 
   height:100%;
   box-sizing:border-box;
 }
-.phase2HeroQuickNav--settings .quickNavNudgeWrap[data-setup-target="1"] > .phase2HeroQuickNav__btn{
-  box-shadow:inset 0 0 0 1px rgba(255,184,77,.16);
-}
 .chargeNudgeDot{
   position:absolute;
   top:-9px;
@@ -7738,7 +6198,7 @@ body:has(#mealModeManual.is-active) .mealQuickActions{ display:none !important; 
   animation:chargeNudgePulse 2.4s ease-out infinite;
 }
 /* neutralise le style .info-dot réutilisé pour le handler de modale */
-.chargeNudgeDot::before{ content:none !important; }
+.chargeNudgeDot::before{ content:none; }
 .chargeNudgeDot:hover,
 .chargeNudgeDot:focus-visible{
   background:transparent;
