@@ -1,0 +1,169 @@
+:root{--line:rgba(155,186,225,.21);--accent26:#75e7cd}
+#activeContext{flex:1;display:flex;align-items:center;justify-content:end;gap:12px;min-width:0;font-size:.95rem}
+#activePerson{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:18ch;color:#becae2}
+#activeDate{white-space:nowrap}
+#editArchive{font-size:.85rem}
+#editArchive[hidden],#diabQuickDetails[hidden],#playfulJournalPanel,#globalQuickNotice,.phase2MealCardTitleRow,#mealPanelManual>h3,#mobileDailyProgress{display:none!important}
+#journalSpend,#journalMealsSlot,#journalActivitySlot,#journalSleepSlot,.mobileDailyAction{scroll-margin-top:94px}
+#sportCard,#sleepCard{display:block!important}
+#mealsTableWrap{overflow-x:auto;max-width:100%;margin-inline:0}
+#mealsTableWrap>*{min-width:0}
+#btnClearMeals{width:auto;padding:7px 12px;font-size:.84rem}
+/* v26.3 — Journal : la liste des repas se lit d'abord ; « Corriger » déplie, « Supprimer » vient en dernier. */
+#mealsTableWrap .meals-wrap{flex:1 1 100%}
+.mealsTotal{margin:4px 0 8px;font-size:.92rem;color:#c6d6ee}
+.mealRow{margin-top:6px;border:1px solid var(--line);border-radius:14px;background:#121d30}
+.mealRow summary{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;list-style:none}
+.mealRow summary::-webkit-details-marker{display:none}
+.mealRow__name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--text26)}
+.mealRow__vals{white-space:nowrap;font-size:.88rem;color:#c6d6ee}
+.mealRow__edit{flex:none;padding:5px 11px;border:1px solid #529c99;border-radius:999px;background:#183c43;color:#b8fff0;font-size:.8rem;font-weight:700}
+.mealRow__form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:2px 12px 12px}
+.mealRow__form label{display:grid;gap:4px;font-size:.8rem;color:#c6d6ee}
+.mealRow__form label:first-child,.mealRow__form p,.mealRow__form button{grid-column:1/-1}
+.mealRow__form input{width:100%;min-width:0}
+.mealRow__form p{margin:0;font-size:.8rem}
+.mealRow__form button{justify-self:end;width:auto}
+/* v26.3 — la note « Saisie du jour… L’analyse est dans l’historique » répète l’info-bulle du Journal. */
+#sportCard .phase1SplitNote,#sleepCard .phase1SplitNote{display:none}
+.spendLink{display:grid;align-content:center;justify-items:start;gap:6px;text-align:left;white-space:normal}
+#activeContext button,.entryLinks button,#desktopConfirm{border:1px solid #529c99;background:#183c43;color:#b8fff0}
+#desktopConfirm:hover,.entryLinks button:hover,#editArchive:hover{background:#24545e}
+#diabQuickDetails{margin:12px 0}
+/* v26.5 — « Comment c’est calculé » (affichage Tout) : volet replié par défaut, même geste que .todaySecond. */
+#calFlowCard>summary{cursor:pointer;font-weight:800;list-style:none}
+#calFlowCard>summary::-webkit-details-marker{display:none}
+#calFlowCard[open]>summary{margin-bottom:10px}
+/* visibility.css marque « ouvert » tout summary situé dans un details ouvert : le volet interne reste « fermé » tant qu’il l’est. */
+#calFlowCard details:not([open])>summary:before{content:"▸ "}
+@media(min-width:861px){
+ #phase5ShellLine,#phase5StatusBar{display:none!important}
+ .phase2Screen .phase2HeroCard{padding:10px 16px!important;margin-block:10px!important}
+ .phase2HeroTop,.phase2TitleRow{margin:0!important;padding:0!important}
+ .phase2HeroTop p,.phase2HeroTop .phase2Eyebrow{display:none!important}
+ .phase2HeroCard .phase2Title{font-size:1.35rem!important}
+ .phase2HeroCard .phase2HeroQuickNav{margin:8px 0 0!important;grid-auto-rows:auto!important}
+ .phase2HeroCard .phase2HeroQuickNav__btn{padding:8px 10px!important;min-height:44px!important;height:auto!important}
+ .phase2HeroCard .phase2HeroQuickNav__btn *{white-space:normal!important;text-overflow:clip!important;overflow-wrap:anywhere}
+ .phase2HeroCard .phase2HeroQuickNav__btn:disabled,.phase2HeroQuickNav__btn[aria-disabled=true]{display:none!important}
+ #journalSpend{display:flex;align-items:center;gap:16px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:#121d30}
+ #journalSpend .phase1PulseCard{flex:1;display:flex!important;align-items:center;flex-wrap:wrap;gap:14px;padding:0;background:none;border:0}
+ #journalSpend .phase1PulseLabel,#journalSpend .phase1PulseMeta{margin:0}
+ #journalSpend input,#desktopConfirm{width:auto;max-width:210px}
+ #journalSpend input{width:128px}
+ .phase1PulseGrid .phase1PulseCard{min-width:0;overflow-wrap:anywhere}
+ .phase2Grid--history{margin-bottom:16px}
+ .phase2Grid--journal{margin-top:12px}
+ .phase2Panel__desc{margin:3px 0}
+ /* v26.3 — Aujourd’hui : second niveau de lecture (sport, sommeil, badges), fermé par défaut. */
+ .todaySecond{margin-top:14px}
+ .todaySecond>summary{cursor:pointer;font-weight:800;list-style:none}
+ .todaySecond>summary::-webkit-details-marker{display:none}
+ .todaySecond[open]>summary{margin-bottom:12px}
+ .todaySecond__pulse{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+}
+@media(max-width:860px){
+ .appbar .brandText{display:none!important}
+ .appbar__inner{gap:7px!important}
+ #activeContext{font-size:.84rem;gap:7px}
+ #activePerson{max-width:10ch}
+ #editArchive{font-size:.76rem}
+ .mobileDailyNav{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding-inline:5px}
+ .mobileDailyNav button{font-size:clamp(.68rem,3vw,.84rem);min-height:46px;white-space:nowrap;min-width:0;padding:4px 0}
+ .mobileDailyNav button.is-active{background:#193840;border-radius:12px}
+ .mobileDailyState{margin:8px 0 12px}
+ #mobileDailyRemaining{font-size:1.06rem}
+ #mobileDailyRemaining strong{font-size:1.48rem;white-space:nowrap}
+ #mobileDailyCount{white-space:nowrap}
+ .entryLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+ /* v26.3 : consommé et dépense sur une ligne, les trois macros sur la suivante. */
+ .overview{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:14px}
+ .overview>div{grid-column:span 3;background:#141f32;border:1px solid var(--line);padding:11px 12px;border-radius:14px;display:grid;gap:5px;align-content:start}
+ .overview>:is([data-metric=p],[data-metric=c],[data-metric=f]){grid-column:span 2;padding-inline:9px}
+ .entryLinks [hidden]{display:none}
+ .entryLinks button:has(+[hidden]){grid-column:1/-1}
+ #mobileDailySecond>div{padding-top:2px}
+ #mobileDailySecond summary>span{white-space:nowrap}
+ #mobileDailySecond .mobileDailyBadge{margin:0}
+ #mobileReading{margin-top:14px}
+ .mealRow summary{flex-wrap:wrap;row-gap:4px}
+ .mealRow__vals{order:3;flex-basis:100%}
+ .mealRow__form{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .overview b{font-size:.95rem}
+ .entryLinks button{min-height:46px;font-size:.92rem;padding:8px}
+ .entryLinks button:first-child{color:#102633;background:#76e3ce}
+ .v26heading{margin:10px 0;font-size:1.35rem}
+ #mobileDailyMealsSlot .phase2Panel__head,#mobileDailyMoreSlot [hidden]{display:none!important}
+ #mobileDailyMealsSlot #mealsTableWrap,#mobileDailyMealsSlot #btnClearMeals:not([hidden]){display:block!important}
+ #mobileDailyMealsSlot .mealActions{flex-wrap:wrap}
+ #mobileDailyMoreSlot #diab_glucoseUnit{min-width:0!important;width:100%!important;max-width:100%}
+ #mobileDailyMoreSlot .row:has(#diab_glucoseUnit){display:grid!important;grid-template-columns:1fr!important}
+ #mobileDailyMoreSlot .row:has(#diab_glucoseUnit)>div{min-width:0!important}
+ #mobileDailyMoreSlot .phase2JournalPanel--diabetes label{white-space:normal!important}
+ #histMonth{min-width:0;width:100%;padding-inline:3px;font-size:.9rem}
+ #mobileReading:empty{display:none}
+}
+@media(max-width:860px){
+ #mobileDailyMealsSlot #mealsTableDesktopSlot{display:block!important}
+ #activeContext{flex-wrap:nowrap}
+ #activeContext #editArchive{white-space:nowrap}
+ body[data-tab=history] #activeContext{font-size:.78rem}
+}
+.dataTools{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.dataTools button{width:auto;flex:1 1 160px;padding:12px 10px;font-size:.88rem}
+#editArchive{background:#183c43;color:#b8fff0;border:1px solid #529c99;margin:10px 0;width:100%;padding:10px}
+#histSideSummary .sideTitleRow h3{white-space:nowrap}
+#histSideSummary .sideTitleRow .pill{white-space:normal;flex-wrap:wrap}
+@media(min-width:861px){
+ #settingsProfileSlot{display:flex;flex-direction:column;gap:8px}
+ #settingsProfileSlot .settingsCardInfos{order:-1}
+ .phase2Screen .phase2HeroCard .phase2HeroQuickNav__btn>span{display:none!important}
+ .phase2Screen .phase2HeroCard .phase2HeroQuickNav__btn{padding:9px!important;display:flex;align-items:center}
+ .phase2Screen .phase2HeroQuickNav__btn[aria-disabled=true]{display:none!important}
+ .phase2Screen .phase2HeroCard .phase2HeroQuickNav{padding:4px!important}
+ .phase2Screen .phase2HeroCard .phase2HeroTop{min-height:0}
+ .phase2Screen .phase2HeroCard .phase2TitleRow{line-height:1.15}
+ .phase1PrimaryNav{margin-block:0!important}
+ .phase1PrimaryNav .tabBtn{min-height:52px;padding:8px 14px!important}
+ #journalMealsSlot>.card{display:flex;flex-direction:column;gap:6px}
+ #journalMealsSlot .phase2DietNoteDisclosure{order:10}
+ #historyMainPanel{display:flex;flex-direction:column}
+}
+@media(max-width:860px){
+ .appbar .brand{width:auto!important;flex:0 0 44px!important;min-width:0!important}
+ .appbar__inner{display:flex!important;justify-content:space-between!important}
+ #activeContext{flex:1;justify-content:space-evenly}
+ #activeContext #activePerson{max-width:31vw}
+ .mobileDaily #historyV2Card .historyMonthNav{display:grid!important;grid-template-columns:42px minmax(0,1fr) 42px!important;gap:6px;width:100%}
+ .mobileDaily #historyV2Card #histMonth{min-width:0!important;width:100%!important;padding-left:4px}
+ #mobileDailyMealsSlot .phase2DietNoteDisclosure{display:block}
+ #mobileDailyMealsSlot #journalMealsSlot>.card{display:flex;flex-direction:column}
+ #mobileDailyMealsSlot .phase2DietNoteDisclosure{order:10}
+}
+/* v26.4 — Historique : zone Analyse (comprendre l’évolution) puis zone Archives (retrouver un jour).
+   Les hôtes sont en display:contents : un panneau masqué (.hidden) ne laisse ni ligne vide ni espace. */
+.histZone{display:flex;flex-direction:column;gap:12px;min-width:0}
+.histZone>*{min-width:0}
+.histZone__host,#mobileDailyHistory .histZone>[id$=Slot]{display:contents}
+.histZone__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 0 2px 10px;border-left:3px solid var(--space)}
+.histZone__title{margin:0;font-size:1.12rem;font-weight:800;line-height:1.2}
+.histZone__desc{margin:2px 0 0;font-size:.86rem;line-height:1.3;color:var(--sub)}
+.histZone--analysis{margin-top:14px}
+.histZone--archives{margin-top:28px;padding-top:20px;border-top:2px solid color-mix(in srgb,var(--space) 45%,var(--line))}
+.histZone .phase2Grid--history,.histZone .phase2HistoryPanel{margin:0}
+.histZone__jump{flex:0 0 auto;width:auto;min-height:40px;padding:7px 12px;font-size:.85rem;white-space:nowrap}
+.histActivityBody{display:grid;gap:12px;min-width:0}
+.histActivityBody>*{min-width:0;margin:0}
+@media(min-width:861px){
+ .phase2Screen[data-tabsection=history] .histZone .phase2HistoryRail{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));align-items:start}
+ .histActivityBody{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);align-items:start}
+}
+@media(max-width:860px){
+ #mobileDailyHistory .histZone .phase2Panel{padding:14px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+ #mobileDailyHistory .histZone .phase2Panel__head{padding:0 0 10px}
+ #mobileDailyHistory .histZone .phase2Panel__desc{font-size:.85rem}
+ #mobileDailyHistory .histChargeGuide{display:none}
+ /* Tendances et Poids : l’accordéon garde la largeur qu’il avait avant la 26.4 (tuiles en duo). */
+ #mobileDailyHistory .histZone :is(.phase2HistoryPanel--trend,.phase2HistoryPanel--health){padding-inline:4px}
+ #mobileDailyHistory .histZone :is(.phase2HistoryPanel--trend,.phase2HistoryPanel--health) .phase2Panel__head{padding-inline:10px}
+}
