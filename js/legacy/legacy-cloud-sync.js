@@ -5,7 +5,7 @@
    logic out of index.html.
    ===================================================================== */
 
-const CLOUD_SYNC_STORAGE_KEY = 'nutriapp.cloudsync.meta.v1';
+const CLOUD_SYNC_STORAGE_KEY = AppStorage.keys.cloudSyncMeta;
 
 function cloudGetRuntimeInfo(){
   return {
@@ -34,7 +34,7 @@ function cloudGetConfiguredRedirectUrl(){
 
 function cloudGetSavedMeta(){
   try {
-    return JSON.parse(localStorage.getItem(CLOUD_SYNC_STORAGE_KEY) || '{}') || {};
+    return JSON.parse(AppStorage.get(CLOUD_SYNC_STORAGE_KEY) || '{}') || {};
   } catch {
     return {};
   }
@@ -43,7 +43,7 @@ function cloudGetSavedMeta(){
 function cloudSaveMeta(patch = {}){
   const prev = cloudGetSavedMeta();
   const next = { ...prev, ...patch };
-  try { localStorage.setItem(CLOUD_SYNC_STORAGE_KEY, JSON.stringify(next)); } catch {}
+  try { AppStorage.set(CLOUD_SYNC_STORAGE_KEY, JSON.stringify(next)); } catch {}
   return next;
 }
 
@@ -62,17 +62,6 @@ function cloudStatusPrefix(){
   return info.protocol || 'inconnu';
 }
 
-function cloudDescribeAuthEnvironment(){
-  const info = cloudGetRuntimeInfo();
-  const redirectTo = cloudGetConfiguredRedirectUrl();
-  if (info.isFile) {
-    return "Mode fichier détecté. Ouvre l'application via http://localhost ou une URL HTTPS pour activer l'email magique.";
-  }
-  if (!redirectTo) {
-    return 'Aucune URL de redirection cloud n’est résolue.';
-  }
-  return 'URL de redirection cloud : ' + redirectTo;
-}
 
 function setCloudStatus(msg){
   const el = $('cloudStatus');
@@ -157,9 +146,9 @@ async function cloudGetUser(){
 
 function buildLocalSnapshot(profileId){
   let settings = null;
-  try { settings = JSON.parse(localStorage.getItem(settingsKeyFor(profileId)) || 'null'); } catch {}
+  try { settings = JSON.parse(AppStorage.get(settingsKeyFor(profileId)) || 'null'); } catch {}
   let days = [];
-  try { days = JSON.parse(localStorage.getItem(daysKeyFor(profileId)) || '[]'); } catch { days = []; }
+  try { days = JSON.parse(AppStorage.get(daysKeyFor(profileId)) || '[]'); } catch { days = []; }
 
   return {
     schemaVersion: 1,
@@ -172,13 +161,13 @@ function buildLocalSnapshot(profileId){
 
 function writeSnapshotToLocal(snapshot){
   const profileId = snapshot?.profileId || getActiveProfile() || 'default';
-  if (snapshot?.settings) localStorage.setItem(settingsKeyFor(profileId), JSON.stringify(snapshot.settings));
-  if (Array.isArray(snapshot?.days)) localStorage.setItem(daysKeyFor(profileId), JSON.stringify(snapshot.days));
+  if (snapshot?.settings) AppStorage.set(settingsKeyFor(profileId), JSON.stringify(snapshot.settings));
+  if (Array.isArray(snapshot?.days)) AppStorage.set(daysKeyFor(profileId), JSON.stringify(snapshot.days));
 }
 
 function mergeSnapshots(localSnap, cloudSnap){
-  if (!cloudSnap) return localSnap;
-  if (!localSnap) return cloudSnap;
+  if (!cloudSnap) return {...localSnap,days:(localSnap?.days||[]).map(DayDomain.withTotals)};
+  if (!localSnap) return {...cloudSnap,days:(cloudSnap.days||[]).map(DayDomain.withTotals)};
 
   const out = {
     schemaVersion: 1,
@@ -202,24 +191,10 @@ function mergeSnapshots(localSnap, cloudSnap){
   for (const d of cDays) {
     if (!d?.date) continue;
     const existing = map.get(d.date);
-    if (!existing) { map.set(d.date, d); continue; }
-
-    const eAt = String(existing.updatedAt || '');
-    const dAt = String(d.updatedAt || '');
-    const winner = (dAt > eAt) ? d : existing;
-    const loser  = (dAt > eAt) ? existing : d;
-
-    const wm = Array.isArray(winner.meals) ? winner.meals : [];
-    const lm = Array.isArray(loser.meals) ? loser.meals : [];
-    const mm = new Map();
-    for (const m of lm) if (m?.id) mm.set(m.id, m);
-    for (const m of wm) if (m?.id) mm.set(m.id, m);
-    const mergedMeals = Array.from(mm.values()).sort((a,b)=> String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
-
-    map.set(d.date, { ...winner, meals: mergedMeals, updatedAt: winner.updatedAt || new Date().toISOString() });
+    map.set(d.date,existing ? DayDomain.reconcile(existing,d) : d);
   }
 
-  out.days = Array.from(map.values()).sort((a,b)=> String(a.date).localeCompare(String(b.date)));
+  out.days = Array.from(map.values()).map(DayDomain.withTotals).sort((a,b)=> String(a.date).localeCompare(String(b.date)));
   return out;
 }
 
@@ -240,6 +215,7 @@ async function cloudPull(){
   if (error) { setCloudStatusFromState('Erreur pull : ' + error.message, { includeRedirect: true }); return; }
   if (!data?.payload) { setCloudStatusFromState('Aucune sauvegarde cloud pour ce profil.', { includeRedirect: true }); return; }
 
+  if (getActiveProfile()!==profileId) { setCloudStatus('Profil changé. Relance le transfert.'); return; }
   const localSnap = buildLocalSnapshot(profileId);
   const cloudSnap = data.payload;
   const merged = mergeSnapshots(localSnap, cloudSnap);
@@ -257,6 +233,7 @@ async function cloudPush(){
   if (!user) { setCloudStatusFromState('Non connecté. Demande un lien puis valide-le dans ta boîte mail.', { includeRedirect: true }); return; }
 
   const profileId = getActiveProfile() || 'default';
+  if (getActiveProfile()!==profileId) { setCloudStatus('Profil changé. Relance le transfert.'); return; }
   const localSnap = buildLocalSnapshot(profileId);
 
   const row = {
@@ -292,6 +269,7 @@ async function cloudSync(){
 
   if (error) { setCloudStatusFromState('Erreur pull : ' + error.message, { includeRedirect: true }); return; }
 
+  if (getActiveProfile()!==profileId) { setCloudStatus('Profil changé. Relance le transfert.'); return; }
   const localSnap = buildLocalSnapshot(profileId);
   const cloudSnap = data?.payload || null;
 

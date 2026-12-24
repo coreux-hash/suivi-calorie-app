@@ -15,13 +15,6 @@ function phase1ActiveProfileLabel(){
   if (!sel) return '—';
   return sel.options?.[sel.selectedIndex]?.textContent?.trim() || sel.value || '—';
 }
-function phase1ModeLabel(){
-  const v = $('useMode')?.value || '';
-  if (v === 'simple') return 'Simple';
-  if (v === 'sport') return 'Sportif';
-  if (v === 'expert') return 'Expert';
-  return '—';
-}
 function phase1SettingsGoalLabel(){
   const sel = $('dietMode');
   const mode = sel?.value || 'none';
@@ -53,12 +46,6 @@ function phase1SettingsCompromiseState(){
   };
   if (!value || !map[value]) return { value:'À choisir', meta:'Rien choisi pour l’instant.' };
   return map[value];
-}
-function phase1SettingsProfileMetaLabel(){
-  return 'Sur cet appareil.';
-}
-function phase1SettingsModeDiabLabel(){
-  return `${phase1ModeLabel()} · ${$('diabEnabled')?.checked ? 'glycémie suivie' : 'pas de glycémie'}`;
 }
 function phase1SetText(id, value){ const el = $(id); if (el) el.textContent = value; }
 function phase1RenderContext(){
@@ -100,7 +87,7 @@ function phase1DecorateCards(){
     if (body && !body.querySelector('.phase1SplitNote')){
       const note = document.createElement('div');
       note.className = 'phase1SplitNote';
-      note.innerHTML = '<b>À retenir :</b> poids et composition se notent dans Noter.';
+      note.innerHTML = '<b>À retenir :</b> poids et composition se notent dans le Journal.';
       body.prepend(note);
     }
     const weightLabel = adv.querySelector('label[for="morningWeight"], #morningWeight')?.closest?.('.accTile')?.querySelector('label');
@@ -115,7 +102,7 @@ function phase1DecorateCards(){
   if (sport && !sport.querySelector('.phase1SplitNote')){
     const note = document.createElement('div');
     note.className = 'phase1SplitNote';
-    note.textContent = 'Noté aujourd’hui. L’analyse est dans Relire.';
+    note.textContent = 'Saisie du jour sélectionné. L’analyse est dans l’historique.';
     const anchor = sport.querySelector('#sportSessionsList') || sport.firstElementChild?.nextElementSibling;
     if (anchor) sport.insertBefore(note, anchor);
   }
@@ -123,7 +110,7 @@ function phase1DecorateCards(){
   if (sleep && !sleep.querySelector('.phase1SplitNote')){
     const note = document.createElement('div');
     note.className = 'phase1SplitNote';
-    note.textContent = 'Noté aujourd’hui. L’analyse est dans Relire.';
+    note.textContent = 'Saisie du jour sélectionné. L’analyse est dans l’historique.';
     const anchor = sleep.querySelector('#sleepSummary') || sleep.firstElementChild?.nextElementSibling;
     if (anchor) sleep.insertBefore(note, anchor);
   }
@@ -133,7 +120,7 @@ function phase1DecorateCards(){
 }
 function phase1MoveAnalyticalBlocks(){
   const flow = $('calFlowCard');
-  const trendSlot = $('historyTrendSlot');
+  const trendSlot = $('todayMainSlot');
   if (flow && trendSlot && flow.parentNode !== trendSlot){ trendSlot.appendChild(flow); }
 }
 function phase1Refresh(){
@@ -160,14 +147,6 @@ function initPhase1Shell(){
 
 
 
-function phase2InjectMicroHead(cardId, title, desc){
-  const card = $(cardId);
-  if (!card || card.querySelector('.phase2MicroHead')) return;
-  const head = document.createElement('div');
-  head.className = 'phase2MicroHead';
-  head.innerHTML = `<div><h3>${title}</h3><p>${desc}</p></div><span class="phase2SectionTag">Rapide</span>`;
-  card.prepend(head);
-}
 function phase2DecorateCards(){
   try{ document.body.classList.add('phase2Shell'); }catch(e){}
 
@@ -180,13 +159,7 @@ function phase2DecorateCards(){
     out.prepend(head);
   }
 
-  const flow = $('calFlowCard');
-  if (flow){
-    const h2 = flow.querySelector('h2');
-    if (h2) h2.textContent = 'Comment c’est calculé';
-    const p = flow.querySelector('p.muted');
-    if (p) p.textContent = 'Bloc analytique déplacé hors du cockpit quotidien : il explique le modèle, il ne doit plus polluer la lecture immédiate du jour.';
-  }
+  /* v26.5 : le titre et l'introduction de #calFlowCard sont dans index.html (volet replié). */
 
   const profileSlot = $('settingsProfileSlot');
   if (profileSlot && !profileSlot.querySelector('.phase2CompactNotice')){
@@ -221,10 +194,6 @@ function phase6GetShellNavigationContext(){
 }
 function phase6IsElementActuallyVisible(el){
   return !!(el && !el.classList.contains('hidden') && el.offsetParent !== null);
-}
-function phase6IsAvailable(section, key){
-  const entry = window.__SCAStateNavigation?.getNavigationEntry(section, key);
-  return !!window.__SCAStateNavigation?.isNavigationEntryAvailable(entry, phase6GetShellNavigationContext());
 }
 function phase6ApplyControlAvailability(control, available){
   if (!control) return;
@@ -431,7 +400,7 @@ function phase4StabilizePanels(){
   const tag = document.querySelector('.phase1BlockTag');
   if (tag) tag.textContent = 'Phase 4 — stabilisation finale';
   const settingsLead = $('phase2HeroInfoSettings');
-  if (settingsLead) settingsLead.dataset.modaltext = 'Mon cadre, c’est toi, ta montre et ce que tu vises. Le reste est dans le menu.';
+  if (settingsLead) settingsLead.dataset.modaltext = 'Réglages, c’est toi, ta montre et ce que tu vises. Le reste est dans le menu.';
 }
 function phase4Refresh(){
   phase4NormalizeShellClasses();
@@ -472,7 +441,7 @@ function phase5GetDiabEnabled(){
   return !!$('diabEnabled')?.checked;
 }
 function phase5SectionLabel(tab){
-  return ({today:'Aujourd’hui',journalEntry:'Noter',history:'Relire',settings:'Mon cadre'})[tab] || '—';
+  return ({today:'Aujourd’hui',journalEntry:'Journal',history:'Historique',settings:'Réglages'})[tab] || '—';
 }
 function phase5NormalizeTutorialKey(title){
   const txt = String(title || '').trim();
@@ -490,23 +459,12 @@ function phase5NormalizeTutorialKey(title){
   if (/Lexicon|Lexique/i.test(txt)) return 'lexicon';
   return txt.toLowerCase();
 }
-function phase5MobileDailyActive(){
-  return document.documentElement.classList.contains('mobile-daily-active');
-}
 function phase5TutorialSpaceMap(){
-  /* v24.4 : sur la surface mobile, la vue Aujourd'hui (onglet legacy journalEntry)
-     regroupe dépense, repas et synthèse ; on lui donne les tutos correspondants. */
-  if (phase5MobileDailyActive()) return {
-    today:['spend','meals','summary'],
-    journalEntry:['spend','meals','summary'],
-    history:['history','history_activity_load'],
-    settings:['profile','spend','goal','activity_load','carbs']
-  };
   return {
     today:['summary'],
-    journalEntry:['meals','carbs'],
+    journalEntry:['spend','meals','carbs'],
     history:['history','history_activity_load'],
-    settings:['profile','goal','spend','activity_load']
+    settings:['profile','spend','goal','activity_load','carbs']
   };
 }
 function phase5CollectTutorialSources(){
@@ -555,14 +513,14 @@ function phase5SyncLexiconInfoDot(){
 function phase5SyncGateDisclosureMode(forceDesktopOpen = false){
   const gateDisclosure = $('phase5GlobalGateDisclosure');
   if (!gateDisclosure || !window.matchMedia) return;
-  const desktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const desktop = Viewport.matches('finePointer');
   const prevDesktop = gateDisclosure.dataset.phase5DesktopMode === '1';
   gateDisclosure.dataset.phase5DesktopMode = desktop ? '1' : '0';
   if (!desktop){
     gateDisclosure.open = false;
     return;
   }
-  if (forceDesktopOpen || !prevDesktop) gateDisclosure.open = true;
+  if (forceDesktopOpen || !prevDesktop) gateDisclosure.open = false;
 }
 function phase5RenderTutorialGate(){
   const tab = phase5GetActiveSection();
@@ -575,7 +533,7 @@ function phase5RenderTutorialGate(){
   const modalTitle = $('settingsTutoTitle');
   const modalIntro = $('phase5TutoModalIntro');
   const modalList = $('phase5TutoModalList');
-  const label = (phase5MobileDailyActive() && (tab === 'journalEntry' || tab === 'today')) ? 'Aujourd’hui' : phase5SectionLabel(tab); /* v24.4 : vue mobile */
+  const label = phase5SectionLabel(tab);
   if (card){
     card.dataset.space = tab || '';
     card.dataset.hasTutos = items.length ? '1' : '0';
@@ -633,7 +591,7 @@ function phase5EnsureTopContext(){
     banner.innerHTML = `
       <div>
         <div class="phase5Banner__title">Règle produit stabilisée</div>
-        <div class="phase5Banner__text">Aujourd’hui, c’est pour lire vite. Pour corriger, Noter. Pour comprendre une tendance, Relire.</div>
+        <div class="phase5Banner__text">Aujourd’hui, c’est pour lire vite. Pour corriger, Journal. Pour comprendre une tendance, Historique.</div>
       </div>
       <div class="phase5Banner__actions">
         <button id="btnPhase5TodayToJournal" type="button">Corriger la journée</button>
@@ -685,7 +643,7 @@ function phase5RenderEmptyStates(){
     'journalDiabSlot',
     'phase5JournalDiabEmpty',
     'Module diabète inactif',
-    'Active le suivi glycémie dans Mon cadre si tu veux noter glycémies, glucides et contexte.',
+    'Active le suivi glycémie dans Réglages si tu veux noter glycémies, glucides et contexte.',
     () => !phase5GetDiabEnabled() && !phase5SlotHasContent('journalDiabSlot', ['phase5JournalDiabEmpty'])
   );
   phase5EnsureEmptyState(
@@ -733,11 +691,11 @@ function phase5StabilizeCopy(){
   const tag = document.querySelector('.phase1BlockTag');
   if (tag) tag.textContent = 'Phase 5 — stabilisation UX / QA';
   const todayLead = $('phase2HeroInfoToday');
-  if (todayLead) todayLead.dataset.modaltext = 'La lecture du jour. Pour corriger, passe par Noter ; pour comparer et voir les tendances, par Relire.';
+  if (todayLead) todayLead.dataset.modaltext = 'La lecture du jour. Pour corriger, passe par Journal ; pour comparer et voir les tendances, par Historique.';
   const historyLead = $('phase2HeroInfoHistory');
-  if (historyLead) historyLead.dataset.modaltext = 'Tu choisis un jour, tu le relis, et tu repasses par Noter seulement s’il y a quelque chose à corriger.';
+  if (historyLead) historyLead.dataset.modaltext = 'Tu choisis un jour, tu le relis, et tu repasses par Journal seulement s’il y a quelque chose à corriger.';
   const settingsLead = $('phase2HeroInfoSettings');
-  if (settingsLead) settingsLead.dataset.modaltext = 'Mon cadre, c’est toi, ta montre et ce que tu vises. Le reste est dans le menu.';
+  if (settingsLead) settingsLead.dataset.modaltext = 'Réglages, c’est toi, ta montre et ce que tu vises. Le reste est dans le menu.';
 }
 function phase5ExposeQa(){
   window.phase5QA = function(){
@@ -1042,7 +1000,7 @@ function initPhase5Shell(){
   $('phase5GlobalGateDisclosure')?.addEventListener('toggle', ()=> {
     const gateDisclosure = $('phase5GlobalGateDisclosure');
     if (!gateDisclosure || !window.matchMedia) return;
-    const desktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const desktop = Viewport.matches('finePointer');
     if (!desktop && gateDisclosure.open) gateDisclosure.open = false;
   });
 

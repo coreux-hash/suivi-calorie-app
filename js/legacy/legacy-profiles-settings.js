@@ -3,8 +3,8 @@
    UI piloté: #profileSelect, #btnCreateProfile, #btnDeleteProfile
    ===================================================================== */
 
-const PROFILES_KEY = "secheapp.profiles.v1";
-const ACTIVE_PROFILE_KEY = "secheapp.activeProfile.v1";
+const PROFILES_KEY = AppStorage.keys.profiles;
+const ACTIVE_PROFILE_KEY = AppStorage.keys.activeProfile;
 
       function slugProfile(name) {
         return String(name ?? "")
@@ -15,12 +15,12 @@ const ACTIVE_PROFILE_KEY = "secheapp.activeProfile.v1";
           .slice(0, 40);
       }
       function loadProfiles() {
-        try { return JSON.parse(localStorage.getItem(PROFILES_KEY) || "[]"); }
+        try { return JSON.parse(AppStorage.get(PROFILES_KEY) || "[]"); }
         catch { return []; }
       }
-      function saveProfiles(list) { localStorage.setItem(PROFILES_KEY, JSON.stringify(list)); }
-      function getActiveProfile() { return localStorage.getItem(ACTIVE_PROFILE_KEY) || ""; }
-      function setActiveProfile(id) { localStorage.setItem(ACTIVE_PROFILE_KEY, id); }
+      function saveProfiles(list) { AppStorage.set(PROFILES_KEY, JSON.stringify(list)); }
+      function getActiveProfile() { return AppStorage.get(ACTIVE_PROFILE_KEY) || ""; }
+      function setActiveProfile(id) { AppStorage.set(ACTIVE_PROFILE_KEY, id); }
 
       function ensureDefaultProfile() {
         let profiles = loadProfiles();
@@ -29,7 +29,7 @@ const ACTIVE_PROFILE_KEY = "secheapp.activeProfile.v1";
           saveProfiles(profiles);
           setActiveProfile("default");
           try {
-            localStorage.setItem("secheapp.default.loadOnboarding.v1", JSON.stringify({
+            AppStorage.set(AppStorage.keys.loadOnboarding("default"), JSON.stringify({
               audience: "new",
               stage: "seed",
               updatedAt: new Date().toISOString()
@@ -54,8 +54,8 @@ const ACTIVE_PROFILE_KEY = "secheapp.activeProfile.v1";
         }
       }
 
-      function daysKeyFor(profileId) { return `secheapp.${profileId}.days.v6`; }
-      function settingsKeyFor(profileId) { return `secheapp.${profileId}.settings.v2`; }
+      function daysKeyFor(profileId) { return AppStorage.keys.days(profileId); }
+      function settingsKeyFor(profileId) { return AppStorage.keys.settings(profileId); }
       function DAYS_KEY() { return daysKeyFor(getActiveProfile() || "default"); }
       function SETTINGS_KEY() { return settingsKeyFor(getActiveProfile() || "default"); }
       function createOrActivateProfile(label) {
@@ -74,7 +74,7 @@ const ACTIVE_PROFILE_KEY = "secheapp.activeProfile.v1";
           weight: toNum($("weight").value),
 
           watchBrand: $("watchBrand").value,
-          montre: toNum($("montre").value),
+          montre: toNum($("watchDefault").value),
           errPct: toNum($("errPct")?.value),
           errMode: $("errMode")?.value,
 
@@ -98,14 +98,14 @@ const ACTIVE_PROFILE_KEY = "secheapp.activeProfile.v1";
           diabEnabled: !!$("diabEnabled")?.checked,
           updatedAt: new Date().toISOString()
         };
-        localStorage.setItem(SETTINGS_KEY(), JSON.stringify(payload));
+        AppStorage.set(SETTINGS_KEY(), JSON.stringify(payload));
       }
 
       function loadProfileSettings() {
         let payload = null;
         let hasPersistedSettings = false;
         try {
-          const raw = localStorage.getItem(SETTINGS_KEY());
+          const raw = AppStorage.get(SETTINGS_KEY());
           hasPersistedSettings = !!raw;
           payload = raw ? JSON.parse(raw) : null;
         } catch {}
@@ -134,7 +134,7 @@ const ACTIVE_PROFILE_KEY = "secheapp.activeProfile.v1";
         if (has("watchBrand") && payload.watchBrand) $("watchBrand").value = payload.watchBrand;
         applyBrandPreset($("watchBrand").value, false);
 
-        if (has("montre")) $("montre").value = payload.montre;
+        if (has("montre")) $("watchDefault").value = $("montre").value = payload.montre;
         if (has("errPct") && $("errPct")) $("errPct").value = payload.errPct;
         if (has("errMode") && payload.errMode && $("errMode")) $("errMode").value = payload.errMode;
 
@@ -180,7 +180,7 @@ const ACTIVE_PROFILE_KEY = "secheapp.activeProfile.v1";
             payload.compromiseId = migratedId;
             payload.compromiseIdMigratedAt = new Date().toISOString();
             payload.updatedAt = payload.compromiseIdMigratedAt;
-            try { localStorage.setItem(SETTINGS_KEY(), JSON.stringify(payload)); } catch {}
+            try { AppStorage.set(SETTINGS_KEY(), JSON.stringify(payload)); } catch {}
           }
           window.__CompromiseUI?.refresh?.({ openOnChange:false });
         }

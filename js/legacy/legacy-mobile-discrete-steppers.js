@@ -5,7 +5,7 @@
   if (!doc) return;
 
   const TARGET_IDS = ['protPerKg','fatFloorGPerKg','ratioCP','carbCapGPerKg','lowCarbStep'];
-  const mq = global.matchMedia ? global.matchMedia('(max-width: 680px)') : { matches:false, addEventListener:null, addListener:null };
+  const mq = global.Viewport.list('steppers');
 
   function byId(id){ return doc.getElementById(id); }
   function toNum(v){

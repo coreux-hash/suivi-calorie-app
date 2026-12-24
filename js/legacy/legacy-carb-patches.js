@@ -129,11 +129,11 @@
   // - Repères OFF à nouveau : on restaure la valeur libre
   // - Low-carb ON : ratio affiché "--" (ratio inactif), sans écraser la valeur libre mémorisée
   function _ratioFreeKey(){
-    try { return String(SETTINGS_KEY()) + ".ratioCP_free"; } catch(e){ return "ratioCP_free"; }
+    try { return String(SETTINGS_KEY()) + AppStorage.keys.ratioCPFreeSuffix; } catch(e){ return AppStorage.keys.ratioCPFreeFallback; }
   }
   function getFreeRatio(){
     try {
-      const v = localStorage.getItem(_ratioFreeKey());
+      const v = AppStorage.get(_ratioFreeKey());
       const n = toNum(v);
       return (Number.isFinite(n) && n > 0) ? n : 0;
     } catch(e){ return 0; }
@@ -141,7 +141,7 @@
   function setFreeRatio(v){
     try {
       const n = toNum(v);
-      if (Number.isFinite(n) && n > 0) localStorage.setItem(_ratioFreeKey(), String(round(n,2)));
+      if (Number.isFinite(n) && n > 0) AppStorage.set(_ratioFreeKey(), String(round(n,2)));
     } catch(e){}
   }
 

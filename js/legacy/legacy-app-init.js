@@ -132,8 +132,8 @@ function closeSettingsTutoModal(){ phase6ToggleModal('settingsTutoModal', false)
 
 function phase6GetActiveSettingsPayload(){
   try{
-    const activeProfile = (typeof getActiveProfile === 'function' && getActiveProfile()) || localStorage.getItem('secheapp.activeProfile.v1') || 'default';
-    const raw = localStorage.getItem(`secheapp.${activeProfile}.settings.v2`);
+    const activeProfile = (typeof getActiveProfile === 'function' && getActiveProfile()) || AppStorage.get(AppStorage.keys.activeProfile) || 'default';
+    const raw = AppStorage.get(AppStorage.keys.settings(activeProfile));
     return raw ? (JSON.parse(raw) || {}) : {};
   }catch(e){
     return {};
@@ -170,7 +170,7 @@ function phase6CollectConfigurationInput(options = {}){
     height:phase6ResolveFieldValue('height', options),
     weight:phase6ResolveFieldValue('weight', options),
     watchBrand:phase6ResolveFieldValue('watchBrand', options),
-    montre:phase6ResolveFieldValue('montre', options),
+    montre:phase6ResolveFieldValue(options.storedOnly?'montre':'watchDefault', options),
     dietMode:phase6ResolveFieldValue('dietMode', options),
     compromiseId:compromiseId || '',
     validCompromiseIds:phase6GetValidCompromiseIds()
@@ -185,9 +185,6 @@ function phase6GetSetupState(options = {}){
   return stateApi.computeConfigurationState(phase6CollectConfigurationInput(options));
 }
 
-function phase6HasUsableProfile(options = {}){
-  return !!phase6GetSetupState(options).complete;
-}
 
 function phase6GetUnlockTarget(){
   return phase6GetSetupState().initialDestination;
@@ -239,7 +236,7 @@ function phase6SyncSettingsAccessUi(){
   if (meta) meta.textContent = accepted
     ? (frame.ready
         ? 'C’est bon : ton cadre est prêt, tu arrives sur Aujourd’hui.'
-        : `Il manque encore ${missingText} dans Mon cadre avant de pouvoir t’en servir vraiment.`)
+        : `Il manque encore ${missingText} dans Réglages avant de pouvoir t’en servir vraiment.`)
     : "Lis et accepte « Avant de commencer » pour entrer.";
 
   if (globalState) globalState.textContent = accepted ? unlockedTitle : lockedTitle;
@@ -408,8 +405,8 @@ function phase6SyncAppbarHeightVar(){
   const appbar = document.querySelector('.appbar');
   const statusbar = $('phase5StatusBar');
   const h = Math.ceil(appbar?.getBoundingClientRect().height || 72);
-  const narrow = window.matchMedia ? window.matchMedia('(max-width: 860px)').matches : false;
-  const touch = window.matchMedia ? window.matchMedia('(hover: none), (pointer: coarse)').matches : false;
+  const narrow = Viewport.matches('mobile');
+  const touch = Viewport.matches('touch');
   const dockStatusbar = !!statusbar && narrow && touch;
   document.documentElement.style.setProperty('--appbar-h', h + 'px');
   document.body.classList.toggle('phase5MobileStatusFixed', dockStatusbar);
@@ -464,7 +461,7 @@ function phase6SyncSettingsJumpFloatVisibility(){
   const hero = document.querySelector('.phase2Screen[data-tabsection="settings"] .phase2HeroCard--settings');
   const panel = $('settingsJumpFloatPanel');
   if (!wrap || !hero) return;
-  const mobile = window.matchMedia('(max-width: 860px)').matches;
+  const mobile = Viewport.matches('mobile');
   if (!mobile) {
     wrap.classList.remove('is-visible','is-open');
     if (panel) panel.hidden = true;
@@ -548,7 +545,7 @@ function phase6SyncTodayJumpFloatVisibility(){
   const hero = document.querySelector('.phase2Screen[data-tabsection="today"] .phase2HeroCard--today');
   const panel = $('todayJumpFloatPanel');
   if (!wrap || !hero) return;
-  const mobile = window.matchMedia('(max-width: 860px)').matches;
+  const mobile = Viewport.matches('mobile');
   if (!mobile) {
     wrap.classList.remove('is-visible','is-open');
     if (panel) panel.hidden = true;
@@ -619,7 +616,7 @@ function phase6SyncJournalJumpFloatVisibility(){
   const hero = document.querySelector('.phase2Screen[data-tabsection="journalEntry"] .phase2HeroCard--journal');
   const panel = $('journalJumpFloatPanel');
   if (!wrap || !hero) return;
-  const mobile = window.matchMedia('(max-width: 860px)').matches;
+  const mobile = Viewport.matches('mobile');
   if (!mobile) {
     wrap.classList.remove('is-visible','is-open');
     if (panel) panel.hidden = true;
@@ -724,7 +721,7 @@ function phase6SyncHistoryJumpFloatVisibility(){
   const hero = document.querySelector('.phase2Screen[data-tabsection="history"] .phase2HeroCard--history');
   const panel = $('historyJumpFloatPanel');
   if (!wrap || !hero) return;
-  const mobile = window.matchMedia('(max-width: 860px)').matches;
+  const mobile = Viewport.matches('mobile');
   if (!mobile) {
     wrap.classList.remove('is-visible','is-open');
     if (panel) panel.hidden = true;
@@ -903,16 +900,8 @@ document.querySelector("#settingsTutoModal .modal__backdrop")?.addEventListener(
   function computeSleepHoursFromTimes(){
     const bed = String($("sleepBed")?.value || "");
     const wake = String($("sleepWake")?.value || "");
-    if (!bed || !wake) return;
-
-    const [bh,bm] = bed.split(":").map(n=>parseInt(n,10));
-    const [wh,wm] = wake.split(":").map(n=>parseInt(n,10));
-    if (![bh,bm,wh,wm].every(n=>Number.isFinite(n))) return;
-
-    let bMin = bh*60 + bm;
-    let wMin = wh*60 + wm;
-    let diff = wMin - bMin;
-    if (diff < 0) diff += 24*60; // nuit qui passe minuit
+    const diff = NutritionEngine.sleepMinutes(bed, wake); // null si une heure manque ou est illisible
+    if (diff == null) return;
 
     const hm = minutesToHM(diff);
     if ($("sleepHh")) $("sleepHh").value = String(hm.h);
@@ -1085,6 +1074,7 @@ window.addEventListener("diab:carbs-pushed", (e) => {
 
     const mirror = () => { const m = getMontre(); if (m){ syncing = true; m.value = edit.value; syncing = false; } };
     const commit = () => {
+      if (!(Number(edit.value)>0)) { edit.value=getMontre().value=getDay(getSelectedDate())?.montreRaw ?? $('watchDefault').value; return; }
       const m = getMontre(); if (!m) return;
       window.__scaEnergyExplicitCommitDate = (typeof getSelectedDate === 'function') ? getSelectedDate() : (document.getElementById('dayDate')?.value || '');
       syncing = true;
@@ -1155,7 +1145,7 @@ $("sportSessionsList")?.addEventListener("click", (ev) => {
     if ($("dayDate")) $("dayDate").value = d;
     renderMealsTable(d);
     updateBodyCompUI(d);
-    recompute(true);
+    recompute(false);
     phase6CompatRenderHistoryPanels(d);
   });
 
@@ -1185,7 +1175,7 @@ $("sportSessionsList")?.addEventListener("click", (ev) => {
       if (hint) hint.textContent = isFile ? " — nécessite http/https" : "";
 
       // Sur petit écran, tout reste replié : la modale doit tenir sans défilement inutile.
-      const roomy = window.matchMedia?.("(min-width: 641px)")?.matches ?? true;
+      const roomy = Viewport.matches('roomy');
       if (!roomy) {
         if (transfer) transfer.open = false;
         if (account)  account.open  = false;
@@ -1214,7 +1204,7 @@ $("sportSessionsList")?.addEventListener("click", (ev) => {
   });
 
   // Autosave générique — exclut les champs déjà frontés par des entry points dédiés
-  const autoSaveIds = (settingsConsolidation?.getGenericAutoSaveIds?.() || ["sex","age","height","weight","montre","errPct","errMode"]);
+  const autoSaveIds = (settingsConsolidation?.getGenericAutoSaveIds?.() || ["sex","age","height","weight","errPct","errMode"]);
   autoSaveIds.forEach(id => $(id)?.addEventListener("change", () => {
     return runSettings('handleAutoSaveChange', id);
   }));

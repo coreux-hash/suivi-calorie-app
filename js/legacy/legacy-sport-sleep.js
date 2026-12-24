@@ -1,21 +1,3 @@
-function getSportSleepForDay(dateStr){
-  const d = getDay(dateStr) || { date: dateStr };
-  const sport = d.sport || {};
-  const sleep = d.sleep || {};
-  return {
-    sport: {
-      minutes: Math.max(0, toNum(sport.minutes) || 0),
-      kcal: Math.max(0, toNum(sport.kcal) || 0),
-      type: String(sport.type || "")
-    },
-    sleep: {
-      hours: Math.max(0, toNum(sleep.hours) || 0),
-      score: Math.max(0, toNum(sleep.score) || 0),
-      bed: String(sleep.bed || ""),
-      wake: String(sleep.wake || "")
-    }
-  };
-}
 
 function getSportEditingSessionId(){
   return String(window.__sportEditingSessionId || "");
@@ -115,7 +97,7 @@ function sleepUI_setEditMode(on){
     return;
   }
   try {
-    renderSleepSummaryForDay(getSelectedDateStr());
+    renderSleepSummaryForDay(getSelectedDate());
   } catch(e){}
 }
 
@@ -207,6 +189,7 @@ function deleteSleepForDay(dateStr){
     updatedAt: new Date().toISOString()
   };
   upsertDay(dayObj);
+  window.DailyUI?.refresh(); // v27.0.2 : tuiles d'Aujourd'hui à jour dès l'enregistrement
 
   if ($("sleepHh")) $("sleepHh").value = "0";
   if ($("sleepMm")) $("sleepMm").value = "0";
@@ -340,6 +323,7 @@ function addSportSessionFromInputs(dateStr){
   };
 
   upsertDay(dayObj);
+  window.DailyUI?.refresh(); // v27.0.2 : tuiles d'Aujourd'hui à jour dès l'enregistrement
 
   // UI
   renderSportSessionsList(dateStr);
@@ -366,6 +350,7 @@ function deleteSportSession(dateStr, sessionId){
     updatedAt: new Date().toISOString()
   };
   upsertDay(dayObj);
+  window.DailyUI?.refresh(); // v27.0.2 : tuiles d'Aujourd'hui à jour dès l'enregistrement
   if (String(getSportEditingSessionId() || "") === String(sessionId || "")) clearSportInputs();
 
   renderSportSessionsList(dateStr);
@@ -388,19 +373,14 @@ function saveSleepForDay(dateStr){
     updatedAt: new Date().toISOString()
   };
   upsertDay(dayObj);
+  window.DailyUI?.refresh(); // v27.0.2 : tuiles d'Aujourd'hui à jour dès l'enregistrement
   renderSportSleep7d(dateStr);
   try{ phase6CompatRenderHistory(dateStr); }catch(e){}
 }
 
-// Compat : ancien nom (utilisé par certains écouteurs)
-function saveSportSleepForDay(dateStr){
-  saveSleepForDay(dateStr);
-}
-
 function getLastNDays(dateStr, n=7){
-  // jours <= dateStr, triés asc (simple)
-  const days = loadDays().filter(d => d?.date && d.date <= dateStr).sort((a,b)=>a.date.localeCompare(b.date));
-  return days.slice(-n);
+  // v27.0.2 : n dates civiles se terminant à dateStr (et non les n dernières saisies)
+  return DayDomain.windowDays(dateStr, loadDays(), n);
 }
 
 function computeSportSleep7d(dateStr){
@@ -520,9 +500,7 @@ function renderSportSleep7d(dateStr){
         const delta = tK - spend;
         const deltaPill = $("flow_deltaKcal");
         if (deltaPill){
-          const cls = delta < -50 ? "warn" : (Math.abs(delta) <= 50 ? "ok" : "");
           deltaPill.classList.remove("warn","ok");
-          if (cls) deltaPill.classList.add(cls);
           const sign = delta > 0 ? "+" : "";
           deltaPill.textContent = `${sign}${round(delta,0)} kcal`;
         }
@@ -592,15 +570,3 @@ function renderSportSleep7d(dateStr){
 
 
 
-document.addEventListener("click", function(ev){
-  const t = ev.target;
-  if (!t) return;
-
-  const sleepDel = t.closest && t.closest("#btnSleepDelete");
-  if (sleepDel){
-    ev.preventDefault();
-    ev.stopPropagation();
-    try{ deleteSleepForDay(getSelectedDateStr()); }catch(e){}
-    return;
-  }
-});

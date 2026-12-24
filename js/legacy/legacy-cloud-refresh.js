@@ -25,7 +25,15 @@ function cloudRefreshAfterMerge(options = {}){
   try { phase6CompatRenderHistoryPanels(dateStr); } catch(e) {}
   try { renderMealsTable(dateStr); } catch(e) {}
   try { updateBodyCompUI(dateStr); } catch(e) {}
-  try { compute(true); } catch(e) {}
+  // Reload the selected snapshot without manufacturing a new updatedAt.
+  if (getDay(dateStr)) loadDayIntoForm(dateStr);
+  else {
+    $('montre').value=$('watchDefault').value;
+    loadSportSleepIntoUI(dateStr);
+    compute(false);
+  }
+  window.diab_renderAll?.(dateStr);
+  window.DailyUI?.refresh();
 
   return { dateStr, refreshed:true };
 }

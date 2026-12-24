@@ -211,7 +211,7 @@ function escapeHtml(s){
     .replaceAll("'","&#39;");
 }
 
-function isoToday() { return new Date().toISOString().slice(0,10); }
+function isoToday() { return DayDomain.today(); }
 function getSelectedDate() {
   const v = $("dayDate")?.value;
   return v && v.length === 10 ? v : isoToday();
@@ -264,23 +264,20 @@ function initPinnedTips(){
   patch.apply();
 }
 
-function mifflinStJeor(sex, weightKg, heightCm, ageY) {
-  if (sex === "M") return 10*weightKg + 6.25*heightCm - 5*ageY + 5;
-  return 10*weightKg + 6.25*heightCm - 5*ageY - 161;
-}
+/* v27.0 : mifflinStJeor() vit dans NutritionEngine.bmr() (js/nutrition-engine.js). */
 
 /* =====================================================================
    2) CGU / Verrouillage
    UI piloté: #ackTerms, .tabBtn[data-tab], .menuItem[data-tab]
    ===================================================================== */
-const TERMS_KEY = "termsAccepted_v1";
+const TERMS_KEY = AppStorage.keys.terms;
 
 function isTermsAccepted(){
-  try { return localStorage.getItem(TERMS_KEY) === "1"; }
+  try { return AppStorage.get(TERMS_KEY) === "1"; }
   catch(e){ return false; }
 }
 function setTermsAccepted(ok){
-  try { localStorage.setItem(TERMS_KEY, ok ? "1" : "0"); }
+  try { AppStorage.set(TERMS_KEY, ok ? "1" : "0"); }
   catch(e){}
 }
 function setAppLocked(locked){
@@ -417,7 +414,7 @@ function phase0ApplyTabUiState(resolvedTab){
   const sections  = document.querySelectorAll(".tabSection");
 
   menuItems.forEach(i => i.classList.toggle("is-active", i.dataset.tab === resolvedTab));
-  tabBtns.forEach(b  => b.classList.toggle("is-active", b.dataset.tab === resolvedTab));
+  tabBtns.forEach(b => { const active = b.dataset.tab === resolvedTab; b.classList.toggle("is-active", active); b.setAttribute("aria-current",active ? "page" : "false"); });
   sections.forEach(s => s.classList.toggle("is-active", s.dataset.tabsection === resolvedTab));
   try{ document.body.setAttribute("data-tab", resolvedTab); }catch{}
 
@@ -426,7 +423,7 @@ function phase0ApplyTabUiState(resolvedTab){
 }
 
 function phase0PersistActiveTabState(resolvedTab){
-  try{ localStorage.setItem("secheapp.ui.activeTab", resolvedTab); }catch{}
+  try{ AppStorage.set(AppStorage.keys.activeTab, resolvedTab); }catch{}
   return resolvedTab;
 }
 
@@ -441,6 +438,7 @@ function setActiveTab(tab){
     return;
   }
 
+  window.DailyUI?.enter(resolvedTab);
   phase0ApplyTabUiState(resolvedTab);
   phase0PersistActiveTabState(resolvedTab);
 
@@ -458,6 +456,7 @@ function setActiveTab(tab){
 
   try{ closeMenu(); }catch{}
   closeAllTutorialDetails();
+  window.DailyUI?.show(resolvedTab);
   return resolvedTab;
 }
 

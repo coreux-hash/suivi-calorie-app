@@ -3,7 +3,7 @@
 
   function $(id){ return global.document ? global.document.getElementById(id) : null; }
 
-  function isoToday(){ return new Date().toISOString().slice(0,10); }
+  function isoToday(){ return DayDomain.today(); }
 
   function phase6CompatRenderHistoryPanels(dateStr){
     const selected = (typeof global.getSelectedDate === 'function' ? global.getSelectedDate() : (($('dayDate') && $('dayDate').value) || isoToday()));
@@ -36,11 +36,11 @@
   }
 
   function loadDays() {
-    try { return JSON.parse(global.localStorage.getItem(global.DAYS_KEY()) || '[]'); }
+    try { return JSON.parse(global.AppStorage.get(global.DAYS_KEY()) || '[]'); }
     catch (_) { return []; }
   }
 
-  function saveDays(days) { global.localStorage.setItem(global.DAYS_KEY(), JSON.stringify(days)); }
+  function saveDays(days) { global.AppStorage.set(global.DAYS_KEY(), JSON.stringify(days)); }
 
   function getDay(dateStr) { return loadDays().find(d => d.date === dateStr) || null; }
 
@@ -122,8 +122,8 @@
 
   /* Import non destructif.
      Règles : aucune journée locale n'est supprimée ; en cas de même date, la
-     version portant le updatedAt le plus récent gagne et les repas sont
-     fusionnés par id. Cette logique n'est pas réécrite ici : elle est
+     version la plus récente gagne, les listes avec suivi des suppressions
+     sont fusionnées par identifiant. Cette logique n'est pas réécrite ici : elle est
      déléguée à mergeSnapshots(), déjà utilisée par la synchro cloud. */
   function importDaysFromText(text) {
     const raw = String(text || '').trim();
@@ -196,7 +196,7 @@
     ];
     if (ignored) lines.push('• ' + ignored + ' entrée(s) ignorée(s), sans date');
     lines.push('• Réglages : ' + (settingsIncoming ? 'remplacés par ceux du JSON, plus récents' : 'conservés (locaux)'));
-    lines.push('', 'Aucune journée locale ne sera supprimée.', '', "Confirmer l'import ?");
+    lines.push('', 'Les repas suivis sont fusionnés par identifiant. Pour les anciennes listes, la plus récente prévaut. À date égale, priorité à la copie locale.', 'Aucune journée locale ne sera supprimée.', '', "Confirmer l'import ?");
 
     if (!global.confirm(lines.join('\n'))) {
       setTransferStatus('Import annulé. Aucune donnée modifiée.', 'warn');
@@ -220,7 +220,7 @@
     /* Journées seules : on garde exactement la chaîne de rafraîchissement historique.
        Réglages importés : on réutilise la chaîne post-fusion du cloud, qui recharge
        aussi les champs de réglages. */
-    if (settingsIncoming && typeof global.cloudRefreshAfterMerge === 'function') {
+    if (typeof global.cloudRefreshAfterMerge === 'function') {
       try { global.cloudRefreshAfterMerge({ dateStr }); }
       catch (_) {
         phase6CompatRenderHistoryPanels(dateStr);
@@ -325,7 +325,10 @@
   }
 
   function clearDays() {
-    global.localStorage.removeItem(global.DAYS_KEY());
+    if(!global.confirm('Effacer toutes les journées du profil '+activeProfileId()+' sur cet appareil ?'))return;
+
+    global.AppStorage.remove(global.DAYS_KEY());
+    global.cloudRefreshAfterMerge?.({dateStr:selectedDateStr()});
     phase6CompatRenderHistoryPanels((typeof global.getSelectedDate === 'function' ? global.getSelectedDate() : null) || (($('dayDate') && $('dayDate').value) || isoToday()));
     if (typeof global.refreshDaySelect === 'function') global.refreshDaySelect();
   }

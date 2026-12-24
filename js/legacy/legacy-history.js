@@ -18,7 +18,7 @@ function renderDaysHistory() {
   const side = $("histSideSummary");
   if (!cal || !monthInp || !side) {
     const box = $("daysHistory");
-    if (box) box.innerHTML = "<p class='muted'>Relire : calendrier indisponible.</p>";
+    if (box) box.innerHTML = "<p class='muted'>Historique : calendrier indisponible.</p>";
     return;
   }
 
@@ -81,7 +81,7 @@ function historyV2_syncSidebarHeight(){
   if (!side || !calWrap) return;
 
   // En colonne unique (mobile), on laisse le flux normal (pas de hauteur forcée)
-  if (window.matchMedia && window.matchMedia("(max-width: 880px)").matches){
+  if (Viewport.matches('historyNarrow')){
     side.style.height = "";
     side.style.maxHeight = "";
     side.style.overflow = "";
@@ -133,7 +133,7 @@ const selClass = (selectedDateStr === dateStr) ? " is-selected" : "";
     const pastClass = isPast ? " is-past" : "";
 
     cells.push(`
-      <button type="button" class="calDay${outClass}${pastClass}${selClass}${hasArchive?" is-archived":" is-unarchived"}${isFilled?" is-filled":" is-empty"}" data-date="${dateStr}" data-has="${hasData?1:0}" data-arch="${hasArchive?1:0}">
+      <button type="button" class="calDay${outClass}${pastClass}${selClass}${hasArchive?" is-archived":" is-unarchived"}${isFilled?" is-filled":" is-empty"}" data-date="${dateStr}" aria-label="${dateStr}${hasData ? ", données saisies" : ""}" aria-pressed="${selectedDateStr===dateStr}" data-has="${hasData?1:0}" data-arch="${hasArchive?1:0}">
         <div class="calNum">${d.getDate()}</div>
               </button>
     `);
@@ -143,47 +143,12 @@ const selClass = (selectedDateStr === dateStr) ? " is-selected" : "";
 }
 
 
-function historyV2_mealTotals(dayObj){
-  const meals = Array.isArray(dayObj?.meals) ? dayObj.meals : [];
-  return meals.reduce((acc, m) => {
-    acc.k += Math.max(0, toNum(m.k));
-    acc.p += Math.max(0, toNum(m.p));
-    acc.c += Math.max(0, toNum(m.c));
-    acc.f += Math.max(0, toNum(m.f));
-    return acc;
-  }, { k:0, p:0, c:0, f:0 });
+function historyV2_mealTotals(day){
+  if(Array.isArray(day?.meals))return DayDomain.totals(day.meals);
+  return DayDomain.totals([day?.eaten||{}]);
 }
 
-function historyV2_hasMeaningfulData(dayObj){
-  if (!dayObj) return false;
-
-  // Repas / calories (significatif = >0 kcal)
-  const tot = historyV2_mealTotals(dayObj);
-  if (toNum(tot.k) > 0 || toNum(tot.p) > 0 || toNum(tot.c) > 0 || toNum(tot.f) > 0) return true;
-
-  // Sport (significatif = minutes/kcal >0 OU au moins 1 séance sauvegardée)
-  const sport = dayObj.sport || {};
-  const ss = Array.isArray(dayObj.sportSessions) ? dayObj.sportSessions : [];
-  if (ss.length) return true;
-  if (toNum(sport.minutes) > 0 || toNum(sport.kcal) > 0) return true;
-
-  // Sommeil
-  const sleep = dayObj.sleep || {};
-  if (toNum(sleep.minutes) > 0 || toNum(sleep.hours) > 0 || toNum(sleep.score) > 0 || String(sleep.bed||"").trim() || String(sleep.wake||"").trim()) return true;
-
-  // Diabète (uniquement si option activée)
-  try{
-    const diabOn = !!$("diabEnabled")?.checked;
-    if (diabOn){
-      const gl = Array.isArray(dayObj.diabGlucose) ? dayObj.diabGlucose : [];
-      const hasMeta = !!(dayObj.diabMeta && Object.keys(dayObj.diabMeta).length);
-      const hasSettings = !!(dayObj.diabSettings && Object.keys(dayObj.diabSettings).length);
-      if (gl.length || hasMeta || hasSettings) return true;
-    }
-  }catch(e){}
-
-  return false;
-}
+function historyV2_hasMeaningfulData(dayObj){ return DayDomain.facts(dayObj).recorded; }
 
 function historyV2_renderSidebar(dateStr){
   const side = $("histSideSummary");
@@ -264,7 +229,7 @@ function historyV2_renderSidebar(dateStr){
               <div class="muted">hypo:${hypo||0}</div>
               <div class="muted">hyper:${hyper||0}</div>
             </div>
-            <div class="muted" style="margin-top:.35rem">Détail dans l’onglet Diabète.</div>
+            <div class="muted" style="margin-top:.35rem">Détail dans l’historique glycémique.</div>
           </div>
         `;
       }
@@ -272,24 +237,24 @@ function historyV2_renderSidebar(dateStr){
   }catch(e){}
 
   side.innerHTML = `
-    <div class="sideCard" style="background: var(--warn); border-color: var(--warn-b);">
+    <div class="sideCard" data-metric="k">
       <div class="sideTitleRow">
         <h3 style="margin:0">${escapeHtml(dateStr)}</h3>
-        <span class="pill ${delta==null ? "warn" : (delta<=150 && delta>=-250 ? "ok":"bad")}">
+        <span class="pill gapReading${delta===0 && DayDomain.facts(d).spend ? " ok" : ""}">
           <span class="mini">${delta==null ? "—" : (delta>0?"+":"") + delta}</span>
-          <span class="muted">vs cible</span>
+          <span class="muted">${delta===0 && DayDomain.facts(d).spend ? "kcal d’écart · cible atteinte" : "kcal d’écart à la cible"}</span>
         </span>
       </div>
 
       <div class="sideRow" style="margin-top:.35rem">
         <div class="sideBig">${eatK || "—"} <span class="muted">kcal</span></div>
-        <div class="muted">${tot.p ? Math.round(tot.p) : 0}g P</div>
-        <div class="muted">${tot.c ? Math.round(tot.c) : 0}g G</div>
-        <div class="muted">${tot.f ? Math.round(tot.f) : 0}g L</div>
+        <div class="muted" data-metric="p">${tot.p ? Math.round(tot.p) : 0}g P</div>
+        <div class="muted" data-metric="c">${tot.c ? Math.round(tot.c) : 0}g G</div>
+        <div class="muted" data-metric="f">${tot.f ? Math.round(tot.f) : 0}g L</div>
       </div>
 
       <div class="muted" style="margin-top:.35rem">
-        Dépense ${spendK || "—"} · Cible ${targetK || "—"} · ${diet} · ${mealsN} repas
+        <span data-confirmed="${DayDomain.facts(d).spend}">Dépense ${DayDomain.facts(d).spend?"confirmée":"estimée"} ${spendK || "—"} </span> · Cible ${targetK || "—"} · ${diet} · ${mealsN} repas
       </div>
 
       <div class="kpi" style="margin-top:.55rem">
@@ -299,7 +264,7 @@ function historyV2_renderSidebar(dateStr){
 
     ${diabCard}
 
-    <div class="sideCard" style="background: rgba(32,96,78,.35); border-color: rgba(90,220,170,.22);">
+    <div class="sideCard" data-metric="sport">
       <div class="sideTitleRow">
         <h3 style="margin:0">Sport</h3>
         <span class="pill"><span class="mini">${fmtSportMinutes(sportMin||0)}</span><span class="muted">${sportK||0} kcal</span></span>
@@ -307,10 +272,10 @@ function historyV2_renderSidebar(dateStr){
       ${sportDetails}
     </div>
 
-    <div class="sideCard" style="background: rgba(70,90,170,.22); border-color: rgba(140,160,255,.16);">
+    <div class="sideCard" data-metric="sleep">
       <div class="sideTitleRow">
         <h3 style="margin:0">Sommeil</h3>
-        <span class="pill"><span class="mini">${fmtHM(getSleepMinutesFromObj(d.sleep||{}))}</span><span class="muted">${sleepScore? (sleepScore+"/10") : "score —"}</span></span>
+        <span class="pill"><span class="mini">${DayDomain.facts(d).sleep ? fmtHM(getSleepMinutesFromObj(d.sleep||{})) : "Non renseigné"}</span><span class="muted">${sleepScore? (sleepScore+"/10") : "score —"}</span></span>
       </div>
       <div class="muted" style="margin-top:.35rem">
         Coucher ${escapeHtml(sl.bed||"—")} · Lever ${escapeHtml(sl.wake||"—")}
@@ -337,7 +302,7 @@ function loadDayIntoForm(dateStr) {
 
         if (d.goalPct != null && $("goalPct")) $("goalPct").value = d.goalPct;
         if (d.protPerKg != null && $("protPerKg")) $("protPerKg").value = d.protPerKg;
-        if (d.fatPerKg != null && $("fatPerKg")) $("fatPerKg").value = d.fatPerKg;
+        if ((d.fatPerKg ?? d.fatPerKgEff) != null && $("fatPerKg")) $("fatPerKg").value = d.fatPerKg ?? d.fatPerKgEff;
 
         if ($("dietMode")) setDietNote($("dietMode").value, false);
 
@@ -347,6 +312,6 @@ function loadDayIntoForm(dateStr) {
 loadSportSleepIntoUI(dateStr);
 renderSportSleep7d(dateStr);
 
-        compute(true);
+        compute(false);
       }
 

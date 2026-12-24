@@ -113,50 +113,46 @@ function updateCarbCalcPanel(ctx){
 }
 
 
+/* Lecture des champs du moteur. C'est le seul endroit où le calcul touche le DOM : les valeurs partent
+   brutes vers NutritionEngine, qui les normalise et calcule sans rien lire d'autre. */
+function readComputeFields() {
+  return {
+    sex: $("sex").value,
+    age: $("age").value,
+    height: $("height").value,
+    weight: $("weight").value,
+    montre: $("montre").value,
+    errPct: $("errPct")?.value,
+    errMode: $("errMode")?.value,
+    dietMode: $("dietMode")?.value,
+    goalPct: $("goalPct")?.value,
+    protPerKg: $("protPerKg")?.value,
+    fatPerKg: $("fatPerKg")?.value,
+    fatFloorGPerKg: $("fatFloorGPerKg")?.value,
+    carbGuardEnabled: !!$("carbGuardEnabled")?.checked,
+    lowCarbEnabled: !!$("lowCarbEnabled")?.checked,
+    carbGoal: $("carbGoal")?.value,
+    compromiseId: $("compromiseSelect")?.value,
+    lowCarbStep: $("lowCarbStep")?.value,
+    carbCapGPerKg: $("carbCapGPerKg").value,
+    ratioCP: $("ratioCP").value
+  };
+}
+
 function compute(saveToJournal = true, scrollToResults = false) {
   // ============================================================
-  // 0) Lecture inputs (DOM -> variables)
+  // 0) Lecture des champs, puis normalisation hors DOM
   // ============================================================
-  const sex = $("sex").value;
-  const age = toNum($("age").value);
-  const h   = toNum($("height").value);
-  const w   = toNum($("weight").value);
-
-  const montre  = toNum($("montre").value);
-  const errPct  = Math.max(0, toNum($("errPct")?.value));
-  const errMode = $("errMode")?.value || "conservative";
-
-  const dietMode = $("dietMode")?.value || "cut_standard";
-
-  const goalPctRaw = toNum($("goalPct")?.value);
-  const goalPct    = clamp(goalPctRaw, 60, 130);
-  if ($("goalPct") && goalPct !== goalPctRaw) $("goalPct").value = goalPct;
-
-  const protPerKg = Math.max(0, toNum($("protPerKg")?.value));
-  const fatPerKg  = Math.max(0, toNum($("fatPerKg")?.value));
-  const fatFloorChosen = Math.max(0, toNum($("fatFloorGPerKg")?.value));
-
-  // Modes optionnels
-  const carbGuardEnabled = !!$("carbGuardEnabled")?.checked;
-  const lowCarbEnabled   = !!$("lowCarbEnabled")?.checked;
-
-  const carbGoalKey = ($("carbGoal")?.value) || "off";
+  const input = NutritionEngine.normalize(readComputeFields());
+  const { w, montre, errPct, errMode, dietMode, goalPct, protPerKg, fatPerKg,
+          carbGuardEnabled, lowCarbEnabled, carbGoalKey } = input;
+  if ($("goalPct") && goalPct !== input.goalPctRaw) $("goalPct").value = goalPct;
 
   // ============================================================
-  // 1) Détermination lipides effectifs (planchers)
+  // 1) Lipides effectifs (planchers)
   // ============================================================
-  const fatFloor  = fatFloorForGoal(carbGoalKey); // objet {min,max,...}
-  const floorMeta = fatFloorForGoal(carbGoalKey); // min théorique selon objectif (peut valoir 0 si "off")
-
-  let fatPerKgEff = fatPerKg;
-
-  if (dietMode !== "custom") {
-    // 1) plancher choisi (UI) : doit impacter le socle même si Repères glucidiques OFF
-    if (fatFloorChosen > 0) fatPerKgEff = Math.max(fatPerKgEff, fatFloorChosen);
-
-    // 2) sécurité : si un objectif impose un min (et que l’UI n’a pas/peu rempli), on ne descend jamais sous ce min
-    if (floorMeta?.min > 0) fatPerKgEff = Math.max(fatPerKgEff, floorMeta.min);
-  }
+  const fatFloor = fatFloorForGoal(carbGoalKey); // objet {min,max,...} ; min peut valoir 0 si "off"
+  const fatPerKgEff = NutritionEngine.effectiveFat(input, fatFloor?.min);
 
   // UI : box "lipides effectifs"
   const effBox = $("fatPerKgEffBox");
@@ -185,154 +181,46 @@ function compute(saveToJournal = true, scrollToResults = false) {
   const eatenK = eaten.k, eatenP = eaten.p, eatenC = eaten.c, eatenF = eaten.f;
 
   // ============================================================
-  // 3) Ajustement montre + cible kcal
+  // 3-4) Dépense ajustée, cible kcal, cibles P/L/G et plafonds glucidiques (calcul pur)
   // ============================================================
-  const errFactor = errPct / 100;
+  const ratioPolicy = (typeof window !== 'undefined' && window.__TrainingLoadMatrix && typeof window.__TrainingLoadMatrix.getRuntimeRatioPolicy === 'function')
+    ? (ctx) => window.__TrainingLoadMatrix.getRuntimeRatioPolicy(ctx)
+    : null;
+  const targets = NutritionEngine.plan(input, fatPerKgEff, { ratioPolicy });
+  const { montreAdjusted, targetKcal, targetP, targetFbase, kcalLeftForCbase, targetCraw, targetC, targetF,
+          carbCapGPerKg, ratioCP, carbCapGPerKgApplied, capFromGkg, capFromRatio, carbCapG, kcalRemaining,
+          lowCarbKg, lowCarbImpossible, bmr } = targets;
 
-  let montreAdjusted = montre;
-  if (errMode === "conservative") montreAdjusted = montre * (1 - errFactor);
-  if (errMode === "optimistic")   montreAdjusted = montre * (1 + errFactor);
-
-  const targetKcal = montreAdjusted * (goalPct / 100);
-
-  // ============================================================
-  // 4) Cibles P/F/C (base) + modes glucides
-  // ============================================================
-  const targetP = protPerKg * w;
-
-  // Lipides "plancher" (base)
-  const targetFbase = fatPerKgEff * w;
-
-  // Calories disponibles après P+Fbase
-  const kcalFromPFbase   = (targetP * 4) + (targetFbase * 9);
-  const kcalLeftForCbase = targetKcal - kcalFromPFbase;
-
-  // Glucides bruts (sans Repères glucidiques)
-  const targetCraw = kcalLeftForCbase / 4;
-
-  // ---------- Modes glucides ----------
-  let targetC = targetCraw;
-  let targetF = targetFbase;
-
-  // Variables de contexte (pour note/UI)
-  let carbCapGPerKg = 0;     // g/kg/j
-  let ratioCP = 0;           // Ratio glucides/protéines max
-  let carbCapGPerKgApplied = 0; // g/kg/j effectivement pris en compte (repères ON)
-  let ratioCPApplied = 0;       // ratio effectivement pris en compte (libre ou objectif)
-  let capFromGkg = null;        // cap issu g/kg (g/j)
-  let capFromRatio = null;      // cap issu ratio (g/j)
-  let carbCapG = null;       // cap glucides final en g (après min)
-  let kcalRemaining = 0;     // kcal déplacées vers lipides (carb-guard)
-  let lowCarbKg = 0;         // g/kg/j (low-carb)
-  let lowCarbImpossible = false;
-
-  // (1) Low-carb explicite : C fixé bas, F ajuste (carb-goals désactivé)
-  if (lowCarbEnabled) {
-    lowCarbKg = Math.max(0, toNum($("lowCarbStep")?.value)); // g/kg/j
-    const targetClc = lowCarbKg * w;
-
-    // Fat requis pour atteindre la cible kcal avec P et C fixés
-    const fatNeeded = (targetKcal - (targetP * 4) - (targetClc * 4)) / 9;
-
-    targetC = Math.max(0, targetClc);
-
-    // Plancher : lipides preset sert ici de minimum de sécurité
-    const fatMin = targetFbase;
-
-    if (!Number.isFinite(fatNeeded)) {
-      targetF = fatMin;
-    } else if (fatNeeded >= fatMin) {
-      targetF = fatNeeded;
-    } else {
-      // Impossible de tenir "low-carb" à cette cible kcal sans descendre sous les planchers :
-      // on maintient le plancher lipides, et on remplit le reste en glucides (warning via note).
-      lowCarbImpossible = true;
-      targetF = fatMin;
-      targetC = Math.max(0, (targetKcal - (targetP * 4) - (targetF * 9)) / 4);
-    }
-
-  // (2) Carb-guard optionnel : plafonds glucides (si activé)
-  } else {
-    carbCapGPerKg = Math.max(0, toNum($("carbCapGPerKg").value));  // 0 = off
-    ratioCP       = Math.max(0, toNum($("ratioCP").value));        // 0 = off
-
-    let ratioCPApplied       = (!lowCarbEnabled && ratioCP > 0) ? ratioCP : 0; // ratio libre ou objectif (si repères ON), ignoré en low-carb
-    carbCapGPerKgApplied = carbGuardEnabled ? carbCapGPerKg : 0; // g/kg seulement quand repères ON
-
-    const ratioPolicy = (typeof window !== 'undefined' && window.__TrainingLoadMatrix && typeof window.__TrainingLoadMatrix.getRuntimeRatioPolicy === 'function')
-      ? window.__TrainingLoadMatrix.getRuntimeRatioPolicy({
-          compromiseId: $("compromiseSelect")?.value || '',
-          carbGoal: $("carbGoal")?.value || '',
-          ratioCP,
-          targetP,
-          weightKg: w,
-          carbGuardEnabled,
-          lowCarbEnabled
-        })
-      : null;
-
-    if (ratioPolicy && ratioPolicy.mode === 'off') {
-      ratioCPApplied = 0;
-    } else if (ratioPolicy && ratioPolicy.mode === 'soft') {
-      const eff = Math.max(0, toNum(ratioPolicy.effectiveRatio));
-      if (eff > 0) ratioCPApplied = Math.max(ratioCPApplied || 0, eff);
-    }
-
-    if (carbCapGPerKgApplied > 0) capFromGkg = carbCapGPerKgApplied * w;
-
-    if (ratioCPApplied > 0) capFromRatio = ratioCPApplied * targetP; // g glucides max = ratio * protéines
-
-    for (const v of [capFromGkg, capFromRatio]) {
-      if (v != null && Number.isFinite(v) && v >= 0) {
-        carbCapG = (carbCapG == null) ? v : Math.min(carbCapG, v);
-      }
-    }
-
-    // Glucides après plafond(s)
-    targetC = targetCraw;
-    if (carbCapG != null) targetC = Math.min(targetCraw, carbCapG);
-    targetC = Math.max(0, targetC);
-
-    // Si on plafonne les glucides, on bascule les calories restantes en lipides (pour garder la cible kcal)
-    const kcalUsedWithCap = (targetP * 4) + (targetC * 4) + (targetFbase * 9);
-    targetF = targetFbase;
-
-    kcalRemaining = targetKcal - kcalUsedWithCap;
-    if (kcalRemaining > 0) targetF = targetFbase + (kcalRemaining / 9);
-  }
-
-
-// ---- UI : repères glucidiques (pédagogie)
-updateCarbCalcPanel({
-  targetCraw,
-  targetC,
-  lowCarbEnabled,
-  lowCarbKg,
-  lowCarbImpossible,
-  carbCapG,
-  capFromGkg,
-  capFromRatio,
-  carbCapGPerKgApplied,
-  ratioCPApplied
-});
+  // ---- UI : repères glucidiques (pédagogie)
+  // v27.0.2 : la source « ratio » du plafond est transmise (elle valait toujours 0 auparavant).
+  updateCarbCalcPanel({
+    targetCraw,
+    targetC,
+    lowCarbEnabled,
+    lowCarbKg,
+    lowCarbImpossible,
+    carbCapG,
+    capFromGkg,
+    capFromRatio,
+    carbCapGPerKgApplied,
+    ratioCPApplied: targets.ratioCPApplied
+  });
 
   // ============================================================
   // 5) Restes (cibles - consommé)
   // ============================================================
-  const remK = targetKcal - eatenK;
-  const remP = targetP - eatenP;
-  const remC = targetC - eatenC;
-  const remF = targetF - eatenF;
+  const rem = NutritionEngine.remaining(targets, eaten);
+  const remK = rem.k, remP = rem.p, remC = rem.c, remF = rem.f;
 
-  const remKShow = Math.max(0, remK);
-  const remPShow = Math.max(0, remP);
-  const remCShow = Math.max(0, remC);
-  const remFShow = Math.max(0, remF);
+  window.dayBalance={date:dateForDay,montreAdjusted,targetKcal,eatenK,remK,remP,remC,remF};
+  const remKShow = remK; // v26.2 : solde signé, plus de plafonnement à zéro (dépassement visible)
+  const remPShow = remP;
+  const remCShow = remC;
+  const remFShow = remF;
 
   // ============================================================
-  // 6) BMR + UI annexe
+  // 6) BMR (calculé par le moteur) + UI annexe
   // ============================================================
-  const bmr = mifflinStJeor(sex, w, h, age);
   updateBodyCompUI(dateForDay);
 
   // ============================================================
@@ -343,7 +231,7 @@ updateCarbCalcPanel({
 const activeTab =
   document.body.getAttribute("data-tab") ||
   document.querySelector(".menuItem.is-active")?.dataset.tab ||
-  localStorage.getItem("secheapp.ui.activeTab") ||
+  AppStorage.get(AppStorage.keys.activeTab) ||
   "dash";
 
 mountResultsPanel(activeTab);
@@ -377,8 +265,8 @@ if (scrollToResults && (activeTab === "goal" || activeTab === "repas")) {
     const groupEnergy = document.createElement("div");
     groupEnergy.className = "kpis-group kpis-group-energy";
     groupEnergy.appendChild(mk("Dépense montre (kcal)", round(montre, 0)));
-    groupEnergy.appendChild(mk("Dépense ajustée (kcal)", round(montreAdjusted, 0), "warn"));
-    groupEnergy.appendChild(mk("Cible du jour (kcal)", round(targetKcal, 0), "ok"));
+    groupEnergy.appendChild(mk("Dépense ajustée (kcal)", round(montreAdjusted, 0), "energy"));
+    groupEnergy.appendChild(mk("Cible du jour (kcal)", round(targetKcal, 0), "energy"));
     kpis.appendChild(groupEnergy);
 
 // Groupe 3 : BMR (2 bulles, pleine largeur)
@@ -586,12 +474,13 @@ else kpis.appendChild(groupBmr);
     };
 
     upsertDay(dayObj);
-    phase6CompatSaveProfileSettings();
+
   }
 
   // ============================================================
   // 11) Post-actions UI + diab module (si présent)
   // ============================================================
+  window.DailyUI?.refresh();
   applyUseMode($("useMode")?.value || "simple");
 
   try {

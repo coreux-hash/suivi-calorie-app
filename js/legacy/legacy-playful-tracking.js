@@ -19,7 +19,7 @@
       .replace(/"/g,'&quot;')
       .replace(/'/g,'&#39;');
   }
-  function isoToday(){ return new Date().toISOString().slice(0,10); }
+  function isoToday(){ return DayDomain.today(); }
   function parseISODate(dateStr){
     const s = String(dateStr || '').slice(0,10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
@@ -72,9 +72,8 @@
     };
     const sport = d.sport || {};
     const sportSessions = Array.isArray(d.sportSessions) ? d.sportSessions : [];
-    const hasSport = sportSessions.length > 0 || toNum(sport.minutes) > 0 || toNum(sport.kcal) > 0;
-    const hasSpend = toNum(d.montreAdjusted) > 0 || toNum(d.montreRaw) > 0;
-    const hasActivity = hasSpend || hasSport;
+    const {sport:hasSport,spend:hasSpend}=DayDomain.facts(d);
+    const hasActivity = hasSport;
     const mealsCount = Array.isArray(d.meals) ? d.meals.length : 0;
     return {
       raw: d,
@@ -111,7 +110,7 @@
     const sleep = dayObj?.sleep || {};
     const glucose = Array.isArray(dayObj?.diabGlucose) ? dayObj.diabGlucose : [];
     return !!(
-      d.mealsCount > 0 ||
+      d.hasSpend || d.mealsCount > 0 ||
       d.hasMealEnergy ||
       d.hasActivity ||
       d.morningWeight > 0 ||
@@ -337,18 +336,18 @@
     const stats = badgeStats(days, selectedDate);
     const t = stats.trajectory;
     return [
-      makeBadge('day_3_missions', 'Journée lancée', '3 choses notées dans la journée.', '✓', 'jour', stats.activeDone, 3),
-      makeBadge('day_4_missions', 'Journée complète', '4 choses notées dans la journée.', '◎', 'jour', stats.activeDone, 4),
-      makeBadge('first_meal', 'Premier repas', 'Tu as noté ton premier repas.', '🍽', 'encodage', stats.mealDaysAll, 1),
-      makeBadge('first_activity', 'Première séance', 'Tu as noté ta première séance.', '↯', 'activité', stats.activityDaysAll, 1),
-      makeBadge('first_weight', 'Premier poids', 'Tu as noté ton poids.', '⚖', 'suivi', stats.weightDaysAll, 1),
+      makeBadge('day_3_missions', 'Journée lancée', '3 critères atteints sur 5.', '✓', 'jour', stats.activeDone, 3),
+      makeBadge('day_4_missions', 'Quatre critères', '4 critères atteints sur 5.', '◎', 'jour', stats.activeDone, 4),
+      makeBadge('first_meal', 'Premier repas', 'Noter un premier repas.', '🍽', 'encodage', stats.mealDaysAll, 1),
+      makeBadge('first_activity', 'Première séance', 'Noter une première séance.', '↯', 'activité', stats.activityDaysAll, 1),
+      makeBadge('first_weight', 'Premier poids', 'Noter une première pesée.', '⚖', 'suivi', stats.weightDaysAll, 1),
       makeBadge('week_3_days', 'Semaine lancée', '3 jours notés cette semaine.', '3', 'rythme', t.rhythm.count, 3),
       makeBadge('week_5_days', 'Semaine régulière', '5 jours notés cette semaine.', '5', 'rythme', t.rhythm.count, 5),
       makeBadge('week_7_days', 'Semaine complète', '7 jours notés cette semaine.', '7', 'rythme', t.rhythm.count, 7),
       makeBadge('protein_3_days', 'Protéines au rendez-vous', '3 jours avec les protéines dans les clous.', 'P', 'nutrition', t.proteinDays, 3),
       makeBadge('energy_3_days', 'Dans la cible', '3 jours proches de ta cible.', 'kcal', 'nutrition', t.energyDays, 3),
       makeBadge('activity_3_days', 'Ça bouge', '3 jours avec du sport.', '⚡', 'activité', t.activityDays, 3),
-      makeBadge('readable_3_days', 'Semaine solide', '3 journées complètes cette semaine.', '◆', 'équilibre', stats.weekReadableDays, 3)
+      makeBadge('readable_3_days', 'Semaine solide', '3 jours avec repas et 3 critères atteints.', '◆', 'équilibre', stats.weekReadableDays, 3)
     ];
   }
   function prochainBadge(days, selectedDate){

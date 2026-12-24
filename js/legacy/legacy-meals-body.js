@@ -14,21 +14,19 @@
 
       function getMealsForDay(dateStr) {
         const d = getDay(dateStr);
-        return Array.isArray(d?.meals) ? d.meals.map(normalizeMeal) : [];
+        return Array.isArray(d?.meals) ? d.meals.map((m,i)=>normalizeMeal({...m,id:m.id||('legacy-'+dateStr+'-'+i)})) : [];
       }
 
       function setMealsForDay(dateStr, meals) {
         const existing = getDay(dateStr) || { date: dateStr };
-        const dayObj = { ...existing, date: dateStr, meals: meals.map(normalizeMeal), updatedAt: new Date().toISOString() };
+        const keep = new Set(meals.map(m=>m.id));
+        const removed = new Set(existing.removedMealIds || []);
+        for (const old of existing.meals||[]) if(old.id&&!keep.has(old.id))removed.add(old.id);
+        const dayObj = DayDomain.withTotals({ ...existing, date: dateStr, meals: meals.map(normalizeMeal), removedMealIds:[...removed], updatedAt: new Date().toISOString() });
         upsertDay(dayObj);
       }
 
-      function mealsTotals(meals) {
-        return meals.reduce((acc, m) => {
-          acc.k += toNum(m.k); acc.p += toNum(m.p); acc.c += toNum(m.c); acc.f += toNum(m.f);
-          return acc;
-        }, {k:0,p:0,c:0,f:0});
-      }
+      function mealsTotals(meals) { return DayDomain.totals(meals); }
 
       function syncEatenFromMeals(dateStr) {
         const meals = getMealsForDay(dateStr);
@@ -40,11 +38,23 @@
         return t;
       }
 
+      /* v26.3 : Saisir > Vérifier > Corriger > Supprimer. Sous le formulaire, la liste se lit d'abord
+         (total du jour, puis une ligne par repas). « Corriger » déplie les champs du repas ;
+         « Supprimer » n'apparaît que dans ce volet. Stockage et calculs inchangés. */
+      function mealReadLine(m) {
+        return `<b>${DayDomain.mealNeedsCheck(m) ? "kcal à vérifier" : round(m.k,0) + " kcal"}</b> · P ${round(m.p,1)} · G ${round(m.c,1)} · L ${round(m.f,1)}`;
+      }
+      function mealsTotalLine(meals) {
+        const t = mealsTotals(meals);
+        return `${meals.length} repas · <b>${round(t.k,0)} kcal</b> · P ${round(t.p,1)} · G ${round(t.c,1)} · L ${round(t.f,1)}`;
+      }
+
       function renderMealsTable(dateStr) {
         const wrap = $("mealsTableWrap");
         if (!wrap) return;
 
         const meals = getMealsForDay(dateStr).sort((a,b) => (a.createdAt||"").localeCompare(b.createdAt||""));
+        if ($("btnClearMeals")) $("btnClearMeals").hidden = meals.length === 0;
 
         if (meals.length === 0) {
 
@@ -56,29 +66,31 @@
 
         wrap.innerHTML = `
           <div class="meals-wrap">
-            <table class="wide-table">
-              <thead>
-                <tr><th class="text-left">Repas</th><th>kcal</th><th>P</th><th>G</th><th>L</th><th>Actions</th></tr>
-              </thead>
-              <tbody>
-                ${meals.map(m => `
-                  <tr data-mealid="${m.id}">
-                    <td class="td-left" data-label="Repas"><input data-field="name" value="${escapeHtml(m.name)}" /></td>
-                    <td data-label="kcal"><input data-field="k" type="number" min="0" step="1" value="${round(m.k,0)}" /></td>
-                    <td data-label="P"><input data-field="p" type="number" min="0" step="0.1" value="${round(m.p,1)}" /></td>
-                    <td data-label="G"><input data-field="c" type="number" min="0" step="0.1" value="${round(m.c,1)}" /></td>
-                    <td data-label="L"><input data-field="f" type="number" min="0" step="0.1" value="${round(m.f,1)}" /></td>
-                    <td data-label="Actions"><button class="btn-mini btn-danger" data-action="del" type="button">🗑️</button></td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
+            <p class="mealsTotal" id="mealsTotal">${mealsTotalLine(meals)}</p>
+            ${meals.map(m => `
+              <details class="mealRow" data-mealid="${escapeHtml(m.id)}">
+                <summary><span class="mealRow__name">${escapeHtml(m.name)}</span><span class="mealRow__vals">${mealReadLine(m)}</span><span class="mealRow__edit">Corriger</span></summary>
+                <div class="mealRow__form">
+                  <label>Repas<input aria-label="Nom du repas" data-field="name" value="${escapeHtml(m.name)}" /></label>
+                  <label>kcal<input aria-label="kcal" data-field="k" type="number" min="0" step="1" value="${round(m.k,0)}" /></label>
+                  <label>P<input aria-label="Protéines (g)" data-field="p" type="number" min="0" step="0.1" value="${round(m.p,1)}" /></label>
+                  <label>G<input aria-label="Glucides (g)" data-field="c" type="number" min="0" step="0.1" value="${round(m.c,1)}" /></label>
+                  <label>L<input aria-label="Lipides (g)" data-field="f" type="number" min="0" step="0.1" value="${round(m.f,1)}" /></label>
+                  <p class="muted">Modifie une valeur puis quitte le champ pour enregistrer.</p>
+                  <button class="btn-mini btn-danger" data-action="del" type="button" aria-label="Supprimer le repas ${escapeHtml(m.name)}">Supprimer</button>
+                </div>
+              </details>
+            `).join("")}
           </div>
         `;
 
+        wrap.querySelectorAll(".mealRow").forEach(row => {
+          row.addEventListener("toggle", () => { row.querySelector(".mealRow__edit").textContent = row.open ? "Fermer" : "Corriger"; });
+        });
+
         wrap.querySelectorAll("input").forEach(inp => {
           inp.addEventListener("change", () => {
-            const tr = inp.closest("tr");
+            const tr = inp.closest("[data-mealid]");
             const id = tr.getAttribute("data-mealid");
             const field = inp.getAttribute("data-field");
             const mealsNow = getMealsForDay(dateStr);
@@ -91,6 +103,9 @@
 
             mealsNow[idx] = normalizeMeal(updated);
             setMealsForDay(dateStr, mealsNow);
+            tr.querySelector(".mealRow__name").textContent = mealsNow[idx].name;
+            tr.querySelector(".mealRow__vals").innerHTML = mealReadLine(mealsNow[idx]);
+            $("mealsTotal").innerHTML = mealsTotalLine(mealsNow);
             syncEatenFromMeals(dateStr);
             notifyDiabProfileChanged();
         compute(true);
@@ -99,7 +114,7 @@
 
         wrap.querySelectorAll("button[data-action='del']").forEach(btn => {
           btn.addEventListener("click", () => {
-            const tr = btn.closest("tr");
+            const tr = btn.closest("[data-mealid]");
             const id = tr.getAttribute("data-mealid");
             const mealsNow = getMealsForDay(dateStr).filter(x => x.id !== id);
             setMealsForDay(dateStr, mealsNow);
@@ -152,10 +167,10 @@
         const c100 = toNum($("qC100")?.value);
         const f100 = toNum($("qF100")?.value);
 
-        if (k100 > 0 && g > 0) $("mealK").value = round(k100 * g / 100, 0);
-        if (p100 > 0 && g > 0) $("mealP").value = round(p100 * g / 100, 1);
-        if (c100 > 0 && g > 0) $("mealC").value = round(c100 * g / 100, 1);
-        if (f100 > 0 && g > 0) $("mealF").value = round(f100 * g / 100, 1);
+        if (k100 > 0 && g > 0) $("mealK").value = round(NutritionEngine.portion(k100, g), 0);
+        if (p100 > 0 && g > 0) $("mealP").value = round(NutritionEngine.portion(p100, g), 1);
+        if (c100 > 0 && g > 0) $("mealC").value = round(NutritionEngine.portion(c100, g), 1);
+        if (f100 > 0 && g > 0) $("mealF").value = round(NutritionEngine.portion(f100, g), 1);
 
           // ✅ UX: reset automatique des champs “option rapide 100g”
   ["qKcal100","qWeight","qP100","qC100","qF100"].forEach(id => {
@@ -178,100 +193,9 @@
         return "Obésité";
       }
 
-      function computeWeightStats(dateStr, daysArr) {
-        const sorted = [...daysArr].sort((a,b)=>a.date.localeCompare(b.date));
-        const eligible = sorted.filter(d => d.date <= dateStr && toNum(d.morningWeight) > 0);
-        const last7 = eligible.slice(-7);
-
-        if (last7.length === 0) return { avg7:null, wkVar:null };
-
-        const avg7 = last7.reduce((s,d)=>s + toNum(d.morningWeight), 0) / last7.length;
-
-        const prevPool = eligible.slice(0, Math.max(0, eligible.length - last7.length));
-        const prev7 = prevPool.slice(-7);
-        let wkVar = null;
-        if (prev7.length >= 3) {
-          const prevAvg = prev7.reduce((s,d)=>s + toNum(d.morningWeight), 0) / prev7.length;
-          wkVar = ((avg7 - prevAvg) / prevAvg) * 100;
-        }
-        return { avg7, wkVar };
-      }
-
-      function safeNum(v) {
-        const n = toNum(v);
-        return Number.isFinite(n) ? n : 0;
-      }
-
-      function getDayEatenKcal(dayObj) {
-        if (dayObj?.eaten && Number.isFinite(toNum(dayObj.eaten.k))) return safeNum(dayObj.eaten.k);
-        if (Array.isArray(dayObj?.meals)) {
-          return dayObj.meals.reduce((s,m)=> s + safeNum(m?.k), 0);
-        }
-        return 0;
-      }
-
-      function compute7dEnergyTrend(dateStr, daysArr) {
-        const sorted = [...daysArr].sort((a,b)=>a.date.localeCompare(b.date));
-        const eligible = sorted.filter(d => d.date <= dateStr);
-        const last7 = eligible.slice(-7);
-
-        if (last7.length === 0) {
-          return {
-            n: 0,
-            spendAvg: null,
-            eatAvg: null,
-            defAvg: null,
-            projWkKg: null,
-            quality: { days:0, spendDays:0, eatDays:0, weightDays:0 },
-            theoWkKg: null,
-            realWkKg: null
-          };
-        }
-
-        let spendSum = 0, spendDays = 0;
-        let eatSum = 0, eatDays = 0;
-        let weightDays = 0;
-
-        for (const d of last7) {
-          const spend = safeNum(d?.montreAdjusted);
-          if (spend > 0) { spendSum += spend; spendDays++; }
-
-          const eatenK = getDayEatenKcal(d);
-          const hasMeals = Array.isArray(d?.meals) && d.meals.length > 0;
-          if (hasMeals || eatenK > 0) { eatSum += eatenK; eatDays++; }
-
-          if (safeNum(d?.morningWeight) > 0) weightDays++;
-        }
-
-        const spendAvg = spendDays ? (spendSum / spendDays) : null;
-        const eatAvg   = eatDays ? (eatSum / eatDays) : null;
-        const defAvg   = (spendAvg != null && eatAvg != null) ? (spendAvg - eatAvg) : null;
-
-        const projWkKg = (defAvg != null) ? ((defAvg * 7) / 7700) : null;
-
-        const eligibleWithWeight = sorted.filter(d => d.date <= dateStr && safeNum(d?.morningWeight) > 0);
-        const last14w = eligibleWithWeight.slice(-14);
-
-        let realWkKg = null;
-        if (last14w.length >= 10) {
-          const second7 = last14w.slice(-7);
-          const first7  = last14w.slice(0, last14w.length - 7).slice(-7);
-
-          const avgA = second7.reduce((s,d)=> s + safeNum(d.morningWeight), 0) / second7.length;
-          const avgB = first7.reduce((s,d)=> s + safeNum(d.morningWeight), 0) / first7.length;
-
-          realWkKg = (avgA - avgB);
-        }
-
-        return {
-          n: last7.length,
-          spendAvg, eatAvg, defAvg,
-          projWkKg,
-          quality: { days:last7.length, spendDays, eatDays, weightDays },
-          theoWkKg: projWkKg,
-          realWkKg
-        };
-      }
+      /* v27.0.2 : calcul dans DayDomain.trend (fenêtre civile, écart sur jours appariés). */
+      function computeWeightStats(dateStr, daysArr) { return DayDomain.trend(dateStr, daysArr); }
+      function compute7dEnergyTrend(dateStr, daysArr) { return DayDomain.trend(dateStr, daysArr); }
 
       function render7dEnergyTrendUI(dateStr) {
         const elSpend = $("avg7SpendKcal");
@@ -325,9 +249,12 @@
           warnings.push("⚠️ Peu de jours avec repas enregistrés → tendance calories moins fiable.");
 
         if (t.quality.spendDays < 5)
-          warnings.push("⚠️ Peu de jours avec dépense corrigée → tendance dépense moins fiable.");
+          warnings.push("⚠️ Peu de jours avec dépense confirmée → tendance dépense moins fiable.");
 
-        if (t.quality.weightDays < 4)
+        if (t.quality.paired < t.quality.minPaired)
+          warnings.push(`⚠️ Projection affichée à partir de ${t.quality.minPaired} jours avec dépense confirmée et repas le même jour (ici ${t.quality.paired}).`);
+
+        if (t.quality.weightDays < 4 || t.quality.previousWeightDays < 3)
           warnings.push("⚠️ Peu de mesures de poids → comparaison réel / théorique fragile.");
 
        // Injection HTML structurée

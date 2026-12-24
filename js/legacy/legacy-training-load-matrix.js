@@ -2,8 +2,8 @@
   function $(id){ return document.getElementById(id); }
   function toNum(v){ const n = Number(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : 0; }
   function getSelectedDateSafe(){
-    try { return (typeof getSelectedDate === 'function' ? getSelectedDate() : ($('dayDate')?.value || new Date().toISOString().slice(0,10))) || new Date().toISOString().slice(0,10); }
-    catch(_) { return new Date().toISOString().slice(0,10); }
+    try { return (typeof getSelectedDate === 'function' ? getSelectedDate() : ($('dayDate')?.value || DayDomain.today())) || DayDomain.today(); }
+    catch(_) { return DayDomain.today(); }
   }
   function isoAddDays(dateStr, delta){ const raw=String(dateStr||'').slice(0,10); const match=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!match) return dateStr; const d=new Date(Date.UTC(Number(match[1]),Number(match[2])-1,Number(match[3]))); d.setUTCDate(d.getUTCDate()+Number(delta||0)); return d.toISOString().slice(0,10); }
   const LOAD_LEVELS={L0:{minHours:0,maxHours:3,label:'L0 · peu de sport'},L1:{minHours:3,maxHours:5,label:'L1 · un peu de sport'},L2:{minHours:5,maxHours:8,label:'L2 · du vrai sport'},L3:{minHours:8,maxHours:10,label:'L3 · beaucoup de sport'},L4:{minHours:10,maxHours:999,label:'L4 · énormément / bloc perf'}};
@@ -45,7 +45,7 @@
     let totalBmr=0;
     for(let offset=0;offset<7;offset+=1){
       const day=byDate.get(isoAddDays(start,offset));
-      if(day?.energyExplicit===false) continue;
+      if(!DayDomain.facts(day).spend) continue;
       const spend=Math.max(0,toNum(day?.montreAdjusted ?? day?.montreRaw));
       const bmr=Math.max(0,toNum(day?.bmr));
       if(!(spend>0&&bmr>0)) continue;
@@ -86,8 +86,8 @@
     if(!seed&&!pilotageSeed) return;
     [seed,pilotageSeed].filter(Boolean).forEach((nudge)=>{
       nudge.setAttribute('data-onboarding-visible',state.availability.showLoadNudge?'1':'0');
-      nudge.setAttribute('aria-label','Ouvrir Relire et le calendrier pour compléter les 7 derniers jours');
-      nudge.setAttribute('title','Compléter les 7 derniers jours dans Relire');
+      nudge.setAttribute('aria-label','Ouvrir Historique et le calendrier pour compléter les 7 derniers jours');
+      nudge.setAttribute('title','Compléter les 7 derniers jours dans l’historique');
     });
   }
 

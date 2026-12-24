@@ -232,7 +232,7 @@ function diab_initHistorySuivi(){
   const refreshHistoryUI = window.__Phase6.Contracts.require('DiabetesEntryPoints', 'refreshHistoryUI');
 
   if (inp){
-    inp.value = getSelectedDate?.() || new Date().toISOString().slice(0,10);
+    inp.value = getSelectedDate?.() || DayDomain.today();
     inp.addEventListener("change", () => {
       selectHistoryDate(inp.value);
     });
@@ -374,15 +374,6 @@ function diab_setMealsForDay(dateStr, meals){
   upsertDay(dayObj);
 }
 
-function diab_mealsTotals(meals){
-  return meals.reduce((acc, m) => {
-    acc.carb += toNum(m.carb);
-    acc.fiber += toNum(m.fiber);
-    acc.sugar += toNum(m.sugar);
-    acc.net += Math.max(0, toNum(m.carb) - toNum(m.fiber));
-    return acc;
-  }, { carb:0, fiber:0, sugar:0, net:0 });
-}
 
 function diab_renderMealsTable(dateStr){
   const meals = diab_getMealsForDay(dateStr).sort((a,b)=> (a.createdAt||"").localeCompare(b.createdAt||""));
@@ -761,14 +752,6 @@ function diab_clearGlucoseForDay(){
   diab_syncMomentChips();
 }
 
-function diab_glucoseStats(itemsMgdl){
-  const vals = itemsMgdl.filter(x => Number.isFinite(x) && x > 0);
-  if (vals.length === 0) return null;
-  const min = Math.min(...vals);
-  const max = Math.max(...vals);
-  const avg = vals.reduce((s,v)=>s+v,0) / vals.length;
-  return { count: vals.length, min, max, avg };
-}
 
 function diab_renderDayKpis(dateStr){
   const box = $("diab_dayKpis");

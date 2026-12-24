@@ -132,24 +132,24 @@
   const CUSTOM_CREATE_OPTION_VALUE = '__create_custom__';
 
   function getActiveProfileId(){
-    try { return localStorage.getItem('secheapp.activeProfile.v1') || byId('profileSelect')?.value || 'default'; }
+    try { return AppStorage.get(AppStorage.keys.activeProfile) || byId('profileSelect')?.value || 'default'; }
     catch { return byId('profileSelect')?.value || 'default'; }
   }
 
   function customCompromisesKeyFor(profileId){
-    return `secheapp.${String(profileId || 'default')}.customCompromises.${CUSTOM_COMPROMISES_KEY_VERSION}`;
+    return AppStorage.keys.customCompromises(String(profileId || 'default'), CUSTOM_COMPROMISES_KEY_VERSION);
   }
 
   function readStoredCustomCompromises(profileId){
     try {
-      const raw = localStorage.getItem(customCompromisesKeyFor(profileId));
+      const raw = AppStorage.get(customCompromisesKeyFor(profileId));
       const arr = raw ? JSON.parse(raw) : [];
       return Array.isArray(arr) ? arr : [];
     } catch { return []; }
   }
 
   function writeStoredCustomCompromises(profileId, list){
-    try { localStorage.setItem(customCompromisesKeyFor(profileId), JSON.stringify(Array.isArray(list) ? list : [])); }
+    try { AppStorage.set(customCompromisesKeyFor(profileId), JSON.stringify(Array.isArray(list) ? list : [])); }
     catch {}
   }
 
