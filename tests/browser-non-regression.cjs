@@ -315,14 +315,14 @@ async function assertHistorySpendNavigation(browser, origin, { selector, viewpor
   await page.locator(selector).click();
   await page.waitForTimeout(220);
 
-  assert.equal(await page.getAttribute('body', 'data-tab'), 'today', `${label}: espace Pilotage`);
+  assert.equal(await page.getAttribute('body', 'data-tab'), 'journalEntry', `${label}: espace Journal`);
   assert.equal(await page.evaluate(() => document.querySelectorAll('.modal.is-open').length), 0, `${label}: aucune modale intermédiaire`);
   assert.equal(await page.evaluate(() => {
-    const panel = document.getElementById('todayReadingPanel');
+    const panel = document.getElementById('journalSpend');
     if (!panel || panel.classList.contains('hidden')) return false;
     const rect = panel.getBoundingClientRect();
     return rect.bottom > 0 && rect.top < window.innerHeight;
-  }), true, `${label}: Lecture du jour visible`);
+  }), true, `${label}: Dépense visible dans le Journal`);
   assert.deepEqual(await page.evaluate(() => ({
     date:document.getElementById('dayDate')?.value || '',
     days:localStorage.getItem('secheapp.default.days.v6')
@@ -389,7 +389,7 @@ async function assertHowItWorksGuide(browser, origin, viewport){
   await page.locator('#pilotageGuideSignalDemo').click();
   await page.waitForTimeout(80);
   assert.equal(await page.getAttribute('#watchInfoModal', 'aria-hidden'), 'false', `${label}: démonstration clignotant ouverte`);
-  assert.match(await page.textContent('#watchInfoBody'), /Relire → Calendrier/);
+  assert.match(await page.textContent('#watchInfoBody'), /Historique → Calendrier/);
   await page.locator('#watchInfoClose').click();
   await page.waitForTimeout(50);
 

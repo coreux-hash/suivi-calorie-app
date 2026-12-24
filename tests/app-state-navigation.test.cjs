@@ -38,7 +38,7 @@ function energyDays(endDate, count, { spend = 4000, bmr = 2000 } = {}){
 function loadTrainingMatrix(days, selectedDate = '2026-08-04'){
   const code = fs.readFileSync(path.join(appRoot, 'js/legacy/legacy-training-load-matrix.js'), 'utf8');
   const windowObject = { __SCAStateNavigation:state };
-  const context = {
+  const context = { DayDomain:require('../js/day-domain.js'),
     window:windowObject,
     document:{
       readyState:'loading',
@@ -168,11 +168,11 @@ test('12 — desktop et mobile consomment les mêmes entrées métier', () => {
   assert.equal(state.getNavigationEntry('settings', 'compromise').availability, 'always');
 });
 
-test('Historique — Dépense partage une destination desktop/mobile vers Lecture du jour', () => {
+test('Historique — Dépense partage une destination desktop/mobile vers le Journal', () => {
   const entry = state.getNavigationEntry('history', 'spend');
   assert.ok(entry);
-  assert.equal(entry.destinationSpace, 'today');
-  assert.deepEqual(entry.targetSelectors, ['#todayReadingPanel']);
+  assert.equal(entry.destinationSpace, 'journalEntry');
+  assert.deepEqual(entry.targetSelectors, ['#journalSpend']);
   assert.equal(entry.availability, 'always');
   assert.equal(entry.behavior, 'open-and-scroll');
   assert.equal(entry.crossSpace, true);

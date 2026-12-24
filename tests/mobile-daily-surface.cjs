@@ -96,25 +96,26 @@ function ok(name){ results.push(`✔ ${name}`); console.log(`✔ ${name}`); }
       const { context, page, pageErrors } = await open(browser, origin, fixture(simpleSettings), MOBILE);
       assert.equal(await page.$eval('body', (b) => b.dataset.tab), 'today');
       assert.equal(await page.$eval('body', (b) => b.dataset.usemode), 'simple');
-      assert.equal(await count(page), '0/3', 'journée vide = 0/3');
+      assert.equal(await count(page), '0/2', 'journée vide = 0/2');
       /* Décompte visible avant toute saisie (cible calculée). */
       assert.equal(await page.isVisible('#mobileDailyRemaining'), true, 'décompte visible');
       assert.match(await page.$eval('#mobileDailyRemaining', (e) => e.textContent), /Reste\s+\d+\s*kcal/, 'décompte = Reste N kcal');
       const rest0 = Number((await page.$eval('#mobileDailyRemaining strong', (e) => e.textContent)).replace(/\D/g, ''));
       /* Activité : carte non vide en mode Simple. */
+      await page.click('[data-mobile-view="journalEntry"]');
       await page.click('[data-mobile-action="activity"]'); await page.waitForTimeout(300);
       assert.equal(await page.isVisible('#btnSportAdd'), true, 'bouton « Ajouter une séance » visible en mode Simple');
-      assert.equal(await page.$eval('#sportCard', (e) => e.getAttribute('data-um')), 'mobile', 'data-um neutralisé sur mobile');
+      assert.equal(await page.$eval('#sportCard', (e) => e.getAttribute('data-um')), null, 'sport disponible sur mobile');
       ok('Activité : carte utilisable en mode Simple');
-      /* Repas (manuel) : 0/3 → 1/3, Activité reste non cochée. */
+      /* Repas (manuel) : 0/2 → 1/2, Activité reste non cochée. */
       await page.click('[data-mobile-action="meals"]'); await page.waitForTimeout(300);
       await page.fill('#mealName', 'Test'); await page.fill('#mealK', '500'); await page.fill('#mealP', '30'); await page.fill('#mealC', '50'); await page.fill('#mealF', '15');
       await page.click('#btnAddMeal'); await page.waitForTimeout(500);
-      assert.equal(await count(page), '1/3', 'un repas = 1/3 (Activité non cochée)');
+      assert.equal(await count(page), '1/2', 'un repas = 1/2 (Activité non cochée)');
       assert.equal(await page.$eval('#mobileDailyActivityCard', (e) => e.dataset.complete), 'false', 'Activité non complète sans séance');
       const rest1 = Number((await page.$eval('#mobileDailyRemaining strong', (e) => e.textContent)).replace(/\D/g, ''));
       assert.equal(rest1, rest0 - 500, `décompte décrémenté de 500 (${rest0} → ${rest1})`);
-      ok('Repas : compteur 1/3 et décompte décrémenté');
+      ok('Repas : compteur 1/2 et décompte décrémenté');
       /* Rapide /100 g accessible en mode Simple. */
       await page.click('#mealModeQuick'); await page.waitForTimeout(200);
       assert.equal(await display(page, '#mealPanelQuick'), 'block', 'panneau Rapide affiché en Simple');
@@ -133,7 +134,12 @@ function ok(name){ results.push(`✔ ${name}`); console.log(`✔ ${name}`); }
       const d2 = await days(page);
       assert.equal(d2[0].energyExplicit, true, 'dépense explicite après confirmation');
       assert.equal(d2[0].montreRaw, 2600, 'valeur inchangée');
-      assert.equal(await count(page), '2/3', 'repas + dépense = 2/3');
+      assert.equal(await count(page), '2/2', 'repas + dépense = 2/2, sans séance');
+      /* v26.5 : un jour de repos avec dépense et repas est complet. */
+      assert.equal(await page.$eval('#mobileDailyStateLabel', (e) => e.textContent), 'Saisies complètes', 'jour de repos = saisies complètes');
+      assert.equal(await page.$eval('#mobileDailyState', (e) => e.dataset.tone), 'ok', 'ton « ok » sans séance');
+      assert.equal(await page.$eval('#mobileDailyActivityCard', (e) => e.dataset.complete), 'false', 'Activité toujours non cochée sans séance');
+      assert.equal(await page.$eval('#mobileDailyActivityStatus', (e) => e.textContent), 'Si tu as bougé, note-le');
       assert.equal(await page.isVisible('#mobileDailySpendConfirm'), false, 'bouton masqué une fois confirmé');
       assert.doesNotMatch(await page.$eval('#mobileDailySpendCard', (e) => e.textContent), /kcal kcal/, 'plus de « kcal kcal »');
       ok('Dépense : confirmable en 1 tap, valeur inchangée, explicite');
@@ -142,13 +148,49 @@ function ok(name){ results.push(`✔ ${name}`); console.log(`✔ ${name}`); }
       await context.close();
     }
 
-    /* 3. Journée avec séance : Activité = 3/3 uniquement avec une vraie séance. */
+    /* 3. v26.5 : la séance coche sa carte mais ne change pas le compteur (deux essentiels). */
     {
       const day = { date:today, meals:[{ id:'m1', name:'A', k:500, p:30, c:50, f:15 }], energyExplicit:true, montreRaw:2600, montreAdjusted:2600, sportSessions:[{ id:'s1', type:'course', minutes:30, kcal:300 }], sport:{ minutes:30, kcal:300 } };
       const { context, page } = await open(browser, origin, fixture(simpleSettings, [day]), MOBILE);
-      assert.equal(await count(page), '3/3', 'repas + dépense + séance = 3/3');
+      assert.equal(await count(page), '2/2', 'repas + dépense + séance = 2/2');
+      assert.equal(await page.$eval('#mobileDailyActivityCard', (e) => e.dataset.complete), 'true', 'carte Activité cochée avec une séance');
+      assert.equal(await page.$eval('#mobileDailyCount', (e) => e.getAttribute('aria-label')), '2 saisies essentielles sur 2');
+      await context.close();
+      ok('Compteur : dépense + repas = 2/2, avec ou sans séance');
+    }
+
+    /* 3a. v26.5 : séance seule = journée entamée, pas « Rien noté » ; aucun essentiel compté. */
+    {
+      const day = { date:today, sportSessions:[{ id:'s1', type:'course', minutes:30, kcal:300 }], sport:{ minutes:30, kcal:300 } };
+      const { context, page } = await open(browser, origin, fixture(simpleSettings, [day]), MOBILE);
+      assert.equal(await count(page), '0/2', 'séance seule = 0/2');
+      assert.equal(await page.$eval('#mobileDailyStateLabel', (e) => e.textContent), 'En cours');
+      assert.equal(await page.$eval('#mobileDailyState', (e) => e.dataset.tone), 'warn');
+      await context.close();
+      ok('Compteur : une séance seule donne « En cours », 0/2');
+    }
+
+    /* 3a-bis. v26.5 : « Comment c’est calculé » (affichage Tout) replié par défaut, téléphone et ordinateur. */
+    for (const viewport of [MOBILE, DESKTOP]) {
+      const { context, page, pageErrors } = await open(browser, origin, fixture({ ...simpleSettings, useMode:'expert' }), viewport);
+      assert.equal(await page.$eval('#calFlowCard', (e) => e.tagName + ':' + e.open), 'DETAILS:false', 'volet fermé à l’ouverture');
+      assert.equal(await page.isVisible('#calFlowCard > summary'), true, 'titre du volet visible');
+      assert.equal(await page.isVisible('#flow_targetKcal'), false, 'contenu masqué tant que le volet est fermé');
+      assert.doesNotMatch(await page.$eval('#calFlowCard', (e) => e.textContent), /Bloc analytique|cockpit/, 'plus de note de conception affichée');
+      await page.click('#calFlowCard > summary'); await page.waitForTimeout(200);
+      assert.equal(await page.isVisible('#flow_targetKcal'), true, 'contenu visible une fois ouvert');
+      assert.equal(await page.$eval('#flow_targetKcal', (e) => e.textContent.trim()), '2210', 'valeurs toujours calculées');
+      assert.equal(await overflowX(page), 0, 'aucun débordement horizontal, volet ouvert');
+      assert.equal(pageErrors.length, 0, `erreurs JS: ${pageErrors.join(' | ')}`);
       await context.close();
     }
+    ok('Affichage Tout : « Comment c’est calculé » fermé par défaut, lisible à la demande');
+    for (const useMode of ['simple', 'sport']) {
+      const { context, page } = await open(browser, origin, fixture({ ...simpleSettings, useMode }), DESKTOP);
+      assert.equal(await page.isVisible('#calFlowCard'), false, `volet absent en mode ${useMode}`);
+      await context.close();
+    }
+    ok('Modes Simple et Sport : volet « Comment c’est calculé » absent (inchangé)');
 
     /* 3b. Repas récents (v23.2) : déduits des journées passées, ajout en 1 tap, dédoublonnés. */
     {
@@ -159,7 +201,8 @@ function ok(name){ results.push(`✔ ${name}`); console.log(`✔ ${name}`); }
         { date:d1, meals:[{ id:'c', name:'petit-déj', k:450, p:22, c:55, f:14 }, { id:'d', name:'Repas', k:300, p:10, c:30, f:10 }, { id:'e', name:'Repas', k:600, p:30, c:60, f:20 }] }
       ];
       const { context, page, pageErrors } = await open(browser, origin, fixture(simpleSettings, past), MOBILE);
-      assert.equal(await count(page), '0/3');
+      assert.equal(await count(page), '0/2');
+      await page.click('[data-mobile-view="journalEntry"]');
       await page.click('[data-mobile-action="meals"]'); await page.waitForTimeout(300);
       /* v24.6 : liste combinée au champ « Ce que tu as mangé » (chevron = select invisible) ; choisir remplit le formulaire ; corbeille = repas dont le nom est dans le champ. */
       assert.equal(await page.$eval('#mobileDailyRecentMeals .mobileDailyRecentMeals__field', (e) => e.contains(document.getElementById('mealName'))), true, 'le champ du nom est dans la cellule combinée');
@@ -188,14 +231,14 @@ function ok(name){ results.push(`✔ ${name}`); console.log(`✔ ${name}`); }
       await page.selectOption('#mobileDailyRecentMealSelect', '2'); await page.waitForTimeout(150);
       assert.deepEqual(await page.$$eval('#mealName, #mealK, #mealP, #mealC, #mealF', (els) => els.map((e) => e.value)), ['petit-déj', '450', '22', '55', '14'], 'choisir remplit le formulaire');
       assert.equal(await page.$eval('#mealModeManual', (e) => e.classList.contains('is-active')), true, 'onglet Les valeurs actif');
-      assert.equal(await count(page), '0/3', 'choisir n\'ajoute rien');
+      assert.equal(await count(page), '0/2', 'choisir n\'ajoute rien');
       await page.click('#btnAddMeal'); await page.waitForTimeout(500);
       const d = await days(page);
       const todayDay = d.find((x) => x.date === today);
       assert.ok(todayDay, 'journée du jour créée par l\'ajout');
       assert.equal(todayDay.meals.length, 1);
       assert.deepEqual([todayDay.meals[0].name, todayDay.meals[0].k, todayDay.meals[0].p, todayDay.meals[0].c, todayDay.meals[0].f], ['petit-déj', 450, 22, 55, 14], 'repas ajouté tel quel');
-      assert.equal(await count(page), '1/3', 'ajout = 1/3');
+      assert.equal(await count(page), '1/2', 'ajout = 1/2');
       assert.equal(await page.$eval('#mealName', (e) => e.value), '', 'formulaire vidé après ajout (chemin legacy)');
       assert.equal(await page.$eval('#mobileDailyRecentMealSelect', (e) => e.value), '', 'liste remise sur l\'invite après ajout');
       /* Une note ultérieure (aujourd'hui > d2) ramène le repas oublié. */
@@ -207,6 +250,7 @@ function ok(name){ results.push(`✔ ${name}`); console.log(`✔ ${name}`); }
       /* Journée vide et aucun historique : bloc masqué. */
       await context.close();
       const empty = await open(browser, origin, fixture(simpleSettings), MOBILE);
+      await empty.page.click('[data-mobile-view="journalEntry"]');
       await empty.page.click('[data-mobile-action="meals"]'); await empty.page.waitForTimeout(300);
       assert.equal(await empty.page.$eval('#mobileDailyRecentMeals', (e) => e.dataset.empty), '1', 'sans historique : champ texte simple');
       assert.equal(await empty.page.isVisible('#mobileDailyRecentMeals .mobileDailyRecentMeals__chevron'), false, 'pas de chevron sans historique');
@@ -219,6 +263,7 @@ function ok(name){ results.push(`✔ ${name}`); console.log(`✔ ${name}`); }
       const d1 = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
       const past = [{ date:d1, meals:[{ id:'a', name:'Petit déj', k:420, p:21, c:52, f:13 }] }];
       const { context, page, pageErrors } = await open(browser, origin, fixture(prudent, past), MOBILE);
+      await page.click('[data-mobile-view="journalEntry"]');
       const chain = await page.$eval('#mobileDailySpendChain', (e) => ({ hidden:e.hidden, text:e.textContent.replace(/\s+/g, ' ').trim() }));
       assert.equal(chain.hidden, false, 'chaîne affichée');
       assert.match(chain.text, /^Ta montre dit 4000, l’app retient 3200 kcal ℹ️$/, `chaîne lisible (${chain.text})`);
@@ -230,7 +275,7 @@ function ok(name){ results.push(`✔ ${name}`); console.log(`✔ ${name}`); }
       await page.evaluate(() => document.querySelector('#watchInfoModal').classList.remove('is-open'));
       assert.equal(await page.$eval('#mobileDailySpendSlot .phase1PulseMeta', (e) => getComputedStyle(e).display), 'none', 'ligne legacy masquée sur mobile');
       const head = await page.$eval('#mobileDailyRemaining', (e) => e.textContent.replace(/\s+/g, ' ').trim());
-      assert.match(head, /^Reste \d+ kcal sur cible de \d+ kcal$/, `en-tête (${head})`);
+      assert.match(head, /^Reste \d+ kcal sur cible de \d+ kcal · dépense estimée$/, `en-tête, dépense non confirmée (${head})`);
       const target = Number(head.match(/cible de (\d+)/)[1]);
       assert.equal(target, 2944, 'cible = 92 % de 3200');
       /* v25.5 : suggestions en tapant (remplacent le préremplissage par nom) ; rien n'est choisi tout seul. */
@@ -244,7 +289,7 @@ function ok(name){ results.push(`✔ ${name}`); console.log(`✔ ${name}`); }
       assert.deepEqual(await page.$$eval('#mealName, #mealK, #mealP, #mealC, #mealF', (els) => els.map((e) => e.value)), ['Petit déj', '420', '21', '52', '13'], 'flèche + Entrée : valeurs remplies');
       assert.equal(await page.isVisible('#mealSuggest'), false, 'liste fermée après choix');
       assert.equal(await page.isVisible('#mobileDailyRecentMealForget'), true, 'corbeille visible : repas noté');
-      assert.equal(await count(page), '0/3', 'rien ajouté');
+      assert.equal(await count(page), '0/2', 'rien ajouté');
       await page.fill('#mealName', 'Mon goûter'); await page.waitForTimeout(150);
       assert.equal(await page.isVisible('#mealSuggest'), false, 'nom nouveau : pas de liste, saisie libre');
       /* Sans prudence : chaîne courte. */
@@ -257,10 +302,102 @@ function ok(name){ results.push(`✔ ${name}`); console.log(`✔ ${name}`); }
       ok('Dépense : chaîne lisible ; en-tête avec cible ; suggestions en tapant sans choix automatique');
     }
 
+    /* 3d-bis. v26.2 : écart signé, même lecture que l'Historique ; état « estimée » / « confirmée ». */
+    {
+      const { context, page, pageErrors } = await open(browser, origin, fixture(simpleSettings), MOBILE);
+      const headText = () => page.$eval('#mobileDailyRemaining', (e) => e.textContent.replace(/\s+/g, ' ').trim());
+      const addMeal = async (k) => { await page.fill('#mealName', 'Test'); await page.fill('#mealK', String(k)); await page.click('#btnAddMeal'); await page.waitForTimeout(500); };
+      const target = Number((await headText()).match(/cible de (\d+)/)[1]);
+      assert.equal(await page.$eval('#mobileDailySpendStatus', (e) => e.textContent), '2600 kcal · estimée', 'carte Dépense : valeur + estimée');
+      await page.click('[data-mobile-view="journalEntry"]');
+      await page.click('[data-mobile-action="meals"]'); await page.waitForTimeout(300);
+      await addMeal(target);
+      assert.equal(await headText(), `Reste 0 kcal sur cible de ${target} kcal · dépense estimée`, 'écart nul sans confirmation : pas de « Cible atteinte »');
+      await page.click('[data-mobile-action="spend"]'); await page.waitForTimeout(300);
+      await page.click('#mobileDailySpendConfirm'); await page.waitForTimeout(600);
+      assert.equal(await headText(), `Cible atteinte ${target} kcal · dépense confirmée`, 'écart nul + dépense confirmée : cible atteinte');
+      assert.equal(await page.$eval('#mobileDailySpendStatus', (e) => e.textContent), '2600 kcal · confirmée', 'carte Dépense : valeur + confirmée');
+      await page.click('[data-mobile-action="meals"]'); await page.waitForTimeout(300);
+      await addMeal(290);
+      assert.equal(await headText(), `Dépassement +290 kcal sur cible de ${target} kcal`, 'dépassement signé, non plafonné à zéro');
+      assert.equal(await page.$eval('#mobileDailyRemaining', (e) => e.dataset.gap), 'over');
+      assert.equal(await overflowX(page), 0);
+      await page.click('[data-mobile-view="history"]'); await page.waitForTimeout(600);
+      assert.equal(await page.$eval('#histSideSummary .gapReading .mini', (e) => e.textContent.trim()), '+290', 'Historique : même écart signé');
+      await page.setViewportSize(DESKTOP); await page.waitForTimeout(600);
+      assert.equal(await page.$eval('#rK', (e) => e.textContent.trim()), '-290', 'desktop « Ce qu’il te reste » : solde signé');
+      assert.equal(pageErrors.length, 0, `erreurs JS: ${pageErrors.join(' | ')}`);
+      ok('Écart signé : reste, cible atteinte (dépense confirmée), dépassement ; Historique et desktop cohérents');
+      await context.close();
+    }
+
+    /* 3d ter. v26.3 : deux niveaux de lecture sur Aujourd'hui ; Journal = Saisir > Vérifier > Corriger > Supprimer. */
+    {
+      const { context, page, pageErrors } = await open(browser, origin, fixture(simpleSettings), MOBILE);
+      const shown = (sel) => page.$$eval(sel, (els) => els.filter((e) => e.checkVisibility()).length); /* faux dans un <details> fermé */
+      /* Premier niveau : consommé, dépense (statut), trois macros. Rien d'autre. */
+      assert.deepEqual(await page.$$eval('#dayOverview > div', (els) => els.map((e) => e.dataset.metric)), ['k', 'k', 'p', 'c', 'f'], 'tuiles du premier niveau');
+      assert.equal(await page.$eval('#dayOverview [data-confirmed]', (e) => e.dataset.confirmed), 'false', 'statut de la dépense au premier niveau');
+      assert.match(await page.$eval('#dayOverview [data-confirmed] b', (e) => e.textContent), /^2600 kcal · estimée$/);
+      assert.equal(await page.isVisible('#mobileDailyRemaining'), true, 'reste visible');
+      assert.equal(await page.isVisible('#todaySpendLink'), true, 'accès à la confirmation tant que la dépense est estimée');
+      /* Second niveau fermé : sport, sommeil, badge et compteur de saisies hors du premier regard. */
+      assert.equal(await page.$eval('#mobileDailySecond', (e) => e.open), false, 'second niveau fermé par défaut');
+      assert.equal(await shown('#daySecondary > div, #mobileDailyNextBadge, #mobileDailySecond [data-write]'), 0, 'sport, sommeil, badge masqués');
+      assert.equal(await page.$eval('#mobileDailyCount', (e) => !!e.closest('#mobileDailySecond > summary')), true, 'compteur de saisies dans l’en-tête du second niveau');
+      await page.click('#mobileDailySecond > summary'); await page.waitForTimeout(200);
+      assert.deepEqual(await page.$$eval('#daySecondary > div', (els) => els.map((e) => e.dataset.metric)), ['sport', 'sleep']);
+      assert.equal(await shown('#daySecondary > div, #mobileDailyNextBadge, #mobileDailySecond [data-write]'), 5, 'second niveau lisible une fois ouvert');
+      assert.ok(await overflowX(page) <= 0, 'pas de débordement horizontal (Aujourd’hui)');
+      /* Journal : la liste se lit, « Corriger » déplie, « Supprimer » est dans le volet. */
+      await page.click('.entryLinks [data-write="meals"]'); await page.waitForTimeout(400);
+      assert.equal(await page.$eval('#mobileDailyMealsSlot', (e) => e.hidden), false, '« Noter un repas » ouvre le volet Repas');
+      assert.equal(await page.isVisible('#btnClearMeals'), false, '« Vider » absent sans repas');
+      for (const [name, k] of [['Poulet riz', '650'], ['Yaourt', '180']]) {
+        await page.fill('#mealName', name); await page.fill('#mealK', k); await page.click('#btnAddMeal'); await page.waitForTimeout(350);
+      }
+      assert.match(await page.$eval('#mealsTotal', (e) => e.textContent), /^2 repas · 830 kcal/, 'total à vérifier');
+      assert.equal(await page.$$eval('.mealRow', (els) => els.filter((e) => e.open).length), 0, 'repas en lecture par défaut');
+      assert.equal(await shown('#mealsTableWrap input, #mealsTableWrap [data-action="del"]'), 0, 'ni champs ni « Supprimer » avant « Corriger »');
+      assert.equal(await page.isVisible('#btnClearMeals'), true, '« Vider » disponible quand il y a des repas');
+      const order = await page.evaluate(() => ['#btnAddMeal', '#mealsTotal', '.mealRow', '#btnClearMeals'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top)));
+      assert.deepEqual([...order].sort((a, b) => a - b), order, `ordre Saisir > Vérifier > Corriger > Supprimer (${order})`);
+      await page.click('.mealRow summary'); await page.waitForTimeout(150);
+      assert.equal(await page.$eval('.mealRow .mealRow__edit', (e) => e.textContent), 'Fermer');
+      assert.equal(await page.isVisible('.mealRow [data-action="del"]'), true, '« Supprimer » dans le volet ouvert');
+      await page.fill('.mealRow [data-field="k"]', '600'); await page.locator('.mealRow [data-field="k"]').first().press('Tab'); await page.waitForTimeout(350);
+      assert.equal((await days(page))[0].eaten.k, 780, 'correction enregistrée');
+      assert.match(await page.$eval('.mealRow .mealRow__vals', (e) => e.textContent), /^600 kcal/, 'ligne du repas mise à jour');
+      assert.match(await page.$eval('#mealsTotal', (e) => e.textContent), /^2 repas · 780 kcal/, 'total mis à jour');
+      assert.equal(await page.$eval('.mealRow', (e) => e.open), true, 'le volet reste ouvert pendant la correction');
+      await page.click('.mealRow [data-action="del"]'); await page.waitForTimeout(350);
+      assert.equal((await days(page))[0].meals.length, 1, 'suppression enregistrée');
+      assert.ok(await overflowX(page) <= 0, 'pas de débordement horizontal (Journal)');
+      /* Dépense confirmée : le raccourci de confirmation quitte le premier niveau. */
+      await page.click('[data-mobile-action="spend"]'); await page.click('#mobileDailySpendConfirm'); await page.waitForTimeout(400);
+      await page.click('[data-mobile-view="today"]'); await page.waitForTimeout(300);
+      assert.equal(await page.isVisible('#todaySpendLink'), false, 'raccourci masqué une fois la dépense confirmée');
+      assert.match(await page.$eval('#dayOverview [data-confirmed] b', (e) => e.textContent), /confirmée$/);
+      /* Ordinateur : trois cartes au premier niveau, sport / sommeil / badges repliés. */
+      await page.setViewportSize(DESKTOP); await page.waitForTimeout(600);
+      assert.equal(await page.$$eval('#todayReadingPanel > .phase1PulseGrid > .phase1PulseCard', (els) => els.length), 3, 'trois cartes au premier niveau');
+      assert.equal(await page.$eval('[data-eaten]', (e) => e.textContent), '180 kcal', 'consommé affiché');
+      assert.equal(await page.$eval('#todaySecond', (e) => e.open), false, 'second niveau fermé (ordinateur)');
+      assert.equal(await page.isVisible('#p1TodaySport') || await page.isVisible('#p1TodaySleep') || await page.isVisible('#playfulCockpitPanel'), false, 'sport, sommeil, badges repliés');
+      const bleed = await page.evaluate(() => { const card = document.querySelector('.phase1PulseCard--goalSummary').getBoundingClientRect(); return Math.max(...[...document.querySelectorAll('.phase1PulseCard--goalSummary input')].map((e) => e.getBoundingClientRect().right)) - card.right; });
+      assert.ok(bleed <= 0, `« Ce qu’il te reste » ne déborde plus de sa carte (${bleed})`);
+      await page.click('#todaySecond > summary'); await page.waitForTimeout(200);
+      assert.equal(await page.isVisible('#p1TodaySport') && await page.isVisible('#playfulCockpitPanel'), true, 'second niveau lisible une fois ouvert (ordinateur)');
+      assert.equal(pageErrors.length, 0, `erreurs JS: ${pageErrors.join(' | ')}`);
+      ok('v26.3 : Aujourd’hui en deux niveaux ; Journal lu avant d’être corrigé ; ordinateur cohérent');
+      await context.close();
+    }
+
     /* 3e. v23.5 : volets refermables ; libellés mesures scindés ; carte Montre raccourcie. */
     {
       const { context, page, pageErrors } = await open(browser, origin, fixture(simpleSettings), MOBILE);
       assert.equal(await page.$eval('#mobileDailySpendSlot', (e) => e.hidden), false, 'Dépense ouverte au départ');
+      await page.click('[data-mobile-view="journalEntry"]');
       await page.tap('[data-mobile-action="spend"]'); await page.waitForTimeout(200);
       assert.equal(await page.$eval('#mobileDailySpendSlot', (e) => e.hidden), true, 're-tap referme le volet');
       assert.equal(await page.$eval('[data-mobile-action="spend"]', (e) => e.getAttribute('aria-expanded')), 'false');
@@ -280,7 +417,7 @@ function ok(name){ results.push(`✔ ${name}`); console.log(`✔ ${name}`); }
       await page.click('#menuBtn'); await page.waitForTimeout(200); await page.click('[data-mobile-menu-view="settings"]'); await page.waitForTimeout(300);
       await page.click('[data-mobile-setup="watch"]'); await page.waitForTimeout(400);
       const watchLabels = await page.$$eval('.mobileWatchCard label', (els) => els.filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.textContent.trim()));
-      assert.deepEqual(watchLabels, ['Ta montre', 'Kcal / jour'], `libellés courts en mode Simple (${watchLabels.join(' | ')})`);
+      assert.deepEqual(watchLabels, ['Ta montre', 'Défaut (kcal)'], `libellés courts en mode Simple (${watchLabels.join(' | ')})`);
       assert.equal(await page.$eval('#errPct', (e) => e.parentElement.querySelector('label').textContent), 'Marge (%)', 'libellé court même hors affichage');
       assert.equal(await page.$eval('#watchProfileInfo', (e) => e.closest('.muted').classList.contains('mobileWatchHint')), false, 'aide portant l\'info-dot non masquée');
       assert.equal(await page.$$eval('.mobileWatchCard .mobileWatchHint', (els) => els.filter((e) => e.getBoundingClientRect().height > 0).length), 0, 'aides masquées');
@@ -335,7 +472,7 @@ function ok(name){ results.push(`✔ ${name}`); console.log(`✔ ${name}`); }
       await page.click('#btnMobileMenuOpenTuto'); await page.waitForTimeout(300);
       assert.equal(await page.getAttribute('#settingsTutoModal', 'aria-hidden'), 'false', 'fenêtre ouverte');
       assert.equal(await page.textContent('#settingsTutoTitle'), 'Comment ça marche — Aujourd’hui');
-      assert.deepEqual(await page.$$eval('.phase5TutoCard__title', (els) => els.map((e) => e.textContent)), ['Dépense', 'Repas', 'Synthèse'], 'tutos de la vue Aujourd’hui');
+      assert.deepEqual(await page.$$eval('.phase5TutoCard__title', (els) => els.map((e) => e.textContent)), ['Synthèse'], 'tutos de la vue Aujourd’hui');
       await page.evaluate(() => document.querySelector('#settingsTutoModal .modal__backdrop').click()); await page.waitForTimeout(200);
       await page.click('#menuBtn'); await page.waitForTimeout(200); await page.click('[data-mobile-menu-view="settings"]'); await page.waitForTimeout(400);
       const headsFor = async (key) => {
@@ -365,6 +502,7 @@ function ok(name){ results.push(`✔ ${name}`); console.log(`✔ ${name}`); }
       const { context, page, pageErrors } = await open(browser, origin, storage, MOBILE);
       const nutri = () => page.evaluate(() => [localStorage.getItem('nutriapp.ingredients.v2'), localStorage.getItem('nutriapp.recipes.v2')]);
       const before = await nutri();
+      await page.click('[data-mobile-view="journalEntry"]');
       await page.click('[data-mobile-action="meals"]'); await page.waitForTimeout(300);
       /* v25.5 : recettes proposées en tapant dans « Ce que tu as mangé » (étiquette NutriApp), plus de champ dans « Les valeurs ». */
       assert.equal(await page.$('#nutriRecipeSearch'), null, 'plus de recherche de recettes dans « Les valeurs »');
@@ -391,9 +529,9 @@ function ok(name){ results.push(`✔ ${name}`); console.log(`✔ ${name}`); }
       assert.equal((await days(page)).find((x) => x.date === today).meals.length, 1, 'le repas noté reste dans la journée');
       /* v25.6 : le champ du nom est en tête de « Les valeurs », puis suit l'onglet « L'étiquette ». */
       assert.equal(await page.$eval('#mealName', (e) => !!e.closest('#mealPanelManual')), true, 'nom dans « Les valeurs »');
-      /* v25.7 : intro de « Les valeurs » sur une ligne aussi. */
-      const introV = await page.$eval('#mealPanelManual > p.muted', (e) => ({ text:e.textContent.trim(), lines:Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) }));
-      assert.deepEqual(introV, { text:'Tape-les, ou passe par l’étiquette.', lines:1 }, `intro des valeurs sur une ligne (${JSON.stringify(introV)})`);
+      /* v26.3 : plus d'intro sous « Les valeurs » ; le renvoi vers l'étiquette est dans le ⓘ du champ. */
+      assert.equal(await page.$('#mealPanelManual > p.muted'), null, 'intro des valeurs retirée');
+      assert.match(await page.getAttribute('#mealNameInfo', 'data-modaltext'), /onglet « L’étiquette »/, 'renvoi vers l’étiquette dans le ⓘ');
       assert.equal(await page.$('#nutriSearch'), null, 'plus de champ de recherche séparé');
       await page.click('#mealModeQuick'); await page.waitForTimeout(200);
       assert.equal(await page.$eval('#mealName', (e) => !!e.closest('#mealPanelQuick')), true, 'nom dans « L’étiquette »');
@@ -434,6 +572,7 @@ function ok(name){ results.push(`✔ ${name}`); console.log(`✔ ${name}`); }
       assert.equal(pageErrors.length, 0, `erreurs JS: ${pageErrors.join(' | ')}`);
       await context.close();
       const none = await open(browser, origin, fixture(simpleSettings), MOBILE);
+      await none.page.click('[data-mobile-view="journalEntry"]');
       await none.page.click('[data-mobile-action="meals"]'); await none.page.waitForTimeout(300);
       await none.page.click('#mealModeQuick'); await none.page.waitForTimeout(200);
       assert.equal(await none.page.isVisible('#mealName'), true, 'sans NutriApp : le champ du nom reste (nom libre)');
@@ -449,16 +588,16 @@ function ok(name){ results.push(`✔ ${name}`); console.log(`✔ ${name}`); }
     /* 4. Cycle mobile → desktop → mobile : restauration de data-um et du bouton. */
     {
       const { context, page, pageErrors } = await open(browser, origin, fixture(simpleSettings), MOBILE);
-      assert.equal(await page.$eval('#sportCard', (e) => e.getAttribute('data-um')), 'mobile');
+      assert.equal(await page.$eval('#sportCard', (e) => e.getAttribute('data-um')), null);
       await page.setViewportSize(DESKTOP); await page.waitForTimeout(500);
-      assert.equal(await page.$eval('#sportCard', (e) => e.getAttribute('data-um')), 'sport', 'data-um restauré sur desktop');
-      assert.equal(await page.$eval('.phase2JournalPanel--activity', (e) => e.classList.contains('hidden')), true, 'desktop Simple : panneau Activité masqué par le registre, comme en v22');
-      assert.equal(await page.$eval('.phase2JournalPanel--activity', (e) => e.getAttribute('aria-hidden')), 'true');
+      assert.equal(await page.$eval('#sportCard', (e) => e.getAttribute('data-um')), null, 'sport disponible sur ordinateur');
+      assert.equal(await page.$eval('.phase2JournalPanel--activity', (e) => e.classList.contains('hidden')), false, 'Activité disponible en mode Simple');
+      assert.notEqual(await page.$eval('.phase2JournalPanel--activity', (e) => e.getAttribute('aria-hidden')), 'true');
       assert.equal(await page.$('#mobileDailySpendConfirm'), null, 'bouton Confirmer retiré sur desktop');
       assert.equal(await page.$('#mobileDailyRecentMeals'), null, 'bloc Récents retiré sur desktop');
       assert.equal(await page.$eval('#mobileDailyApp', (e) => e.hidden), true);
       await page.setViewportSize(MOBILE); await page.waitForTimeout(500);
-      assert.equal(await page.$eval('#sportCard', (e) => e.getAttribute('data-um')), 'mobile', 'data-um neutralisé à nouveau');
+      assert.equal(await page.$eval('#sportCard', (e) => e.getAttribute('data-um')), null, 'data-um neutralisé à nouveau');
       assert.equal(await page.$eval('.phase2JournalPanel--activity', (e) => e.classList.contains('hidden')), false, 'panneau Activité révélé à nouveau');
       assert.equal(await page.$('#mobileDailySpendConfirm') !== null, true, 'bouton Confirmer recréé');
       assert.equal(pageErrors.length, 0, `erreurs JS: ${pageErrors.join(' | ')}`);

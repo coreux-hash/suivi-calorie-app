@@ -11,13 +11,14 @@ const diabetes = fs.readFileSync(path.join(root, 'js/legacy/legacy-diabetes.js')
 const discreteSteppers = fs.readFileSync(path.join(root, 'js/legacy/legacy-mobile-discrete-steppers.js'), 'utf8');
 const ellipsis = fs.readFileSync(path.join(root, 'js/legacy/legacy-shell-observers.js'), 'utf8');
 
-test('surface mobile : deux vues principales, réglages hors navigation basse', () => {
+test('surface mobile : quatre espaces accessibles', () => {
   assert.match(html, /id="mobileDailyToday"/);
   assert.match(html, /id="mobileDailyHistory"/);
   assert.match(html, /id="mobileDailySettings"/);
   assert.match(html, /data-mobile-view="today"/);
   assert.match(html, /data-mobile-view="history"/);
-  assert.doesNotMatch(html, /data-mobile-view="settings"/);
+  assert.match(html, /data-mobile-view="settings"/);
+  assert.match(html, /data-mobile-view="journalEntry"/);
 });
 
 test('réglages mobile : parcours de configuration en quatre étapes, sans dupliquer les champs', () => {
@@ -79,16 +80,17 @@ test('surface mobile : les trois essentiels sont portés sans champ dupliqué', 
   assert.match(js, /portNodes\(false\)/);
 });
 
-test('surface mobile : le compteur 3\/3 décrit une saisie, pas une réussite nutritionnelle', () => {
-  assert.match(html, /choses notées/);
-  assert.match(js, /Tout est noté/);
+test('surface mobile : le compteur 2\/2 décrit une saisie, pas une réussite nutritionnelle', () => {
+  assert.match(html, /saisies essentielles/);
+  assert.doesNotMatch(html + js, /choses notées|<span>\/3<\/span>/);
+  assert.match(js, /Saisies complètes/);
   assert.doesNotMatch(html + js, /journée réussie/i);
   assert.match(css, /mobileDailyNav/);
 });
 
 test('surface mobile : les essentiels restent des données métier et une seule carte est ouverte', () => {
-  assert.match(js, /energyExplicit === true/);
-  assert.match(js, /__PlayfulTracking\?\.missionsDuJour/);
+  assert.match(js, /DayDomain\.facts\(activeDay\(\)\)/);
+  assert.doesNotMatch(js, /__PlayfulTracking\?\.missionsDuJour/);
   assert.match(js, /function setAction/);
   assert.match(html, /data-mobile-action="spend"/);
   assert.match(html, /data-mobile-action="meals"/);
@@ -123,19 +125,22 @@ test('surface mobile : le résumé est collé sous l’appbar et le point Sport 
   assert.match(css, /body\.phase5MobileStatusFixed \.container\{padding-top:calc\(var\(--appbar-h, 56px\) \+ 4px\)!important\}/);
 });
 
-test('surface mobile : menu réduit, repas condensés et tableau déplacé sans duplication', () => {
+test('surface mobile : menu réduit, repas condensés et tableau intégré sans duplication', () => {
   assert.match(html, /class="menuGroup mobileMenuGroup"/);
   assert.match(css, /\.mobileMenuGroup\{display:none\}/);
   assert.match(html, /Aide pour démarrer/);
-  assert.match(html, /id="mobileDailyMealsHistorySlot"/);
+  assert.doesNotMatch(html, /id="mobileDailyMealsHistorySlot"/);
   assert.match(html, /id="mealsTableDesktopSlot"/);
-  assert.match(js, /selector: '#mealsTableWrap', mobile: 'mobileDailyMealsHistorySlot'/);
+  assert.doesNotMatch(js, /selector: '#mealsTableWrap', mobile: 'mobileDailyMealsHistorySlot'/);
   assert.match(css, /#mobileDailyMealsSlot #mealPanelManual>\.row,#mobileDailyMealsSlot #mealPanelQuick>\.row\.mt-05\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(css, /#mobileDailyMealsSlot \.phase2DietNoteDisclosure\{display:none\}/);
+  /* v27.0 : la règle display:none de mobile-daily.css était toujours écrasée par suivi.css (display:block,
+     même sélecteur, même @media, chargée après) ; elle est retirée. On vérifie la règle qui s'applique. */
+  assert.doesNotMatch(css, /#mobileDailyMealsSlot \.phase2DietNoteDisclosure\{display:none\}/);
+  assert.match(fs.readFileSync(path.join(root, 'css/suivi.css'), 'utf8'), /#mobileDailyMealsSlot \.phase2DietNoteDisclosure\{display:block\}/);
   assert.match(css, /#mobileDailyMealsSlot \.phase2MealModeRow\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(css, /#mobileDailyMealsSlot #btnClearMeals\{display:none\}/);
+  assert.doesNotMatch(css, /#mobileDailyMealsSlot #btnClearMeals\{display:none\}/);
   assert.match(css, /#mobileDailyMealsSlot #mealPanelQuick>\.row\.mt-05\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(css, /\.mobileDailyMealsHistory summary>span:first-child\{display:flex;gap:4px;align-items:center;font:inherit/);
+  assert.doesNotMatch(css, /\.mobileDailyMealsHistory summary>span:first-child\{display:flex;gap:4px;align-items:center;font:inherit/);
 });
 
 test('surface mobile : les repères optionnels ne modifient pas les essentiels et le diabète dépend du module', () => {
