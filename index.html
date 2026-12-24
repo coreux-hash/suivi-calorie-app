@@ -2,27 +2,29 @@
 
 <html lang="fr">
 <head>
-<!-- deploy: 2025-12-29-02 -->
+<!-- SuiviCalorieApp 27.0.2 -->
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Suivi Calories &amp; Nutrition (local)</title>
-<link rel="stylesheet" href="./css/base/foundation.css?v=25.7"/>
-<link rel="stylesheet" href="./css/components/primitives.css?v=25.7"/>
-<link rel="stylesheet" href="./css/layout/shell.css?v=25.7"/>
-<link rel="stylesheet" href="./css/layout/visibility.css?v=25.7"/>
-<link rel="stylesheet" href="./css/components/data-surfaces.css?v=25.7"/>
-<link rel="stylesheet" href="./css/components/overlays.css?v=25.7"/>
-<link rel="stylesheet" href="./css/screens/diabetes.css?v=25.7"/>
-<link rel="stylesheet" href="./css/screens/flowviz.css?v=25.7"/>
-<link rel="stylesheet" href="./css/screens/mobile-daily.css?v=25.7"/>
-<link rel="stylesheet" href="./css/utils/helpers.css?v=25.7"/>
+<title>Suivi quotidien · 27.0.2</title>
+<link rel="stylesheet" href="./css/base/foundation.css?v=27.0.2"/>
+<link rel="stylesheet" href="./css/components/primitives.css?v=27.0.2"/>
+<link rel="stylesheet" href="./css/layout/shell.css?v=27.0.2"/>
+<link rel="stylesheet" href="./css/layout/visibility.css?v=27.0.2"/>
+<link rel="stylesheet" href="./css/components/data-surfaces.css?v=27.0.2"/>
+<link rel="stylesheet" href="./css/components/overlays.css?v=27.0.2"/>
+<link rel="stylesheet" href="./css/screens/diabetes.css?v=27.0.2"/>
+<link rel="stylesheet" href="./css/screens/flowviz.css?v=27.0.2"/>
+<link rel="stylesheet" href="./css/screens/mobile-daily.css?v=27.0.2"/>
+<link rel="stylesheet" href="./css/utils/helpers.css?v=27.0.2"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 </script>
-<meta content="#ffffff" name="theme-color"/>
+<meta content="#0b1322" name="theme-color"/>
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"/>
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png"/>
 <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png"/>
 <link rel="manifest" href="./manifest.webmanifest"/>
+<link rel="stylesheet" href="./css/suivi.css?v=27.0.2"/>
+<link rel="stylesheet" href="./css/palette.css?v=27.0.2"/>
 </head>
 <body>
 <!-- Appbar -->
@@ -42,9 +44,9 @@
 <div class="menuGroup">
 <div class="menuGroupLabel">Espaces</div>
 <button class="menuItem" data-tab="today" role="menuitem" type="button">Aujourd’hui</button>
-<button class="menuItem" data-tab="journalEntry" role="menuitem" type="button">Noter</button>
-<button class="menuItem" data-tab="history" role="menuitem" type="button">Relire</button>
-<button class="menuItem" data-tab="settings" role="menuitem" type="button">Mon cadre</button>
+<button class="menuItem" data-tab="journalEntry" role="menuitem" type="button">Journal</button>
+<button class="menuItem" data-tab="history" role="menuitem" type="button">Historique</button>
+<button class="menuItem" data-tab="settings" role="menuitem" type="button">Réglages</button>
 </div>
 <div class="menuGroup menuGroup--planAccess">
 <div class="menuGroupLabel">Pour comprendre</div>
@@ -59,7 +61,7 @@
 </div>
 <div class="menuGroup mobileMenuGroup" aria-label="Menu mobile">
 <div class="menuGroupLabel">Mon suivi</div>
-<button class="menuActionItem" data-mobile-menu-view="settings" role="menuitem" type="button">Mon cadre</button>
+<button class="menuActionItem" data-mobile-menu-view="settings" role="menuitem" type="button">Réglages</button>
 <button class="menuActionItem" id="btnMobileMenuOpenTuto" role="menuitem" type="button">Comment ça marche ici</button>
 <button class="menuActionItem" id="btnMobileMenuOpenHelp" role="menuitem" type="button">Aide pour démarrer</button>
 <button class="menuActionItem" id="btnMobileMenuOpenCloud" role="menuitem" type="button">Sauvegarder / synchroniser</button>
@@ -71,6 +73,7 @@
 </div><!-- /appbar__inner -->
 </div><!-- /appbar -->
 <div class="container">
+<div id="activeContext"><span id="activePerson"></span><strong id="activeDate"></strong></div>
 <!-- Surface mobile : gabarit propre, mêmes données et mêmes composants métier. -->
 <main class="mobileDaily" id="mobileDailyApp" aria-label="Suivi quotidien mobile" hidden>
   <header class="mobileDaily__head">
@@ -78,23 +81,36 @@
   </header>
 
   <section class="mobileDailyView is-active" id="mobileDailyToday" aria-label="Aujourd’hui">
+    <!-- v26.3 : premier niveau = reste (signé), consommé, statut de la dépense, macros. -->
     <div class="mobileDailyState" id="mobileDailyState" data-tone="muted">
       <div>
-        <p class="mobileDailyState__eyebrow">Ta journée</p>
-        <h2 id="mobileDailyStateLabel">C’est parti</h2>
-        <p id="mobileDailyProgress">0/3 choses notées</p>
+        <p class="mobileDailyState__eyebrow" role="heading" aria-level="2">Ta journée</p>
+        <p id="mobileDailyProgress">0/2 saisies essentielles</p>
         <p class="mobileDailyRemaining" id="mobileDailyRemaining" aria-live="polite" hidden></p>
       </div>
-      <div class="mobileDailyState__count" id="mobileDailyCount" aria-label="0 choses notées sur 3">0<span>/3</span></div>
     </div>
 
-    <button class="mobileDailyBadge" id="mobileDailyNextBadge" type="button" aria-label="Voir ta progression dans Relire">
-      <span class="mobileDailyBadge__icon" id="mobileDailyNextBadgeIcon" aria-hidden="true">🏅</span>
-      <span class="mobileDailyBadge__copy"><span>Prochain badge</span><strong id="mobileDailyNextBadgeTitle">À découvrir</strong><small id="mobileDailyNextBadgeDesc">Note une chose et c’est parti.</small></span>
-      <span class="mobileDailyBadge__progress" id="mobileDailyNextBadgeProgress">0/1</span>
-    </button>
+    <div id="dayOverview" class="overview"></div>
+    <div class="entryLinks"><button type="button" data-write="meals">Noter un repas</button><button type="button" data-write="spend" id="todaySpendLink">Confirmer la dépense</button></div>
+    <!-- v26.3 : second niveau, fermé par défaut = sport, sommeil, badge et compteur de saisies. -->
+    <details class="mobileDailyMore" id="mobileDailySecond">
+      <summary>Sport, sommeil, badge <span><span id="mobileDailyStateLabel">Rien noté</span> · <b title="Dépense et repas. L’activité est en plus." id="mobileDailyCount" aria-label="0 saisies essentielles sur 2">0<span>/2</span></b></span></summary>
+      <div>
+        <div id="daySecondary" class="overview"></div>
+        <div class="entryLinks"><button type="button" data-write="activity">Activité</button><button type="button" data-write="sleep">Sommeil</button></div>
+        <button class="mobileDailyBadge" id="mobileDailyNextBadge" type="button" aria-label="Voir ta progression dans l’historique">
+          <span class="mobileDailyBadge__icon" id="mobileDailyNextBadgeIcon" aria-hidden="true">🏅</span>
+          <span class="mobileDailyBadge__copy"><span>Prochain badge</span><strong id="mobileDailyNextBadgeTitle">À découvrir</strong><small id="mobileDailyNextBadgeDesc">Note une chose et c’est parti.</small></span>
+          <span class="mobileDailyBadge__progress" id="mobileDailyNextBadgeProgress">0/1</span>
+        </button>
+      </div>
+    </details>
+    <div id="mobileReading"></div>
 
-    <section class="mobileDailyActions" aria-label="Les trois choses à noter">
+  </section>
+  <section class="mobileDailyView" id="mobileDailyJournal" aria-label="Journal" hidden>
+    <h2 class="v26heading">Journal</h2>
+    <section class="mobileDailyActions" aria-label="Dépense et repas, activité si tu en as fait">
       <article class="mobileDailyAction" id="mobileDailySpendCard" data-complete="false">
         <button class="mobileDailyAction__head" data-mobile-action="spend" type="button" aria-expanded="true" aria-controls="mobileDailySpendSlot"><span class="mobileDailyAction__step">1</span><span><strong>Ce que tu brûles</strong><small id="mobileDailySpendStatus">À confirmer</small></span><b aria-hidden="true">⌄</b></button>
         <div class="mobileDailyAction__body" id="mobileDailySpendSlot"></div>
@@ -104,31 +120,42 @@
         <div class="mobileDailyAction__body" id="mobileDailyMealsSlot" hidden></div>
       </article>
       <article class="mobileDailyAction" id="mobileDailyActivityCard" data-complete="false">
-        <button class="mobileDailyAction__head" data-mobile-action="activity" type="button" aria-expanded="false" aria-controls="mobileDailyActivitySlot"><span class="mobileDailyAction__step">3</span><span><strong>Activité</strong><small id="mobileDailyActivityStatus">Si tu as bougé, note-le</small></span><b aria-hidden="true">⌄</b></button>
+        <button class="mobileDailyAction__head" data-mobile-action="activity" type="button" aria-expanded="false" aria-controls="mobileDailyActivitySlot"><span class="mobileDailyAction__step" aria-hidden="true">+</span><span><strong>Activité</strong><small id="mobileDailyActivityStatus">Si tu as bougé, note-le</small></span><b aria-hidden="true">⌄</b></button>
         <div class="mobileDailyAction__body" id="mobileDailyActivitySlot" hidden></div>
       </article>
     </section>
 
     <details class="mobileDailyMore" id="mobileDailyMore">
-      <summary>Et aussi <span>sommeil, poids, glycémie</span></summary>
+      <summary>Autres saisies <span id="optionalLabel">Sommeil et poids</span></summary>
       <div id="mobileDailyMoreSlot"></div>
     </details>
   </section>
 
-  <section class="mobileDailyView" id="mobileDailyHistory" aria-label="Relire" hidden>
-    <div class="mobileDailyIntro"><p class="mobileDaily__eyebrow">Tes jours passés</p><h2>Relire</h2><p>Choisis un jour et regarde ce qui s’est passé.</p></div>
-    <div id="mobileDailyHistoryMainSlot"></div>
-    <div id="mobileDailyHistoryPlayfulSlot"></div>
-    <details class="mobileDailyMore mobileDailyMealsHistory">
-      <summary><span>🍽 Repas <b id="mobileDailyHistoryMealsCount">· 0</b></span><span>voir, corriger</span></summary>
-      <div id="mobileDailyMealsHistorySlot"></div>
-    </details>
-    <details class="mobileDailyMore"><summary>Tendances <span>le détail</span></summary><div id="mobileDailyHistoryMoreSlot"></div></details>
+  <section class="mobileDailyView" id="mobileDailyHistory" aria-label="Historique" hidden>
+    <div class="mobileDailyIntro"><p class="mobileDaily__eyebrow">Tes jours passés</p><h2>Historique / Analyse</h2><p>D’abord ton évolution, ensuite tes jours un par un.</p></div>
+    <!-- v26.4 : zone Analyse (semaine, tendances, poids, activité) puis zone Archives (calendrier, jour choisi, badges). -->
+    <div class="histZone histZone--analysis" role="group" aria-labelledby="mobileHistoryAnalysisTitle">
+      <div class="histZone__head">
+        <div><p class="histZone__title" id="mobileHistoryAnalysisTitle">Analyse</p><p class="histZone__desc">Comment tu évolues sur 7 jours.</p></div>
+        <button class="histZone__jump" id="mobileHistoryGoCalendar" type="button">Calendrier <span aria-hidden="true">↓</span></button>
+      </div>
+      <div id="mobileDailyHistorySummarySlot"></div>
+      <div id="mobileDailyHistoryMoreSlot"></div>
+      <div id="mobileDailyHistoryActivitySlot"></div>
+    </div>
+    <div class="histZone histZone--archives" role="group" aria-labelledby="mobileHistoryArchivesTitle">
+      <div class="histZone__head">
+        <div><p class="histZone__title" id="mobileHistoryArchivesTitle">Archives</p><p class="histZone__desc">Tes jours, un par un.</p></div>
+      </div>
+      <div id="mobileDailyHistoryMainSlot"></div>
+      <div id="mobileDailyHistoryDiabSlot"></div>
+      <div id="mobileDailyHistoryPlayfulSlot"></div>
+    </div>
   </section>
 
-  <section class="mobileDailyView" id="mobileDailySettings" aria-label="Mon cadre" hidden>
+  <section class="mobileDailyView" id="mobileDailySettings" aria-label="Réglages" hidden>
     <div class="mobileDailyIntro mobileSetupIntro">
-      <p class="mobileDaily__eyebrow">Mon cadre</p>
+      <p class="mobileDaily__eyebrow">Réglages</p>
       <h2 id="mobileSetupTitle">On règle ton suivi</h2>
       <p id="mobileSetupLead">Quatre étapes, cinq minutes, et l’app sait de quoi elle parle.</p>
     </div>
@@ -148,7 +175,9 @@
 
   <nav class="mobileDailyNav" aria-label="Navigation principale mobile">
     <button class="is-active" data-mobile-view="today" type="button"><span aria-hidden="true">●</span>Aujourd’hui</button>
-    <button data-mobile-view="history" type="button"><span aria-hidden="true">◷</span>Relire</button>
+    <button data-mobile-view="journalEntry" type="button"><span aria-hidden="true">＋</span>Journal</button>
+    <button data-mobile-view="history" type="button"><span aria-hidden="true">◷</span>Historique</button>
+    <button data-mobile-view="settings" type="button"><span aria-hidden="true">⚙</span>Réglages</button>
   </nav>
   <button class="mobileDailyContextTab" id="mobileDailyContextBtn" type="button" aria-expanded="false" aria-controls="phase5StatusBar">Contexte</button>
 </main>
@@ -169,9 +198,9 @@
   </div>
   <div class="phase1PrimaryNav__tabs">
     <button class="tabBtn" data-tab="today" type="button"><strong>Aujourd’hui</strong><span>Où tu en es</span></button>
-    <button class="tabBtn" data-tab="journalEntry" type="button"><strong>Noter</strong><span>Ce que tu as mangé, fait, dormi</span></button>
-    <button class="tabBtn" data-tab="history" type="button"><strong>Relire</strong><span>Tes jours passés</span></button>
-    <button class="tabBtn" data-tab="settings" type="button"><strong>Mon cadre</strong><span>Toi, ta montre, ce que tu vises</span></button>
+    <button class="tabBtn" data-tab="journalEntry" type="button"><strong>Journal</strong><span>Ce que tu as mangé, fait, dormi</span></button>
+    <button class="tabBtn" data-tab="history" type="button"><strong>Historique</strong><span>Tes jours passés</span></button>
+    <button class="tabBtn" data-tab="settings" type="button"><strong>Réglages</strong><span>Toi, ta montre, ce que tu vises</span></button>
   </div>
 </div>
 
@@ -248,7 +277,7 @@
     <div class="phase2HeroTop">
       <div>
         <div class="phase2Eyebrow">Ta journée</div>
-        <div class="phase2TitleRow"><h1 class="phase2Title">Aujourd’hui</h1><span aria-label="À propos d’Aujourd’hui" class="info-dot" id="phase2HeroInfoToday" role="button" tabindex="0" data-modaltext="Lecture rapide du jour. Tu notes dans Noter, tu analyses dans Relire.">ℹ️</span></div>
+        <div class="phase2TitleRow"><h1 class="phase2Title">Aujourd’hui</h1><span aria-label="À propos d’Aujourd’hui" class="info-dot" id="phase2HeroInfoToday" role="button" tabindex="0" data-modaltext="Lecture rapide du jour. Tu notes dans le Journal, tu analyses dans l’historique.">ℹ️</span></div>
       </div>
     </div>
     <div class="phase2InlineActions phase2HeroQuickNav phase2HeroQuickNav--today" aria-label="Accès rapide aux actions du jour">
@@ -274,10 +303,10 @@
       </button>
       <div class="quickNavNudgeWrap" data-onboarding-step="pilotage-settings">
       <button class="phase2HeroQuickNav__btn phase2HeroQuickNav__btn--today phase2HeroQuickNav__btn--cross" data-today-jump="settings" id="btnTodayQuickSettings" type="button">
-        <strong>Mon cadre *</strong>
+        <strong>Réglages *</strong>
         <span>régler</span>
       </button>
-      <button class="chargeNudgeDot" id="pilotageSettingsLoadNudge" type="button" aria-label="Ouvrir Relire et le calendrier pour compléter les 7 derniers jours" title="Compléter les 7 derniers jours dans Relire" data-onboarding-visible="0"></button>
+      <button class="chargeNudgeDot" id="pilotageSettingsLoadNudge" type="button" aria-label="Ouvrir Historique et le calendrier pour compléter les 7 derniers jours" title="Compléter les 7 derniers jours dans l’historique" data-onboarding-visible="0"></button>
       </div>
     </div>
     <div class="phase2HeroQuickNavNote">* t’emmène ailleurs dans l’app.</div>
@@ -291,7 +320,7 @@
       <button class="phase2SettingsJumpFloat__btn" data-today-jump="meals" id="btnTodayQuickMealFloat" type="button">Repas *</button>
       <button class="phase2SettingsJumpFloat__btn" data-today-jump="activity" id="btnTodayQuickSportFloat" type="button">Activité *</button>
       <button class="phase2SettingsJumpFloat__btn" data-today-jump="sleep" id="btnTodayQuickSleepFloat" type="button">Sommeil *</button>
-      <button class="phase2SettingsJumpFloat__btn" data-today-jump="settings" id="btnTodayQuickSettingsFloat" type="button" >Mon cadre *</button>
+      <button class="phase2SettingsJumpFloat__btn" data-today-jump="settings" id="btnTodayQuickSettingsFloat" type="button" >Réglages *</button>
       <div class="phase2SettingsJumpFloat__note">* t’emmène ailleurs dans l’app.</div>
     </div>
   </div>
@@ -310,18 +339,19 @@
             <div class="phase1PulseLabel">Ce qu’il te reste</div>
             <div class="phase1PulseSummaryMount" id="todayGoalSummarySlot"></div>
           </div>
-          <div class="phase1PulseCard phase1PulseCard--spendEdit">
-            <div class="phase1PulseLabel"><label for="todaySpendEdit">Ce que tu brûles aujourd’hui</label></div>
-            <input class="phase1PulseValueInput" id="todaySpendEdit" type="number" min="0" step="1" inputmode="numeric" placeholder="ex: 2600" aria-label="Ajuster ce que tu brûles aujourd’hui"/>
-            <div class="phase1PulseMeta">L’app retient : <span id="p1TodaySpend">—</span> · pour tous les calculs</div>
-          </div>
-          <div class="phase1PulseCard"><div class="phase1PulseLabel">Repas</div><div class="phase1PulseValue" id="p1TodayMeals">—</div><div class="phase1PulseMeta">Ce que tu as noté aujourd’hui.</div></div>
-          <div class="phase1PulseCard"><div class="phase1PulseLabel">Activité</div><div class="phase1PulseValue" id="p1TodaySport">—</div><div class="phase1PulseMeta">Tes séances du jour.</div></div>
-          <div class="phase1PulseCard"><div class="phase1PulseLabel">Sommeil</div><div class="phase1PulseValue" id="p1TodaySleep">—</div><div class="phase1PulseMeta">Ta dernière nuit.</div></div>
+          <div class="phase1PulseCard"><div class="phase1PulseLabel">Consommé</div><div class="phase1PulseValue" data-eaten>—</div><div class="phase1PulseMeta" id="p1TodayMeals">—</div></div>
+          <button type="button" class="phase1PulseCard spendLink" data-write="spend">Dépense<strong data-spend></strong><small>Ouvrir le Journal →</small></button>
         </div>
         <div class="phase2Slot phase4Slot mt-06" id="todayMainSlot"></div>
       </div>
 
+      <!-- v26.3 : second niveau, fermé par défaut = sport, sommeil et badges. -->
+      <details class="phase2Panel todaySecond" id="todaySecond">
+        <summary>Sport, sommeil et badges</summary>
+        <div class="todaySecond__pulse">
+          <div class="phase1PulseCard"><div class="phase1PulseLabel">Activité</div><div class="phase1PulseValue" id="p1TodaySport">—</div><div class="phase1PulseMeta">Tes séances du jour.</div></div>
+          <div class="phase1PulseCard"><div class="phase1PulseLabel">Sommeil</div><div class="phase1PulseValue" id="p1TodaySleep">—</div><div class="phase1PulseMeta">Ta dernière nuit.</div></div>
+        </div>
       <div class="phase2Panel playfulCockpitPanel" id="playfulCockpitPanel" aria-labelledby="playfulCockpitTitle">
         <div class="phase2Panel__head playfulCockpitPanel__head">
           <div>
@@ -333,7 +363,7 @@
 
         <div class="playfulCockpitGrid">
           <div class="playfulInstrument playfulInstrument--missions">
-            <div class="playfulInstrument__label">Les petites choses du jour</div>
+            <div class="playfulInstrument__label">Critères du jour</div>
             <div class="playfulMissions" id="playfulMissionsList" aria-label="Missions du jour"></div>
             <div class="playfulInstrument__meta" id="playfulMissionsCount">0/5 faites</div>
           </div>
@@ -355,6 +385,7 @@
           <span class="playfulNextBadgeMini__progress" id="playfulNextBadgeProgressMini">0/1</span>
         </div>
       </div>
+      </details>
     </div>
   </div>
 </section>
@@ -364,10 +395,10 @@
     <div class="phase2HeroTop">
       <div>
         <div class="phase2Eyebrow">Ce que tu notes</div>
-        <div class="phase2TitleRow"><h1 class="phase2Title">Noter</h1><span aria-label="À propos de Noter" class="info-dot" id="phase2HeroInfoJournal" role="button" tabindex="0" data-modaltext="Ce que tu notes aujourd’hui. Les analyses sont dans Relire.">ℹ️</span></div>
+        <div class="phase2TitleRow"><h1 class="phase2Title">Journal</h1><span aria-label="À propos du Journal" class="info-dot" id="phase2HeroInfoJournal" role="button" tabindex="0" data-modaltext="Tes saisies pour ce jour. Les analyses sont dans l’historique.">ℹ️</span></div>
       </div>
     </div>
-    <div class="phase2InlineActions phase2HeroQuickNav phase2HeroQuickNav--journal" aria-label="Accès rapide aux blocs de Noter">
+    <div class="phase2InlineActions phase2HeroQuickNav phase2HeroQuickNav--journal" aria-label="Accès rapide aux blocs du Journal">
       <button class="phase2HeroQuickNav__btn phase2HeroQuickNav__btn--journal" data-journal-jump="meals" type="button">
         <strong>Repas</strong>
         <span>ajouter, corriger</span>
@@ -391,7 +422,7 @@
     </div>
   </div>
 
-  <div class="phase2SettingsJumpFloat" aria-label="Navigation rapide de Noter (mobile)">
+  <div class="phase2SettingsJumpFloat" aria-label="Navigation rapide du Journal (mobile)">
     <button class="phase2SettingsJumpFloat__toggle" id="journalJumpFloatToggle" type="button" aria-expanded="false" aria-controls="journalJumpFloatPanel">Sections</button>
     <div class="phase2SettingsJumpFloat__panel" id="journalJumpFloatPanel" hidden>
       <button class="phase2SettingsJumpFloat__btn" data-journal-jump="meals" type="button">Repas</button>
@@ -413,6 +444,12 @@
     <div class="playfulMissions playfulMissions--compact" id="playfulJournalMissions"></div>
   </div>
 
+  <div class="spendHost" id="journalSpend">          <div class="phase1PulseCard phase1PulseCard--spendEdit">
+            <div class="phase1PulseLabel"><label for="todaySpendEdit">Dépense du jour (kcal)</label></div>
+            <input class="phase1PulseValueInput" id="todaySpendEdit" type="number" min="1" step="1" inputmode="numeric" placeholder="ex: 2600" aria-label="Ajuster ce que tu brûles aujourd’hui"/>
+            <div class="phase1PulseMeta">L’app retient : <span id="p1TodaySpend">—</span> · pour cette date</div>
+          </div>
+<button id="desktopConfirm" type="button">Confirmer la dépense</button></div>
   <div class="phase2Grid phase2Grid--journal">
     <div class="phase2Panel phase2JournalPanel phase2JournalPanel--meals">
       <div class="phase2Panel__head">
@@ -445,7 +482,7 @@
       <div class="phase2MicroHead">
         <div>
           <h3>Ton poids</h3>
-          <p>Ton poids et ta composition du jour. L’analyse sur 7 jours est dans Relire.</p>
+          <p>Ton poids et ta composition du jour. L’analyse sur 7 jours est dans l’historique.</p>
         </div>
       </div>
       <div class="phase2Slot phase4Slot" id="journalMetricsSlot"></div>
@@ -455,7 +492,7 @@
       <div class="phase2Panel__head">
         <div>
           <h2 class="phase2Panel__title">Glycémie</h2>
-          <p class="phase2Panel__desc">Ce que tu notes aujourd’hui. L’analyse est dans Relire.</p>
+          <p class="phase2Panel__desc">Tes saisies pour ce jour. L’analyse est dans l’historique.</p>
         </div>
       </div>
       <div class="phase2Slot phase4Slot" id="journalDiabSlot"></div>
@@ -468,14 +505,10 @@
     <div class="phase2HeroTop">
       <div>
         <div class="phase2Eyebrow">Tes jours passés</div>
-        <div class="phase2TitleRow"><h1 class="phase2Title">Relire</h1><span aria-label="À propos de Relire" class="info-dot" id="phase2HeroInfoHistory" role="button" tabindex="0" data-modaltext="Tu choisis un jour, tu le relis, et tu repasses par Noter seulement s’il y a quelque chose à corriger.">ℹ️</span></div>
+        <div class="phase2TitleRow"><h1 class="phase2Title">Historique / Analyse</h1><span aria-label="À propos de l’historique" class="info-dot" id="phase2HeroInfoHistory" role="button" tabindex="0" data-modaltext="Tu choisis un jour, tu le relis, et tu repasses par Journal seulement s’il y a quelque chose à corriger.">ℹ️</span></div>
       </div>
     </div>
-    <div class="phase2InlineActions phase2HeroQuickNav phase2HeroQuickNav--history" aria-label="Accès rapide aux blocs de Relire">
-      <button class="phase2HeroQuickNav__btn phase2HeroQuickNav__btn--history" data-history-jump="calendar" id="btnHistoryGoCalendar" type="button">
-        <strong>Calendrier</strong>
-        <span>choisir un jour</span>
-      </button>
+    <div class="phase2InlineActions phase2HeroQuickNav phase2HeroQuickNav--history" aria-label="Accès rapide aux blocs de l’historique">
       <button class="phase2HeroQuickNav__btn phase2HeroQuickNav__btn--history" data-history-jump="trend" id="btnHistoryGoTrend" type="button">
         <strong>Tendances</strong>
         <span>sur 7 jours</span>
@@ -483,6 +516,10 @@
       <button class="phase2HeroQuickNav__btn phase2HeroQuickNav__btn--history" data-history-jump="health" id="btnHistoryGoHealth" type="button">
         <strong>Poids et corps</strong>
         <span>poids, IMC, composition</span>
+      </button>
+      <button class="phase2HeroQuickNav__btn phase2HeroQuickNav__btn--history" data-history-jump="calendar" id="btnHistoryGoCalendar" type="button">
+        <strong>Calendrier</strong>
+        <span>choisir un jour</span>
       </button>
       <button class="phase2HeroQuickNav__btn phase2HeroQuickNav__btn--history phase2HeroQuickNav__btn--cross" data-history-jump="activity" id="btnHistoryGoActivity" type="button">
         <strong>Activité *</strong>
@@ -500,12 +537,12 @@
     <div class="phase2HeroQuickNavNote">* t’emmène ailleurs dans l’app.</div>
   </div>
 
-  <div class="phase2SettingsJumpFloat" aria-label="Navigation rapide de Relire (mobile)">
+  <div class="phase2SettingsJumpFloat" aria-label="Navigation rapide de l’historique (mobile)">
     <button class="phase2SettingsJumpFloat__toggle" id="historyJumpFloatToggle" type="button" aria-expanded="false" aria-controls="historyJumpFloatPanel">Sections</button>
     <div class="phase2SettingsJumpFloat__panel" id="historyJumpFloatPanel" hidden>
-      <button class="phase2SettingsJumpFloat__btn" data-history-jump="calendar" type="button">Calendrier</button>
       <button class="phase2SettingsJumpFloat__btn" data-history-jump="trend" type="button">Tendances</button>
       <button class="phase2SettingsJumpFloat__btn" data-history-jump="health" type="button">Poids et corps</button>
+      <button class="phase2SettingsJumpFloat__btn" data-history-jump="calendar" type="button">Calendrier</button>
       <button class="phase2SettingsJumpFloat__btn" data-history-jump="activity" type="button">Activité *</button>
       <button class="phase2SettingsJumpFloat__btn" data-history-jump="spend" type="button">Dépense *</button>
       <button class="phase2SettingsJumpFloat__btn" data-history-jump="diab" type="button">Glycémie, jours passés</button>
@@ -513,104 +550,131 @@
     </div>
   </div>
 
-  <div class="phase2Panel phase2HistoryPanel playfulTrajectoryPanel" id="playfulTrajectoryPanel" aria-labelledby="playfulTrajectoryTitle">
-    <div class="phase2Panel__head">
-      <div>
-        <div class="phase2PanelTitleRow"><h2 class="phase2Panel__title" id="playfulTrajectoryTitle">Ta semaine</h2><span aria-label="À propos de Ta semaine" class="info-dot" id="playfulTrajectoryInfo" role="button" tabindex="0" data-modaltext="Ta semaine, avec les jours que tu as notés. Rater un jour ne remet rien à zéro.">ℹ️</span></div>
-        <p class="phase2Panel__desc">En un coup d’œil.</p>
-      </div>
+  <!-- v26.4 : zone Analyse = comprendre l’évolution (synthèse, tendances, poids, activité et charge). -->
+  <div class="histZone histZone--analysis" id="historyAnalysisZone" role="group" aria-labelledby="historyAnalysisTitle">
+    <div class="histZone__head">
+      <div><p class="histZone__title" id="historyAnalysisTitle">Analyse</p><p class="histZone__desc">Comment tu évolues sur 7 jours.</p></div>
     </div>
-    <div class="playfulTrajectoryList" id="playfulTrajectoryList">
-      <div class="playfulTrajectoryRow"><span>Jours notés</span><strong id="playfulTrajectoryDays">0/7</strong></div>
-      <div class="playfulTrajectoryRow"><span>Protéines dans les clous</span><strong id="playfulTrajectoryProteins">—</strong></div>
-      <div class="playfulTrajectoryRow"><span>Proche de la cible</span><strong id="playfulTrajectoryEnergy">—</strong></div>
-      <div class="playfulTrajectoryRow"><span>Jours avec du sport</span><strong id="playfulTrajectoryActivity">—</strong></div>
-    </div>
-  </div>
-
-  <div class="phase2Panel phase2HistoryPanel playfulBadgesPanel" id="playfulBadgesPanel" aria-labelledby="playfulBadgesTitle">
-    <div class="phase2Panel__head playfulBadgesPanel__head">
-      <div>
-        <div class="phase2PanelTitleRow"><h2 class="phase2Panel__title" id="playfulBadgesTitle">Badges</h2><span aria-label="À propos des badges" class="info-dot" id="playfulBadgesInfo" role="button" tabindex="0" data-modaltext="Les badges récompensent le fait de noter, pas le fait de manger moins.">ℹ️</span></div>
-        <p class="phase2Panel__desc">Ce que tu notes, jour après jour, ça compte.</p>
-      </div>
-    </div>
-
-    <div class="playfulBadgesHero" id="playfulBadgesHero" aria-label="Prochain badge">
-      <div class="playfulBadgeRing" id="playfulBadgeRing" aria-hidden="true"><span id="playfulBadgeRingText">0/1</span></div>
-      <div class="playfulBadgesHero__copy">
-        <span class="playfulBadgesEyebrow">Prochain badge</span>
-        <h3 id="playfulNextBadgeTitle">À découvrir</h3>
-        <p id="playfulNextBadgeDescription">Note une chose et c’est parti.</p>
-      </div>
-    </div>
-
-    <details class="playfulBadgesDisclosure" id="playfulBadgesDisclosure">
-      <summary class="playfulBadgesDisclosure__summary">
-        <span class="playfulBadgesDisclosure__title">Tous les badges</span>
-        <span class="playfulBadgesDisclosure__meta" id="playfulBadgesGridSummary">tout voir</span>
-      </summary>
-      <div class="playfulBadgesGrid" id="playfulBadgesGrid" aria-label="Tous les badges"></div>
-    </details>
-  </div>
-
-  <div class="phase2Grid phase2Grid--history">
-    <div class="phase2MainCol">
-      <div class="phase2Panel phase2HistoryPanel phase2HistoryPanel--main" id="historyMainPanel">
+    <div class="histZone__host" id="historyAnalysisSummaryHost">
+      <div class="phase2Panel phase2HistoryPanel playfulTrajectoryPanel" id="playfulTrajectoryPanel" aria-labelledby="playfulTrajectoryTitle">
         <div class="phase2Panel__head">
           <div>
-            <h2 class="phase2Panel__title">Calendrier</h2>
-            <p class="phase2Panel__desc">Choisis un jour : son résumé s’affiche à côté.</p>
+            <div class="phase2PanelTitleRow"><h2 class="phase2Panel__title" id="playfulTrajectoryTitle">Ta semaine</h2><span aria-label="À propos de Ta semaine" class="info-dot" id="playfulTrajectoryInfo" role="button" tabindex="0" data-modaltext="Ta semaine, avec les jours que tu as notés. Rater un jour ne remet rien à zéro.">ℹ️</span></div>
+            <p class="phase2Panel__desc">En un coup d’œil.</p>
           </div>
         </div>
+        <div class="playfulTrajectoryList" id="playfulTrajectoryList">
+          <div class="playfulTrajectoryRow"><span>Jours notés</span><strong id="playfulTrajectoryDays">0/7</strong></div>
+          <div class="playfulTrajectoryRow"><span>Protéines dans les clous</span><strong id="playfulTrajectoryProteins">—</strong></div>
+          <div class="playfulTrajectoryRow"><span>Proche de la cible</span><strong id="playfulTrajectoryEnergy">—</strong></div>
+          <div class="playfulTrajectoryRow"><span>Jours avec du sport</span><strong id="playfulTrajectoryActivity">—</strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="phase2HistoryRail">
+      <div class="phase2Panel phase2HistoryPanel phase2HistoryPanel--trend" id="historyTrendPanel">
+        <div class="phase2Panel__head">
+          <div>
+            <h2 class="phase2Panel__title">Tendances</h2>
+            <p class="phase2Panel__desc">Ce qui se lit sur plusieurs jours.</p>
+          </div>
+        </div>
+        <div class="phase2Slot phase4Slot" id="historyTrendSlot"></div>
+      </div>
+      <div class="phase2Panel phase2HistoryPanel phase2HistoryPanel--health" id="historyHealthPanel">
+        <div class="phase2Panel__head">
+          <div>
+            <h2 class="phase2Panel__title">Poids et corps</h2>
+            <p class="phase2Panel__desc">Poids, IMC et composition du jour choisi.</p>
+          </div>
+        </div>
+        <div class="phase2Slot phase4Slot" id="historyHealthSlot"></div>
+      </div>
+    </div>
+    <div class="phase2Panel phase2HistoryPanel phase2HistoryPanel--activity" id="historyActivityPanel">
+      <div class="phase2Panel__head">
+        <div>
+          <h2 class="phase2Panel__title">Activité et charge</h2>
+          <p class="phase2Panel__desc">Sport, sommeil et ce que ton corps encaisse, sur 7 jours.</p>
+        </div>
+      </div>
+      <div class="histActivityBody">
+        <!-- KPI 7 jours (sport/sommeil), auparavant sous le détail du jour -->
+        <div id="sportSleep7d"></div>
         <div class="histChargeGuide" role="note" aria-label="Comment l’app mesure ce que ton corps encaisse">
           <div class="histChargeGuide__titleRow">
             <p class="histChargeGuide__title">Pour que l’app sache ce que ton corps encaisse, complète tes 7 derniers jours.</p>
-            <span aria-label="Aide : compléter les 7 derniers jours" class="info-dot histChargeGuide__infoDot" id="historyChargeGuideInfo" role="button" tabindex="0" data-modalhtml="<h3>La première fois</h3><ol><li>Choisis un jour dans le calendrier.</li><li>Pour noter une séance, ouvre <strong>Activité *</strong> : tu arrives dans Noter.</li><li>Pour confirmer ce que tu as brûlé sur toute la journée (sport compris), ouvre <strong>Dépense *</strong> : tu arrives dans Aujourd’hui.</li><li>Reviens au calendrier, change de jour, et refais pareil sur les 7 derniers jours.</li></ol><p>Le sport des 7 derniers jours donne la charge <strong>L</strong>. Ce que tu brûles donne la charge <strong>D</strong>, mais seulement quand les 7 jours sont là.</p><h3>Ensuite</h3><p>Il suffit de combler les trous des 7 derniers jours. Le calendrier reste le point de départ.</p>">ℹ️</span>
+            <span aria-label="Aide : compléter les 7 derniers jours" class="info-dot histChargeGuide__infoDot" id="historyChargeGuideInfo" role="button" tabindex="0" data-modalhtml="<h3>La première fois</h3><ol><li>Choisis un jour dans le calendrier.</li><li>Pour noter une séance, ouvre <strong>Activité *</strong> : tu arrives dans le Journal.</li><li>Pour confirmer ce que tu as brûlé sur toute la journée (sport compris), ouvre <strong>Dépense *</strong> : tu arrives dans Aujourd’hui.</li><li>Reviens au calendrier, change de jour, et refais pareil sur les 7 derniers jours.</li></ol><p>Le sport des 7 derniers jours donne la charge <strong>L</strong>. Ce que tu brûles donne la charge <strong>D</strong>, mais seulement quand les 7 jours sont là.</p><h3>Ensuite</h3><p>Il suffit de combler les trous des 7 derniers jours. Le calendrier reste le point de départ.</p>">ℹ️</span>
           </div>
           <p class="histChargeGuide__lead">Choisis un jour, puis :</p>
           <ul class="histChargeGuide__list">
             <li><strong>Sport</strong> — note tes séances : sur 7 jours, ça donne la charge <em>L</em>.</li>
             <li><strong>Dépense</strong> — confirme ce que tu as brûlé : la charge <em>D</em> existe quand les 7 jours sont là (<em>D— · x/7</em> en attendant).</li>
           </ul>
-          <p class="histChargeGuide__foot">L’app garde la plus haute des deux (L ou D). Avec 7 jours, ton choix dans Mon cadre tient vraiment.</p>
+          <p class="histChargeGuide__foot">L’app garde la plus haute des deux (L ou D). Avec 7 jours, ton choix dans Réglages tient vraiment.</p>
         </div>
-        <div class="phase2Slot phase4Slot" id="historyMainSlot"></div>
       </div>
     </div>
+  </div>
 
-    <aside class="phase2RailCol">
-      <div class="phase2HistoryRail">
-        <div class="phase2Panel phase2HistoryPanel phase2HistoryPanel--trend" id="historyTrendPanel">
+  <!-- v26.4 : zone Archives = retrouver un jour (calendrier, jour choisi, badges). -->
+  <div class="histZone histZone--archives" id="historyArchivesZone" role="group" aria-labelledby="historyArchivesTitle">
+    <div class="histZone__head">
+      <div><p class="histZone__title" id="historyArchivesTitle">Archives</p><p class="histZone__desc">Tes jours, un par un.</p></div>
+    </div>
+    <div class="phase2Grid phase2Grid--history">
+      <div class="phase2MainCol">
+        <div class="phase2Panel phase2HistoryPanel phase2HistoryPanel--main" id="historyMainPanel">
           <div class="phase2Panel__head">
             <div>
-              <h2 class="phase2Panel__title">Tendances</h2>
-              <p class="phase2Panel__desc">Ce qui se lit sur plusieurs jours.</p>
+              <h2 class="phase2Panel__title">Calendrier</h2>
+              <p class="phase2Panel__desc">Choisis une date pour consulter le bilan.</p>
             </div>
           </div>
-          <div class="phase2Slot phase4Slot" id="historyTrendSlot"></div>
-        </div>
-        <div class="phase2Panel phase2HistoryPanel phase2HistoryPanel--health" id="historyHealthPanel">
-          <div class="phase2Panel__head">
-            <div>
-              <h2 class="phase2Panel__title">Poids et corps</h2>
-              <p class="phase2Panel__desc">Poids, IMC et composition du jour choisi.</p>
-            </div>
-          </div>
-          <div class="phase2Slot phase4Slot" id="historyHealthSlot"></div>
-        </div>
-        <div class="phase2Panel phase2HistoryPanel phase2HistoryPanel--diab" id="historyDiabPanel">
-          <div class="phase2Panel__head">
-            <div>
-              <h2 class="phase2Panel__title">Glycémie, jours passés</h2>
-              <p class="phase2Panel__desc">Tes mesures du jour choisi, le contexte, et la courbe.</p>
-            </div>
-          </div>
-          <div class="phase2Slot phase4Slot" id="historyDiabSlot"></div>
+          <div class="phase2Slot phase4Slot" id="historyMainSlot"></div>
         </div>
       </div>
-    </aside>
+    </div>
+    <div class="histZone__host" id="historyArchiveDiabHost">
+      <div class="phase2Panel phase2HistoryPanel phase2HistoryPanel--diab" id="historyDiabPanel">
+        <div class="phase2Panel__head">
+          <div>
+            <h2 class="phase2Panel__title">Glycémie, jours passés</h2>
+            <p class="phase2Panel__desc">Tes mesures du jour choisi, le contexte, et la courbe.</p>
+          </div>
+        </div>
+        <div class="phase2Slot phase4Slot" id="historyDiabSlot"></div>
+      </div>
+    </div>
+    <div class="histZone__host" id="historyArchiveBadgesHost">
+      <div class="phase2Panel phase2HistoryPanel playfulBadgesPanel" id="playfulBadgesPanel" aria-labelledby="playfulBadgesTitle">
+        <div class="phase2Panel__head playfulBadgesPanel__head">
+          <div>
+            <div class="phase2PanelTitleRow"><h2 class="phase2Panel__title" id="playfulBadgesTitle">Badges</h2><span aria-label="À propos des badges" class="info-dot" id="playfulBadgesInfo" role="button" tabindex="0" data-modaltext="Les badges récompensent le fait de noter, pas le fait de manger moins.">ℹ️</span></div>
+            <p class="phase2Panel__desc">Ce que tu notes, jour après jour, ça compte.</p>
+          </div>
+        </div>
+
+        <div class="playfulBadgesHero" id="playfulBadgesHero" aria-label="Prochain badge">
+          <div class="playfulBadgeRing" id="playfulBadgeRing" aria-hidden="true"><span id="playfulBadgeRingText">0/1</span></div>
+          <div class="playfulBadgesHero__copy">
+            <span class="playfulBadgesEyebrow">Prochain badge</span>
+            <h3 id="playfulNextBadgeTitle">À découvrir</h3>
+            <p id="playfulNextBadgeDescription">Note une chose et c’est parti.</p>
+          </div>
+        </div>
+
+        <details class="playfulBadgesDisclosure" id="playfulBadgesDisclosure">
+          <summary class="playfulBadgesDisclosure__summary">
+            <span class="playfulBadgesDisclosure__title">Tous les badges</span>
+            <span class="playfulBadgesDisclosure__meta" id="playfulBadgesGridSummary">tout voir</span>
+          </summary>
+          <div class="playfulBadgesGrid" id="playfulBadgesGrid" aria-label="Tous les badges"></div>
+        </details>
+      </div>
+    </div>
   </div>
+
   <details class="notice notice--ok mt-06">
     <summary class="noticeTitle">Comment ça marche — Tendances</summary>
     <div class="muted mt-025">
@@ -621,9 +685,11 @@
 <details class="notice notice--ok mt-06">
   <summary class="noticeTitle">Comment ça marche — Ce que ton corps encaisse</summary>
   <div class="muted mt-025">
-    Sur 7 jours, l’app voit ce que ton corps encaisse, et certains choix de Mon cadre s’ajustent.
+    Sur 7 jours, l’app voit ce que ton corps encaisse, et certains choix de Réglages s’ajustent.
   </div>
 </details>
+
+
 
 </section>
 
@@ -632,7 +698,7 @@
     <div class="phase2HeroTop">
       <div>
         <div class="phase2Eyebrow">Ce qui sert aux calculs</div>
-        <div class="phase2TitleRow"><h1 class="phase2Title">Mon cadre</h1><span aria-label="À propos de Mon cadre" class="info-dot" id="phase2HeroInfoSettings" role="button" tabindex="0" data-modaltext="Mon cadre, c’est toi, ta montre et ce que tu vises. Le reste est dans le menu.">ℹ️</span></div>
+        <div class="phase2TitleRow"><h1 class="phase2Title">Réglages</h1><span aria-label="À propos de Réglages" class="info-dot" id="phase2HeroInfoSettings" role="button" tabindex="0" data-modaltext="Réglages, c’est toi, ta montre et ce que tu vises. Le reste est dans le menu.">ℹ️</span></div>
       </div>
     </div>
     <div class="phase2InlineActions phase2HeroQuickNav phase2HeroQuickNav--settings" aria-label="Accès rapide aux panneaux de réglages">
@@ -659,7 +725,7 @@
         <strong>Sport</strong>
         <span class="phase2HeroQuickNav__state" id="settingsQuickStatusLoad">Tes 7 derniers jours · à compléter</span>
       </button>
-<button class="chargeNudgeDot" id="loadSeedNudge" type="button" aria-label="Ouvrir Relire et le calendrier pour compléter les 7 derniers jours" title="Compléter les 7 derniers jours dans Relire" data-onboarding-visible="0"></button>
+<button class="chargeNudgeDot" id="loadSeedNudge" type="button" aria-label="Ouvrir Historique et le calendrier pour compléter les 7 derniers jours" title="Compléter les 7 derniers jours dans l’historique" data-onboarding-visible="0"></button>
 </div>
       <div class="quickNavNudgeWrap" data-setup-section="compromise">
       <button class="phase2HeroQuickNav__btn phase2HeroQuickNav__btn--settings" data-settings-jump="compromise" data-ready="missing" type="button" id="settingsQuickCompromiseBtn">
@@ -738,12 +804,12 @@
       <section class="pilotagePlan__section pilotagePlan__section--role" aria-labelledby="pilotagePlanStartTitle">
         <h3 id="pilotagePlanStartTitle">Commence ici</h3>
         <ol class="pilotageGuideSteps">
-          <li><span>1</span><div><strong>Configure ton cadre</strong><p>Complète ton profil, ta montre et ce que tu vises dans <b>Mon cadre</b>.</p></div></li>
-          <li><span>2</span><div><strong>Choisis une journée</strong><p>Ouvre <b>Relire → Calendrier</b>, puis sélectionne la date à renseigner.</p></div></li>
+          <li><span>1</span><div><strong>Configure ton cadre</strong><p>Complète ton profil, ta montre et ce que tu vises dans <b>Réglages</b>.</p></div></li>
+          <li><span>2</span><div><strong>Choisis une journée</strong><p>Ouvre <b>Historique → Calendrier</b>, sélectionne la date puis choisis « Modifier ce jour ».</p></div></li>
           <li><span>3</span><div><strong>Note tes journées</strong><p><b>Activité *</b> pour une séance, <b>Dépense *</b> pour ce que tu as brûlé sur toute la journée.</p></div></li>
           <li><span>4</span><div><strong>Remonte 7 jours</strong><p>Reviens au calendrier, change de jour, refais pareil.</p></div></li>
-          <li><span>5</span><div><strong>Choisis ce que tu vises</strong><p>Retourne dans Mon cadre : avec tes 7 derniers jours, le choix tient mieux.</p></div></li>
-          <li><span>6</span><div><strong>Lis, ajuste</strong><p><b>Aujourd’hui</b> pour savoir où tu en es ; <b>Noter</b> pour ajouter ou corriger.</p></div></li>
+          <li><span>5</span><div><strong>Choisis ce que tu vises</strong><p>Retourne dans Réglages : avec tes 7 derniers jours, le choix tient mieux.</p></div></li>
+          <li><span>6</span><div><strong>Lis, ajuste</strong><p><b>Aujourd’hui</b> pour savoir où tu en es ; <b>Journal</b> pour ajouter ou corriger.</p></div></li>
         </ol>
       </section>
 
@@ -761,7 +827,7 @@
           </article>
           <article class="pilotageGuideDemoCard">
             <div class="pilotageGuideDemoCard__visual">
-              <button aria-label="Essayer un point clignotant" class="info-dot pilotageGuideSignalDemo" id="pilotageGuideSignalDemo" type="button" data-modaltext="Bien vu. Dans l’application, un point clignotant propose la prochaine action utile. Lorsqu’aucune charge récente n’est exploitable, il ouvre directement Relire → Calendrier."></button>
+              <button aria-label="Essayer un point clignotant" class="info-dot pilotageGuideSignalDemo" id="pilotageGuideSignalDemo" type="button" data-modaltext="Bien vu. Dans l’application, un point clignotant propose la prochaine action utile. Lorsqu’aucune charge récente n’est exploitable, il ouvre directement Historique → Calendrier."></button>
             </div>
             <div>
               <strong>Essaie le clignotant</strong>
@@ -826,18 +892,18 @@
             <p>Où tu en es, ta cible, ce qu’il te reste, ce que tu brûles, et les raccourcis utiles.</p>
           </article>
           <article class="pilotagePlanCard">
-            <div class="pilotagePlanCard__eyebrow">Noter</div>
-            <h4>Noter</h4>
-            <p>Repas, sport, sommeil et poids du jour.</p>
+            <div class="pilotagePlanCard__eyebrow">Journal</div>
+            <h4>Journal</h4>
+            <p>Dépense, repas, sport, sommeil, poids et glycémie si activée.</p>
           </article>
           <article class="pilotagePlanCard">
             <div class="pilotagePlanCard__eyebrow">Comprendre</div>
-            <h4>Relire</h4>
+            <h4>Historique</h4>
             <p>Choisir un jour, le relire, voir les tendances et les écarts sur plusieurs jours.</p>
           </article>
           <article class="pilotagePlanCard">
             <div class="pilotagePlanCard__eyebrow">Régler</div>
-            <h4>Mon cadre</h4>
+            <h4>Réglages</h4>
             <p>Toi, ta montre, ce que tu vises, ta façon de manger, l’accès, la sauvegarde.</p>
           </article>
         </div>
@@ -847,10 +913,10 @@
         <h3 id="appUnderstandingFlowTitle">Comment ça s’enchaîne</h3>
         <ol class="pilotagePlanFlow">
           <li><span>1</span><div><strong>Ton cadre</strong><p>Tu as lu « Avant de commencer », rempli Toi, ta montre et ce que tu vises.</p></div></li>
-          <li><span>2</span><div><strong>Tu notes</strong><p>Dans Noter tu mets tes repas, ton sport, ton sommeil, ton poids. Ce que tu brûles se confirme dans Aujourd’hui.</p></div></li>
+          <li><span>2</span><div><strong>Tu notes</strong><p>Dans le Journal, tu confirmes ta dépense et renseignes tes repas, ton sport, ton sommeil et tes mesures.</p></div></li>
           <li><span>3</span><div><strong>L’app calcule</strong><p>Elle met ensemble ce que tu as mangé, ce que tu brûles, ta façon de manger et ce que tu vises.</p></div></li>
           <li><span>4</span><div><strong>Aujourd’hui</strong><p>Ce qu’il te reste, où tu en es, et quoi faire ensuite.</p></div></li>
-          <li><span>5</span><div><strong>Tu relis</strong><p>Relire sert à choisir un jour et comprendre les écarts. Activité * et Dépense * t’amènent ensuite au bon endroit pour noter.</p></div></li>
+          <li><span>5</span><div><strong>Tu relis</strong><p>Historique sert à choisir un jour et comprendre les écarts. Activité * et Dépense * t’amènent ensuite au bon endroit pour noter.</p></div></li>
         </ol>
       </section>
 
@@ -858,9 +924,9 @@
         <h3 id="appUnderstandingIntentTitle">Selon ce que tu veux faire</h3>
         <div class="pilotagePlanIntentGrid">
           <div><strong>Je veux savoir où j’en suis</strong><span>Aujourd’hui.</span></div>
-          <div><strong>Je veux ajouter ou corriger</strong><span>Noter ; pour ce que tu brûles, Aujourd’hui.</span></div>
-          <div><strong>Je veux comprendre une variation</strong><span>Relire.</span></div>
-          <div><strong>Je veux changer le cadre</strong><span>Mon cadre.</span></div>
+          <div><strong>Je veux ajouter ou corriger</strong><span>Journal, à la date affichée.</span></div>
+          <div><strong>Je veux comprendre une variation</strong><span>Historique.</span></div>
+          <div><strong>Je veux changer le cadre</strong><span>Réglages.</span></div>
         </div>
       </section>
 
@@ -880,7 +946,7 @@
           <ul class="pilotagePlanList">
             <li><strong>En un coup d’œil</strong> : Aujourd’hui.</li>
             <li><strong>Le détail</strong> : comment c’est calculé, et pourquoi.</li>
-            <li><strong>Relire</strong> : sur plusieurs jours.</li>
+            <li><strong>Historique</strong> : sur plusieurs jours.</li>
           </ul>
         </div>
       </section>
@@ -1137,7 +1203,7 @@
 </div>
 </div>
 <p class="muted">
-        Ce <b>poids</b> sert aux calculs. Celui <b>du jour</b>, tu le notes dans Noter, pour suivre l’évolution.
+        Ce <b>poids</b> sert aux calculs. Celui <b>du jour</b>, tu le notes dans le Journal, pour suivre l’évolution.
       </p>
 <div class="row mt-035">
   <div>
@@ -1185,12 +1251,13 @@
 </div>
 <div class="row">
 <div>
-<label>Kcal brûlées par jour</label>
-<input id="montre" min="0" placeholder="ex: 2600" step="1" type="number" value="2600"/>
+<label for="watchDefault">Estimation par défaut (kcal)</label>
+<input id="watchDefault" min="1" placeholder="ex: 2600" step="1" type="number" value="2600"/>
 <div class="muted">
-            Une estimation. Tu l’ajustes chaque jour dans Aujourd’hui.
+            La montre donne une estimation. Confirme la valeur du jour dans le Journal.
           </div>
 </div>
+<input type="hidden" id="montre" value="2600"/>
 <!-- Sport+Expert : marge d'erreur -->
 <div data-um="sport">
 <label>Marge de sécurité (%)</label>
@@ -1618,11 +1685,10 @@
 
 <div class="card panel-subtle" id="mealPanelManual">
 <h3>Les valeurs</h3>
-<p class="muted">Tape-les, ou passe par l’étiquette.</p>
 <!-- v25.6 : un seul champ de nom, déplacé dans la carte de l’onglet ouvert (phase6-meal-suggest.js) -->
 <div class="mealNameSlot" id="mealNameSlotManual">
 <div class="mealNameBlock" id="mealNameBlock">
-<label for="mealName">Ce que tu as mangé <span aria-label="Ce qu’on te propose en tapant" class="info-dot" id="mealNameInfo" role="button" tabindex="0" data-modaltext="Tape quelques lettres : on te propose les repas que tu as déjà notés, et tes recettes de NutriApp. Une recette compte pour une portion. Choisis, et les valeurs se remplissent. Si rien ne colle, continue à taper ton nom à toi. Les recettes de NutriApp n’apparaissent que si tu l’utilises sur cet appareil, dans le même navigateur, et si leur case « Suivi » est cochée.">ℹ️</span></label>
+<label for="mealName">Ce que tu as mangé <span aria-label="Ce qu’on te propose en tapant" class="info-dot" id="mealNameInfo" role="button" tabindex="0" data-modaltext="Tape quelques lettres : on te propose les repas que tu as déjà notés, et tes recettes de NutriApp. Une recette compte pour une portion. Choisis, et les valeurs se remplissent. Si rien ne colle, continue à taper ton nom à toi. Les recettes de NutriApp n’apparaissent que si tu l’utilises sur cet appareil, dans le même navigateur, et si leur case « Suivi » est cochée. Tu peux aussi recopier un emballage : onglet « L’étiquette ».">ℹ️</span></label>
 <input id="mealName" placeholder="ex: Petit-déj, Pancakes, Collation, Dîner…" type="text"/>
 </div>
 </div>
@@ -1680,7 +1746,7 @@
 <span class="mealLocked__chip">G / 100 g</span>
 <span class="mealLocked__chip">L / 100 g</span>
 </div>
-<p class="muted mealLocked__note">Visible avec l’affichage « Tout ». Tu le choisis dans Mon cadre › Toi.</p>
+<p class="muted mealLocked__note">Visible avec l’affichage « Tout ». Tu le choisis dans Réglages › Toi.</p>
 </div>
 <div class="row mealQuickActions">
   <div class="self-end">
@@ -1693,9 +1759,8 @@
   </div>
 </div>
 <div id="mealsTableDesktopSlot"><div class="row mt-04" id="mealsTableWrap"></div></div>
-<p class="muted mt-05">Tu peux corriger directement dans le tableau.</p>
 <div class="row" style="justify-content:flex-end; margin-top:.35rem">
-  <button class="btn-danger btn-ghost" id="btnClearMeals" type="button">Vider la journée</button>
+  <button class="btn-danger btn-ghost" id="btnClearMeals" type="button" hidden>Vider les repas</button>
 </div>
 </div><!-- /card Repas -->
 
@@ -1793,12 +1858,10 @@
   <p class="muted" id="notes"></p>
 </details>
 <!-- VIZ — Où vont les calories ? -->
-<div class="card" id="calFlowCard" data-um="expert">
-<h2>Où vont les calories ?</h2>
-<p class="muted">
-      Les calories sont réparties selon les priorités choisies  : <b>protéines</b>, puis <b>lipides minimum</b>, puis <b>glucides</b>.
-      Si un plafond glucidique est actif, l’excédent va vers les lipides.(Tableau détaillé en mode "expert")
-    </p>
+<!-- v26.5 : aide du mode Tout, repliée par défaut. -->
+<details class="card" id="calFlowCard" data-um="expert">
+<summary>Comment c’est calculé</summary>
+<p class="muted">Protéines d’abord, puis le minimum de lipides, puis les glucides. Si un plafond de glucides est actif, le surplus passe en lipides.</p>
 <div class="grid" data-um="expert">
 <div class="flowviz">
 <div class="flowgrid">
@@ -1858,7 +1921,7 @@
 </details>
 </div>
 </div>
-</div>
+</details>
 <!-- Aperçu verrouillé : Où vont les calories ? (affiché hors expert) -->
 <div class="modeTeaser" data-teaser="expert" role="group" aria-label="Où vont les calories ? — aperçu verrouillé">
 <div class="modeTeaser__head">
@@ -1867,7 +1930,7 @@
 <span class="modeTeaser__badge">Affichage Tout</span>
 </div>
 <p class="muted modeTeaser__desc">Visualise comment tes calories se répartissent entre protéines, lipides et glucides selon tes priorités.</p>
-<p class="muted modeTeaser__note">Visible avec l’affichage « Tout ». Tu le choisis dans Mon cadre › Toi.</p>
+<p class="muted modeTeaser__note">Visible avec l’affichage « Tout ». Tu le choisis dans Réglages › Toi.</p>
 </div>
 </div><!-- /out -->
 
@@ -1883,7 +1946,7 @@
   <div class="historyV2Head row">
     <div class="historyMonthNav">
       <button class="btn-mini" id="histPrevMonth" type="button" title="Mois précédent">‹</button>
-      <input id="histMonth" type="month"/>
+      <input aria-label="Mois affiché" id="histMonth" type="month"/>
       <button class="btn-mini" id="histNextMonth" type="button" title="Mois suivant">›</button>
     </div>
 
@@ -1895,6 +1958,7 @@
 
   </div>
 
+  <button type="button" data-write="meals" id="editArchive">Modifier ce jour</button>
   <div class="historyV2Layout mt-06">
   <div class="histCalendarWrap">
     <div class="histCalendarDow">
@@ -1906,9 +1970,6 @@
   <aside id="histSidebar" class="histSidebar">
     <!-- Vignettes du jour (calories / diabète / sport / sommeil) -->
     <div id="histSideSummary" class="histSideStack"></div>
-
-    <!-- KPI 7 jours (sport/sommeil) -->
-    <div class="mt-06" id="sportSleep7d"></div>
 
   </aside>
 </div>
@@ -1969,7 +2030,7 @@
 </div>
 
 <!-- Suivi sport & sommeil : Sport + Expert -->
-<div class="card mt-06" data-um="sport" id="sportCard">
+<div class="card mt-06" id="sportCard">
   <div class="row" style="align-items:center; justify-content:space-between; gap:.6rem; flex-wrap:wrap">
     <h2 style="margin:0">Sport</h2>
     <span class="pill ok is-hidden" id="sportSavedPill" aria-live="polite">✔ Enregistré</span>
@@ -2019,11 +2080,11 @@
 <h3 class="modeTeaser__title">Sport</h3>
 <span class="modeTeaser__badge">Affichage + sport et sommeil</span>
 </div>
-<p class="muted modeTeaser__desc">Note tes séances ; leur analyse t’attend dans Relire.</p>
-<p class="muted modeTeaser__note">Visible avec l’affichage « + sport et sommeil ». Tu le choisis dans Mon cadre › Toi.</p>
+<p class="muted modeTeaser__desc">Note tes séances ; leur analyse t’attend dans l’historique.</p>
+<p class="muted modeTeaser__note">Visible avec l’affichage « + sport et sommeil ». Tu le choisis dans Réglages › Toi.</p>
 </div>
 
-<div class="card mt-06" data-um="sport" id="sleepCard">
+<div class="card mt-06" id="sleepCard">
   <div class="row sleepCardHead" style="align-items:center; justify-content:space-between; gap:.6rem; flex-wrap:wrap">
     <h2 style="margin:0">Sommeil</h2>
     <span class="pill ok is-hidden" id="sleepSavedPill" aria-live="polite">✔ Enregistré</span>
@@ -2091,13 +2152,13 @@
 <span class="modeTeaser__badge">Affichage + sport et sommeil</span>
 </div>
 <p class="muted modeTeaser__desc">Suis tes nuits et leur influence sur ta récupération.</p>
-<p class="muted modeTeaser__note">Visible avec l’affichage « + sport et sommeil ». Tu le choisis dans Mon cadre › Toi.</p>
+<p class="muted modeTeaser__note">Visible avec l’affichage « + sport et sommeil ». Tu le choisis dans Réglages › Toi.</p>
 </div>
 
 <div class="card" id="historyNoiseCard">
-  <h2>Relire</h2>
+  <h2>Historique / Analyse</h2>
 
-  <details class="acc" id="accHistAdvanced">
+  <details class="acc" id="accHistAdvanced" open>
     <summary>Sur 7 jours — dépense, poids, IMC</summary>
     <div class="accBody">
 
@@ -2158,7 +2219,7 @@
     </div>
   </details>
 
-  <details class="acc" id="accTrendExpert" data-um="expert">
+  <details class="acc" id="accTrendExpert" data-um="expert" open>
     <summary>Tendance 7 jours (Expert)</summary>
     <div class="accBody">
 
@@ -2166,7 +2227,7 @@
         <div class="accTile">
           <label title="Dépense moyenne (7 jours)">Dépense moyenne (7 jours)</label>
           <input disabled="" id="avg7SpendKcal" type="text"/>
-          <div class="muted tiny" title="Basée sur la montre.">Basée sur la montre.</div>
+          <div class="muted tiny" title="Jours avec dépense confirmée.">Dépense confirmée.</div>
         </div>
 
         <div class="accTile">
@@ -2177,19 +2238,19 @@
 
         <div class="accTile">
           <label title="Écart moyen estimé">Écart moyen estimé</label>
-          <input disabled="" id="deltaRealVsTheo" type="text"/>
-          <div class="muted tiny" title="Dépense − consommation.">Dépense − consommation.</div>
+          <input disabled="" id="avg7DefKcal" type="text"/>
+          <div class="muted tiny" title="Dépense − consommation, mêmes jours.">Sur les mêmes jours.</div>
         </div>
 
         <div class="accTile">
           <label title="Projection hebdo (ordre de grandeur)">Projection hebdo (ordre de grandeur)</label>
           <input disabled="" id="projWkKg" type="text"/>
-          <div class="muted tiny" title="Basée sur l’écart moyen.">Basée sur l’écart moyen.</div>
+          <div class="muted tiny" title="Affichée dès 5 jours avec dépense confirmée et repas. Perte en négatif.">Dès 5 jours complets.</div>
         </div>
 
         <div class="accTile">
           <label title="Poids observé vs tendance estimée">Poids observé vs tendance estimée</label>
-          <input disabled="" id="avg7DefKcal" type="text"/>
+          <input disabled="" id="deltaRealVsTheo" type="text"/>
           <div class="muted tiny" title="Comparaison indicative.">Comparaison indicative.</div>
         </div>
 
@@ -2211,7 +2272,7 @@
 <span class="modeTeaser__badge">Affichage Tout</span>
 </div>
 <p class="muted modeTeaser__desc">Analyse ta tendance sur 7 jours pour lire ton évolution au-delà du jour le jour.</p>
-<p class="muted modeTeaser__note">Visible avec l’affichage « Tout ». Tu le choisis dans Mon cadre › Toi.</p>
+<p class="muted modeTeaser__note">Visible avec l’affichage « Tout ». Tu le choisis dans Réglages › Toi.</p>
 </div>
 </div>
 
@@ -2484,8 +2545,8 @@ SUR L’APPAREIL DE DESTINATION
 CE QUE CONTIENT LA SAUVEGARDE
 Les journées enregistrées et les réglages du profil actif.
 
-L’IMPORT NE SUPPRIME RIEN
-Aucune journée locale n’est effacée. Si une même date existe des deux côtés, la version la plus récente est conservée et les repas des deux appareils sont réunis. Un résumé s’affiche avant validation.">ℹ️</span>
+RÈGLES DE FUSION
+Chaque date est conservée. Pour une même date, les données les plus récentes priment. Les repas avec suivi des suppressions sont réunis par identifiant. Pour les anciennes listes, seule la plus récente est retenue. À égalité, la copie locale prime. Exporte une copie avant un import.">ℹ️</span>
 </div>
 <div class="syncTransfer__group">
 <div class="syncTransfer__label">Depuis cet appareil</div>
@@ -2531,7 +2592,7 @@ Aucune journée locale n’est effacée. Si une même date existe des deux côt�
 </div>
 <div class="row mt-03 cloudActions cloudActions--trio">
 <div class="self-end">
-<button id="btnCloudPull" type="button">Récupérer depuis le cloud</button>
+<button id="btnCloudPull" type="button">Récupérer et fusionner</button>
 </div>
 <div class="self-end">
 <button id="btnCloudPush" type="button">Sauvegarder vers le cloud</button>
@@ -2547,7 +2608,7 @@ Aucune journée locale n’est effacée. Si une même date existe des deux côt�
 <div class="muted mt-04">
         Sans email : tout reste en local.<br/>
         Avec email : tu peux sauvegarder ou récupérer tes données.<br/>
-        La synchronisation est toujours manuelle ou déclenchée par toi.
+        Récupérer et synchroniser appliquent les mêmes règles de fusion que l’import. Sauvegarder vers le cloud remplace la copie distante par la copie locale.
       </div>
 </details>
 </div>
@@ -2983,35 +3044,40 @@ Aucune journée locale n’est effacée. Si une même date existe des deux côt�
 
 
 <!-- Scripts -->
-<script src="./js/phase6/phase6-core.js?v=25.7"></script>
-<script src="./js/phase6/phase6-boundaries.js?v=25.7"></script>
-<script src="./js/phase6/phase6-render.js?v=25.7"></script>
-<script src="./js/phase6/phase6-flows.js?v=25.7"></script>
-<script src="./js/phase6/phase6-features.js?v=25.7"></script>
-<script src="./js/legacy/legacy-app-state-navigation.js?v=25.7"></script>
-<script src="./js/legacy/legacy-storage-days.js?v=25.7"></script>
-<script src="./js/legacy/legacy-core-runtime.js?v=25.7"></script>
-<script src="./js/legacy/legacy-profiles-settings.js?v=25.7"></script>
-<script src="./js/legacy/legacy-meals-body.js?v=25.7"></script>
-<script src="./js/legacy/legacy-history.js?v=25.7"></script>
-<script src="./js/legacy/legacy-sport-sleep.js?v=25.7"></script>
-<script src="./js/legacy/legacy-diabetes.js?v=25.7"></script>
-<script src="./js/legacy/legacy-watch-ui.js?v=25.7"></script>
-<script src="./js/legacy/legacy-engine-core.js?v=25.7"></script>
-<script src="./js/legacy/legacy-app-init.js?v=25.7"></script>
-<script src="./js/legacy/legacy-shell-observers.js?v=25.7"></script>
-<script src="./js/legacy/legacy-compat-ui.js?v=25.7"></script>
-<script src="./js/legacy/legacy-carb-patches.js?v=25.7"></script>
-<script src="./js/legacy/legacy-compromise-ui.js?v=25.7"></script>
-<script src="./js/legacy/legacy-training-load-matrix.js?v=25.7"></script>
-<script src="./js/legacy/legacy-cloud-refresh.js?v=25.7"></script>
-<script src="./js/legacy/legacy-cloud-sync.js?v=25.7"></script>
-<script src="./js/phase6/phase6-bootstrap.js?v=25.7"></script>
-<script src="./js/legacy/legacy-mobile-discrete-steppers.js?v=25.7"></script>
-<script src="./js/legacy/legacy-playful-tracking.js?v=25.7"></script>
-<script src="./js/phase6/phase6-nutriapp-bridge.js?v=25.7"></script>
-<script src="./js/phase6/phase6-mobile-daily.js?v=25.7"></script>
-<script src="./js/phase6/phase6-meal-suggest.js?v=25.7"></script>
+<script src="./js/app-storage.js?v=27.0.2"></script>
+<script src="./js/viewport.js?v=27.0.2"></script>
+<script src="./js/day-domain.js?v=27.0.2"></script>
+<script src="./js/nutrition-engine.js?v=27.0.2"></script>
+<script src="./js/phase6/phase6-core.js?v=27.0.2"></script>
+<script src="./js/phase6/phase6-boundaries.js?v=27.0.2"></script>
+<script src="./js/phase6/phase6-render.js?v=27.0.2"></script>
+<script src="./js/phase6/phase6-flows.js?v=27.0.2"></script>
+<script src="./js/phase6/phase6-features.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-app-state-navigation.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-storage-days.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-core-runtime.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-profiles-settings.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-meals-body.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-history.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-sport-sleep.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-diabetes.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-watch-ui.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-engine-core.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-app-init.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-shell-observers.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-compat-ui.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-carb-patches.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-compromise-ui.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-training-load-matrix.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-cloud-refresh.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-cloud-sync.js?v=27.0.2"></script>
+<script src="./js/daily-ui.js?v=27.0.2"></script>
+<script src="./js/phase6/phase6-bootstrap.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-mobile-discrete-steppers.js?v=27.0.2"></script>
+<script src="./js/legacy/legacy-playful-tracking.js?v=27.0.2"></script>
+<script src="./js/phase6/phase6-nutriapp-bridge.js?v=27.0.2"></script>
+<script src="./js/phase6/phase6-mobile-daily.js?v=27.0.2"></script>
+<script src="./js/phase6/phase6-meal-suggest.js?v=27.0.2"></script>
 <section class="card">
 <h2>Sources</h2>
 <p class="muted" style="margin-top:.4rem">
