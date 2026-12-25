@@ -296,7 +296,7 @@
       const url = global.URL.createObjectURL(blob);
       const a = global.document.createElement('a');
       a.href = url;
-      a.download = 'nutriapp-' + snapshot.profileId + '-' + isoToday() + '.json';
+      a.download = 'suivicalorieapp-' + snapshot.profileId + '-' + isoToday() + '.json'; // v27.0.4 : l'ancien préfixe « nutriapp- » prêtait à confusion avec l'app NutriApp
       global.document.body.appendChild(a);
       a.click();
       global.document.body.removeChild(a);
