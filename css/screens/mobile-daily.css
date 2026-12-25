@@ -42,11 +42,13 @@
   .mobileWatchCard .mobileWatchHint{display:none}
   /* v23 : au premier lancement, « Mes informations » avant « Utilisateurs ». */
   .mobile-daily-active #settingsProfileSlot{display:flex;flex-direction:column}.mobile-daily-active #settingsProfileSlot>.settingsCardUsers{order:10}
-  .mobileDailyMore{margin:14px 0 4px;border:1px solid var(--line);border-radius:15px;background:var(--card);overflow:hidden}.mobileDailyMore summary{display:flex;justify-content:space-between;gap:8px;padding:14px;font-weight:800;cursor:pointer}.mobileDailyMore summary span{font-size:.78rem;color:var(--muted);font-weight:600;text-align:right}.mobileDailyMore[open]>div{padding:0 12px 12px}.mobileDailyMore .phase2Panel{padding:12px 0;border:0;border-top:1px solid var(--line);background:transparent;box-shadow:none}
+  .mobileDailyMore{margin:14px 0 4px;border:1px solid var(--line);border-radius:15px;background:var(--card);overflow:hidden}.mobileDailyMore summary{display:flex;justify-content:space-between;gap:8px;padding:14px;font-weight:800;cursor:pointer}.mobileDailyMore summary span{font-size:.78rem;color:var(--muted);font-weight:600;text-align:right}.mobileDailyMore[open]>div{padding:0 12px 12px}.mobileDailyMore .phase2Panel{padding:12px 0;border:0;border-top:1px solid var(--line);background:transparent;box-shadow:none;border-radius:0}
   /* Optional cues: short, independently legible cards.  They reuse the real
      Journal fields; no mirrored inputs, summary values or diabetes state. */
   #mobileDailyMoreSlot .phase2JournalPanel--sleep .phase2Panel__head{display:none}
-  #mobileDailyMoreSlot .phase2JournalPanel--sleep #sleepCard{margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+  /* v27.0.3 : la carte Sommeil garde son cadre et son retrait, comme la carte Sport. palette.css lui impose fond et repère :
+     l'aplatir (padding:0) collait le texte au bord. */
+  #mobileDailyMoreSlot .phase2JournalPanel--sleep #sleepCard{margin:0}
   #mobileDailyMoreSlot .phase2JournalPanel--sleep .sleepCardHead{align-items:center!important}
   #mobileDailyMoreSlot .phase2JournalPanel--sleep .sleepSummary,#mobileDailyMoreSlot .phase2JournalPanel--sleep .sleepEditor{margin-top:10px!important}
   #mobileDailyMoreSlot .phase2JournalPanel--sleep #btnSleepEdit{width:100%;margin-top:10px!important}
