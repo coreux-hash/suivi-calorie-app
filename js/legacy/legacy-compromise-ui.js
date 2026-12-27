@@ -531,23 +531,25 @@
       plus:["Pertinent quand la priorité est de sécher lentement sans entamer la masse maigre.","Utile si tu veux rester entraînable tout en gardant un déficit modéré."]
     },
     recovery: {
-      title:"Récupération optimisée (fatigue / volume)",
-      phase:"Fatigue / volume",
-      objectif:["Améliorer la récupération","Réduire la fatigue","Préserver la qualité d’entraînement"],
-      compromis:["Apports énergétiques plus élevés","Progression plus progressive"],
+      /* v27.0.8 : renommé (avant « Récupération optimisée (fatigue / volume) »). Même régime que la sèche low-carb,
+         sans le low-carb : la fiche décrit maintenant un déficit, pas une phase de récupération. Identifiant inchangé. */
+      title:"Sèche sportive (glucides pour l’effort)",
+      phase:"Amaigrissement",
+      objectif:["Perte de gras progressive","Énergie gardée pour tes séances","Masse musculaire préservée"],
+      compromis:["Perte un peu moins rapide qu’en low-carb","Glucides à doser selon ta charge de sport"],
       macros:{ c:"≈ 30–40 %", p:"≈ 25–30 %", f:"≈ 30–35 %" },
-      ajust:["Glucides renforcés post-effort","Lipides légèrement plus hauts les jours OFF","Surveillance fatigue / sommeil / charge"],
+      ajust:["Glucides surtout autour de l’effort","Plus de glucides quand ta charge de sport monte","Protéines hautes et stables"],
       appLines:[
         "Type de régime : Standard (sportif)",
-        "Repères glucides : Sèche progressive (3–4 g/kg/j)",
+        "Repères glucides : Sèche modérée (3–4 g/kg/j)",
         "Plancher lipides : 0,9–1,0 g/kg",
         "Protéines : 1,8–2,2 g/kg",
         "Option low-carb : inactive"
       ],
-      plus:["Idéal en période de fatigue, de reprise, ou quand la récupération devient prioritaire.","Bon choix si tu veux continuer à t’entraîner sans t’écraser nerveusement."]
+      plus:["Le bon choix si tu veux sécher sans sacrifier tes séances.","Même déficit que la sèche low-carb, avec plus de glucides et moins de lipides."]
     },
     cut_sport: {
-      title:"Sèche progressive (référence low-carb modérée)",
+      title:"Sèche low-carb (glucides bas)",
       phase:"Amaigrissement",
       objectif:["Perte de gras progressive","Meilleure maîtrise de l’appétit","Masse musculaire préservée"],
       compromis:["Performance intense un peu réduite","Rigueur alimentaire plus élevée"],
@@ -560,7 +562,7 @@
         "Protéines : 2,0–2,3 g/kg",
         "Option low-carb : activée"
       ],
-      plus:["Bon compromis si tu veux sécher en gardant un cadre glucidique plus strict.","Plus tranché que récupération prioritaire, sans aller vers la sèche agressive."]
+      plus:["Bon compromis si tu veux sécher en gardant un cadre glucidique plus strict.","Plus tranché que la sèche sportive, sans aller vers la sèche rapide."]
     },
     cut_fast: {
       title:"Sèche rapide (court terme)",

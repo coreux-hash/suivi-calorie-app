@@ -14,7 +14,7 @@ function updateCarbCalcPanel(ctx){
   // Ranges "objectif" (g/kg/j) : sert à contextualiser le plafond choisi (cap g/kg)
   const GOAL_RANGES = {
     strict:   { min: 2.0,  max: 3.0,  label: "Sèche stricte" },
-    sport:    { min: 3.0,  max: 4.0,  label: "Sèche sportive" },
+    sport:    { min: 3.0,  max: 4.0,  label: "Sèche modérée" },
     recomp:   { min: 4.0,  max: 5.0,  label: "Recomposition" },
     maintain: { min: 4.0,  max: 6.0,  label: "Maintien actif" },
     volume:   { min: 6.0,  max: 8.0,  label: "Endurance / volume" },

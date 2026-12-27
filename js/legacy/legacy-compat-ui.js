@@ -219,7 +219,7 @@
 
   const CARB_GOALS = {
     strict:   { label: "Sèche stricte (2–3 g/kg/j)",   range:[2,3],   steps:[2.0,2.2,2.5,3.0] },
-    sport:    { label: "Sèche sportive (3–4 g/kg/j)",  range:[3,4],   steps:[3.0,3.2,3.5,4.0] },
+    sport:    { label: "Sèche modérée (3–4 g/kg/j)",  range:[3,4],   steps:[3.0,3.2,3.5,4.0] },
     recomp:   { label: "Recomposition (4–5 g/kg/j)",   range:[4,5],   steps:[4.0,4.2,4.5,5.0] },
     maintain: { label: "Maintien actif (4–6 g/kg/j)",  range:[4,6],   steps:[4.0,4.5,5.0,5.5,6.0] },
     volume:   { label: "Endurance / volume (6–8 g/kg/j)", range:[6,8], steps:[6.0,6.5,7.0,7.5,8.0] },
@@ -248,7 +248,7 @@
   };
   const UI_CARB_GOAL_OPTIONS = [
     { value:'dry_strict', norm:'strict', label:'Sèche stricte (2–3 g/kg/j)' },
-    { value:'dry_sport', norm:'sport', label:'Sèche sportive (3–4 g/kg/j)' },
+    { value:'dry_sport', norm:'sport', label:'Sèche modérée (3–4 g/kg/j)' },
     { value:'recomp', norm:'recomp', label:'Recomposition (4–5 g/kg/j)' },
     { value:'maintain_active', norm:'maintain', label:'Maintien actif (4–6 g/kg/j)' },
     { value:'endurance_volume', norm:'volume', label:'Endurance / volume (6–8 g/kg/j)' },

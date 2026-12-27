@@ -38,8 +38,8 @@ function phase1SettingsCompromiseState(){
     simple_recomp: { value:'Recomposition simple', meta:'Progression lente / adhérence.' },
     gly_satiety: { value:'Stabilité glycémique', meta:'Équilibrage satiété / stabilité.' },
     protect_cut: { value:'Protection musculaire', meta:'Léger déficit / masse maigre.' },
-    recovery: { value:'Récupération optimisée', meta:'Fatigue / volume.' },
-    cut_sport: { value:'Sèche progressive', meta:'Référence amaigrissement.' },
+    recovery: { value:'Sèche sportive', meta:'Glucides pour l’effort.' },
+    cut_sport: { value:'Sèche low-carb', meta:'Glucides bas.' },
     cut_fast: { value:'Sèche rapide', meta:'Court terme.' },
     endurance_volume: { value:'Endurance optimisée', meta:'Volume / entraînement.' },
     endurance_comp: { value:'Performance compétition', meta:'Carb-loading / courte fenêtre.' }
