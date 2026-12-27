@@ -27,9 +27,9 @@ function seed(s){ if(localStorage.length)return;
       stored:JSON.parse(localStorage.getItem('secheapp.default.settings.v2'))}});
   console.log(width,name,JSON.stringify({tK:r.tK,tP:r.tP,tC:r.tC,tF:r.tF,src:r.src,compromise:r.compromise,ratio:r.ratio,adv:r.adv.slice(0,150)}));
   assert.equal(r.compromise,name);assert.equal(r.tK,String(name==='protect_cut'?3188:2945));assert.equal(r.tP,'170');
-  if(name==='recovery'){assert.equal(r.tC,'255');assert.match(r.src,/bas de la fourchette 3 g\/kg/);assert.match(r.adv,/Glucides conseillés : Sèche progressive/)}
+  if(name==='recovery'){assert.equal(r.tC,'255');assert.match(r.src,/bas de la fourchette 3 g\/kg/);assert.match(r.adv,/Glucides conseillés : Sèche modérée/)}
   if(name==='protect_cut'){assert.equal(r.tC,'340');assert.doesNotMatch(r.src,/ratio/)}
-  if(name==='cut_sport'){assert.equal(r.tC,'127.5');assert.match(r.adv,/Glucides : Low-carb modéré \(1,5–2,0 g\/kg\/j\), à la place du repère Sèche progressive/)}
+  if(name==='cut_sport'){assert.equal(r.tC,'127.5');assert.match(r.adv,/Glucides : Low-carb modéré \(1,5–2,0 g\/kg\/j\), à la place du repère Sèche modérée/)}
   assert.equal(r.stored.compromiseId,name);
   assert.deepEqual(errors,[]);
   if(process.env.QA_DIR&&name!=='protect_cut'){const a=p.locator('.uxAdvisorDecision').first();if(await a.isVisible()){await a.scrollIntoViewIfNeeded();await p.screenshot({path:process.env.QA_DIR+'/'+width+'-'+name+'.png'})}}
