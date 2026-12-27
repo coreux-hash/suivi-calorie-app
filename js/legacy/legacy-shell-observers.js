@@ -33,15 +33,15 @@ function phase1SettingsCompromiseState(){
   const value = sel?.value || '';
   const map = {
     eq_global: { value:'Équilibre global', meta:'Base santé / stabilité.' },
-    simple_maintain: { value:'Maintien simple', meta:'Routine stable / long terme.' },
-    recomp: { value:'Recomposition équilibrée', meta:'Équilibre / transition.' },
-    simple_recomp: { value:'Recomposition simple', meta:'Progression lente / adhérence.' },
-    gly_satiety: { value:'Stabilité glycémique', meta:'Équilibrage satiété / stabilité.' },
+    simple_maintain: { value:'Maintien low-carb', meta:'Glucides bas / routine.' },
+    recomp: { value:'Recomposition équilibrée', meta:'Léger déficit.' },
+    simple_recomp: { value:'Recomposition souple', meta:'Glucides plus larges.' },
+    gly_satiety: { value:'Recomposition low-carb', meta:'Glucides bas / satiété.' },
     protect_cut: { value:'Protection musculaire', meta:'Léger déficit / masse maigre.' },
     recovery: { value:'Sèche sportive', meta:'Glucides pour l’effort.' },
     cut_sport: { value:'Sèche low-carb', meta:'Glucides bas.' },
     cut_fast: { value:'Sèche rapide', meta:'Court terme.' },
-    endurance_volume: { value:'Endurance optimisée', meta:'Volume / entraînement.' },
+    endurance_volume: { value:'Endurance optimisée', meta:'Volume / déficit minime.' },
     endurance_comp: { value:'Performance compétition', meta:'Carb-loading / courte fenêtre.' }
   };
   if (!value || !map[value]) return { value:'À choisir', meta:'Rien choisi pour l’instant.' };

@@ -451,8 +451,8 @@
       plus:["Idéal pour poser une base saine avant toute phase plus spécifique.","Convient si l’objectif principal est la régularité, pas la transformation rapide."]
     },
     simple_maintain: {
-      title:"Maintien simple (routine low-carb modérée)",
-      phase:"Maintien / routine",
+      title:"Maintien low-carb (glucides bas)",
+      phase:"Maintien",
       objectif:["Tenir sur la durée","Réduire la charge mentale","Stabiliser l’énergie et l’appétit"],
       compromis:["Intensité explosive un peu moins favorisée","Souplesse sociale légèrement réduite"],
       macros:{ c:"≈ 30–40 %", p:"≈ 20–25 %", f:"≈ 35–40 %" },
@@ -464,11 +464,11 @@
         "Protéines : 1,6–1,9 g/kg",
         "Option low-carb : activée"
       ],
-      plus:["Utile si tu veux une base simple, plus stable et moins gourmande en décisions.","Bon choix si la régularité et la satiété priment sur la performance explosive."]
+      plus:["Utile si tu veux une base simple, plus stable et moins gourmande en décisions.","Même apport que l’équilibre global, avec moins de glucides et plus de lipides."]
     },
     recomp: {
-      title:"Recomposition modérée",
-      phase:"Transition",
+      title:"Recomposition équilibrée (léger déficit)",
+      phase:"Léger déficit",
       objectif:["Améliorer la composition corporelle","Préserver la masse musculaire","Maintenir un niveau d’énergie stable"],
       compromis:["Progression plus progressive","Rigueur alimentaire plus élevée"],
       macros:{ c:"≈ 40–50 %", p:"≈ 20–25 %", f:"≈ 25–30 %" },
@@ -483,10 +483,10 @@
       plus:["Idéal si le poids stagne mais que la composition corporelle s’améliore.","Convient bien aux phases de transition ou de reprise."]
     },
     simple_recomp: {
-      title:"Recomposition simple (progression lente)",
-      phase:"Transition / adhérence",
+      title:"Recomposition souple (glucides plus larges)",
+      phase:"Léger déficit",
       objectif:["Améliorer la composition corporelle","Préserver la masse musculaire","Maintenir un niveau d’énergie stable"],
-      compromis:["Perte de gras plus progressive","Suivi alimentaire nécessaire"],
+      compromis:["Fourchette de glucides plus large, donc moins cadrée","Suivi alimentaire nécessaire"],
       macros:{ c:"≈ 40–50 %", p:"≈ 22–28 %", f:"≈ 25–30 %" },
       ajust:["Garder une structure simple","Ajuster surtout à la semaine","Éviter la sur-précision quotidienne"],
       appLines:[
@@ -496,12 +496,12 @@
         "Protéines : 1,8–2,2 g/kg",
         "Option low-carb : inactive"
       ],
-      plus:["Bon choix si tu veux améliorer la composition corporelle sans vivre en mode sèche.","Convient aux périodes chargées où la simplicité prime sur l’optimisation."]
+      plus:["Bon choix si tu veux améliorer la composition corporelle sans vivre en mode sèche.","Même déficit que la recomposition équilibrée : seule la fourchette de glucides est plus large (4–6 g/kg/j)."]
     },
     gly_satiety: {
-      title:"Stabilité glycémique (équilibrage satiété)",
-      phase:"Équilibrage / transition",
-      objectif:["Stabiliser la glycémie","Maintenir l’énergie","Augmenter la satiété"],
+      title:"Recomposition low-carb (satiété)",
+      phase:"Léger déficit",
+      objectif:["Améliorer la composition corporelle","Maintenir l’énergie","Augmenter la satiété"],
       compromis:["Flexibilité alimentaire réduite","Phase d’adaptation possible"],
       macros:{ c:"≈ 35–45 %", p:"≈ 20–25 %", f:"≈ 30–35 %" },
       ajust:["Glucides concentrés autour de l’effort","Fibres ↑","Lipides plutôt éloignés du post-effort"],
@@ -512,7 +512,7 @@
         "Protéines : 1,8–2,2 g/kg",
         "Option low-carb : activée"
       ],
-      plus:["Utile si tu as souvent faim, des coups de barre ou des envies de sucre.","Convient mieux aux journées peu explosives qu’aux efforts très intenses."]
+      plus:["Utile si tu as souvent faim, des coups de barre ou des envies de sucre.","Même déficit que la recomposition équilibrée, avec moins de glucides : convient mieux aux journées peu explosives."]
     },
     protect_cut: {
       title:"Protection musculaire (léger déficit)",
@@ -576,19 +576,19 @@
         "Repères glucides : Sèche stricte (2–3 g/kg/j)",
         "Plancher lipides : 0,8 g/kg",
         "Protéines : 2,2–2,6 g/kg",
-        "Option low-carb : activée"
+        "Option low-carb : inactive"
       ],
       plus:["À utiliser comme un outil ponctuel, jamais comme un mode de vie.","Adapté à un objectif rapide avec une date précise."]
     },
     endurance_volume: {
       title:"Endurance optimisée (volume)",
-      phase:"Performance / volume",
+      phase:"Performance / volume (déficit minime)",
       objectif:["Soutenir l’endurance","Maintenir l’énergie","Soutenir la performance"],
-      compromis:["Amaigrissement non prioritaire","Apports énergétiques plus élevés"],
+      compromis:["Amaigrissement non prioritaire","Déficit minime : perte de gras lente"],
       macros:{ c:"≈ 55–65 %", p:"≈ 15–20 %", f:"≈ 20–30 %" },
       ajust:["Apports glucidiques réguliers","Protéines stables","Lipides maintenus suffisamment hauts hors surcharge glucidique"],
       appLines:[
-        "Type de régime : Endurance optimisée",
+        "Type de régime : Endurance optimisée (déficit minime)",
         "Repères glucides : Endurance / volume (6–8 g/kg/j)",
         "Plancher lipides : 0,9–1,1 g/kg",
         "Protéines : 1,6–2,0 g/kg",
@@ -600,11 +600,11 @@
       title:"Performance compétition (carb-loading)",
       phase:"Performance / compétition",
       objectif:["Préparer un effort long","Maintenir l’énergie","Soutenir la performance"],
-      compromis:["Fenêtre d’utilisation courte","Mise en œuvre plus technique"],
+      compromis:["Fenêtre d’utilisation courte","Mise en œuvre plus technique","Garde le déficit minime du mode endurance"],
       macros:{ c:"≈ 65–75 %", p:"≈ 15–20 %", f:"≈ 15–20 %" },
       ajust:["Carb-loading sur 24–72 h","Hausse des glucides sans casser la structure du preset","Retour au mode endurance volume après la fenêtre de charge"],
       appLines:[
-        "Type de régime : Endurance optimisée",
+        "Type de régime : Endurance optimisée (déficit minime)",
         "Repères glucides : Carb-loading (8–12 g/kg/j)",
         "Plancher lipides : 0,9 g/kg",
                 "Protéines : 1,6–1,8 g/kg",
