@@ -172,3 +172,18 @@
  #mobileDailyHistory .histZone :is(.phase2HistoryPanel--trend,.phase2HistoryPanel--health){padding-inline:4px}
  #mobileDailyHistory .histZone :is(.phase2HistoryPanel--trend,.phase2HistoryPanel--health) .phase2Panel__head{padding-inline:10px}
 }
+
+/* v27.0.12 — même écart (8 px) entre la flèche et le titre de tous les blocs repliables.
+   Avant : 3 px quand le titre est en ligne, 11 à 100 px quand le résumé est en flex « space-between »
+   (la flèche devenait un élément à part et le titre était repoussé vers le centre). */
+details summary::before{margin-right:.5rem}
+:is(.mobileDailyMore,.acc,.mealRow,.playfulBadgesDisclosure,#diabQuickDetails,.mobileDailyDiabetesGlucoseNote details.notice,.uxAdvancedDetails)>summary{gap:8px}
+:is(.mobileDailyMore,.acc,.mealRow,.playfulBadgesDisclosure,#diabQuickDetails,.mobileDailyDiabetesGlucoseNote details.notice,.uxAdvancedDetails)>summary::before{margin-right:0;width:auto}
+:is(.mobileDailyMore,.acc,.playfulBadgesDisclosure)>summary,.settingsCarbOptionsPanel .uxAdvancedDetails>summary.settingsCarbOptionsPanel__head{justify-content:flex-start}
+#diabQuickDetails>summary{justify-content:flex-start!important}
+.mobileDailyMore>summary>span,.acc>summary::after,#diabQuickStatus{margin-left:auto}
+#diabQuickDetails>summary{gap:8px!important}
+.uxExpertDisclosure>summary::before{margin-right:.5rem}
+/* Ordinateur : le marqueur natif s'ajoutait à la flèche « ▸ » (deux flèches). Même règle que sur mobile depuis la v23. */
+details>summary{list-style:none}
+details>summary::marker{content:""}
