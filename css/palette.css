@@ -83,7 +83,7 @@ button:disabled{cursor:default}
 .calDay.is-filled::after{display:block!important;top:auto!important;bottom:1px!important;right:27%!important;width:46%!important;height:3px!important;background:#c7b5ff!important;box-shadow:none!important}
 .calDay:focus-visible{outline:3px solid #ffdc86!important}
 @media(max-width:860px){
- .overview>div,.mobileDailyAction,.mobileSetupStep,.mobileDailyMore{border-color:#475f7c!important}
+ .overview>div,.mobileDailyAction,.mobileSetupStep,.mobileDailyMore,#mobileReading>.card,#mobileReading>details.notice,.mobileSetupModeBlock>details.notice{border-color:#475f7c!important}
  .mobileDailyNav button:not(.is-active){color:var(--sub)!important}
  .mobileDailyNav button.is-active{color:var(--text26)!important}
  .mobileDailyNav{background:var(--well)!important}
