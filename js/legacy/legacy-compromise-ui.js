@@ -459,7 +459,7 @@
       ajust:["Repas types répétés","Glucides plus cadrés au quotidien","Ajustement hebdo plutôt que journalier"],
       appLines:[
         "Type de régime : Maintien / équilibre",
-        "Repères glucides : Maintien actif (4–6 g/kg/j)",
+        "Glucides : low-carb modéré (1,5–2,0 g/kg/j)",
         "Plancher lipides : 1,00 g/kg",
         "Protéines : 1,6–1,9 g/kg",
         "Option low-carb : activée"
@@ -507,7 +507,7 @@
       ajust:["Glucides concentrés autour de l’effort","Fibres ↑","Lipides plutôt éloignés du post-effort"],
       appLines:[
         "Type de régime : Recomposition (léger déficit)",
-        "Repères glucides : Recomposition (4–5 g/kg/j)",
+        "Glucides : low-carb modéré (1,5–2,0 g/kg/j)",
         "Plancher lipides : 0,9–1,0 g/kg",
         "Protéines : 1,8–2,2 g/kg",
         "Option low-carb : activée"
@@ -555,7 +555,7 @@
       ajust:["Glucides surtout utiles autour de l’effort","Jours OFF plus bas en glucides","Protéines hautes et stables"],
       appLines:[
         "Type de régime : Standard (sportif)",
-        "Repères glucides : Sèche progressive (3–4 g/kg/j)",
+        "Glucides : low-carb modéré (1,5–2,0 g/kg/j)",
         "Plancher lipides : 0,9 g/kg",
         "Protéines : 2,0–2,3 g/kg",
         "Option low-carb : activée"

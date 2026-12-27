@@ -69,17 +69,20 @@
   };
   const normCarbGoalKey = (v) => CARB_GOAL_ALIAS[(v || 'none')] || (v || 'none');
 
+  /* v27.0.7 : la marge n'est plus appliquée d'office. Chaque marque garde sa tolérance proposée (defaultErrPct),
+     mais le mode par défaut est « Garder le chiffre tel quel » : l'utilisateur choisit de la retirer ou de l'ajouter.
+     Avant : conservative ou optimistic selon la marque (Polar, Garmin, COROS, Suunto ajoutaient la marge). */
   const WATCH_ESTIMATION_PROFILES = {
-    custom:{ label:"Personnalisé", defaultErrPct:20, defaultMode:"conservative", confidence:"variable", role:"aucune hypothèse", notes:"Aucune hypothèse implicite. L’erreur est définie par l’utilisateur." },
-    apple:{ label:"Apple Watch", defaultErrPct:25, defaultMode:"conservative", confidence:"modérée", role:"profil statistique", notes:"Profil d’estimation initial. Forte variabilité selon l’activité." },
-    garmin:{ label:"Garmin", defaultErrPct:20, defaultMode:"optimistic", confidence:"modérée", role:"profil statistique", notes:"Profil d’estimation initial. Variabilité importante selon contexte." },
-    polar:{ label:"Polar", defaultErrPct:20, defaultMode:"optimistic", confidence:"modérée", role:"profil statistique", notes:"Profil d’estimation initial. L’énergie reste une estimation bruitée." },
-    coros:{ label:"COROS", defaultErrPct:25, defaultMode:"optimistic", confidence:"limitée", role:"profil terrain", notes:"Peu de validations indépendantes sur l’énergie. Valeur prudente." },
-    samsung:{ label:"Samsung", defaultErrPct:30, defaultMode:"conservative", confidence:"faible", role:"profil grand public", notes:"Valeur conservatrice par manque de données robustes." },
-    suunto:{ label:"Suunto", defaultErrPct:25, defaultMode:"optimistic", confidence:"limitée", role:"profil terrain", notes:"Variabilité élevée selon l’activité." },
-    huawei:{ label:"Huawei", defaultErrPct:30, defaultMode:"conservative", confidence:"faible", role:"profil grand public", notes:"Peu de données indépendantes sur l’estimation calorique." },
-    amazfit:{ label:"Amazfit", defaultErrPct:30, defaultMode:"conservative", confidence:"faible", role:"profil grand public", notes:"Estimation calorique indicative uniquement." },
-    fitbit:{ label:"Fitbit / Google", defaultErrPct:25, defaultMode:"conservative", confidence:"modérée", role:"profil statistique", notes:"Variabilité importante selon activité. Utile pour tendances." }
+    custom:{ label:"Personnalisé", defaultErrPct:20, defaultMode:"none", confidence:"variable", role:"aucune hypothèse", notes:"Aucune hypothèse implicite. L’erreur est définie par l’utilisateur." },
+    apple:{ label:"Apple Watch", defaultErrPct:25, defaultMode:"none", confidence:"modérée", role:"profil statistique", notes:"Profil d’estimation initial. Forte variabilité selon l’activité." },
+    garmin:{ label:"Garmin", defaultErrPct:20, defaultMode:"none", confidence:"modérée", role:"profil statistique", notes:"Profil d’estimation initial. Variabilité importante selon contexte." },
+    polar:{ label:"Polar", defaultErrPct:20, defaultMode:"none", confidence:"modérée", role:"profil statistique", notes:"Profil d’estimation initial. L’énergie reste une estimation bruitée." },
+    coros:{ label:"COROS", defaultErrPct:25, defaultMode:"none", confidence:"limitée", role:"profil terrain", notes:"Peu de validations indépendantes sur l’énergie. Valeur prudente." },
+    samsung:{ label:"Samsung", defaultErrPct:30, defaultMode:"none", confidence:"faible", role:"profil grand public", notes:"Valeur conservatrice par manque de données robustes." },
+    suunto:{ label:"Suunto", defaultErrPct:25, defaultMode:"none", confidence:"limitée", role:"profil terrain", notes:"Variabilité élevée selon l’activité." },
+    huawei:{ label:"Huawei", defaultErrPct:30, defaultMode:"none", confidence:"faible", role:"profil grand public", notes:"Peu de données indépendantes sur l’estimation calorique." },
+    amazfit:{ label:"Amazfit", defaultErrPct:30, defaultMode:"none", confidence:"faible", role:"profil grand public", notes:"Estimation calorique indicative uniquement." },
+    fitbit:{ label:"Fitbit / Google", defaultErrPct:25, defaultMode:"none", confidence:"modérée", role:"profil statistique", notes:"Variabilité importante selon activité. Utile pour tendances." }
   };
 
   function applyBrandPreset(brandKey, force = false) {
@@ -91,7 +94,9 @@
         `Profil : ${p.role || "repère initial"}`,
         `Niveau de confiance : ${p.confidence || "variable"}`,
         "",
-        p.notes || "Aucune information complémentaire."
+        p.notes || "Aucune information complémentaire.",
+        "",
+        `Marge proposée : ${p.defaultErrPct} %. Elle ne s’applique que si tu choisis de la retirer ou de l’ajouter.`
       ];
       infoEl.setAttribute("data-modaltext", lines.join("\n"));
     }
@@ -100,6 +105,30 @@
       if ($("errPct")) $("errPct").value = p.defaultErrPct;
       if ($("errMode")) $("errMode").value = p.defaultMode;
     }
+  }
+
+  /* v27.0.5 : deux repères de saisie dans les Réglages. Aucun calcul, aucune valeur modifiée.
+     - Taille : le champ est en centimètres ; une valeur hors 100–250 est signalée (elle fausse le métabolisme de base).
+     - Marge de la montre : la phrase sous le pourcentage dit ce que le mode choisi en fait ; en mode
+       « Garder le chiffre tel quel » le pourcentage est grisé, puisqu'il ne sert pas. */
+  const HEIGHT_PLAUSIBLE_CM = { min: 100, max: 250 };
+  const ERR_PCT_HINTS = {
+    none: "Aucune marge appliquée : l’app garde le chiffre de ta montre.",
+    conservative: "Ce qu’on retire au chiffre de la montre, par sécurité.",
+    optimistic: "Ce qu’on ajoute au chiffre de la montre."
+  };
+  function syncSettingsHints() {
+    const height = $("height"), check = $("heightCheck");
+    if (height && check) {
+      const v = Number(String(height.value || "").replace(",", "."));
+      const odd = Number.isFinite(v) && v > 0 && (v < HEIGHT_PLAUSIBLE_CM.min || v > HEIGHT_PLAUSIBLE_CM.max);
+      check.hidden = !odd;
+      check.textContent = odd ? `Taille en centimètres, par exemple 182. Avec ${v} cm, tes calculs sont faussés.` : "";
+      if (odd) height.setAttribute("aria-invalid", "true"); else height.removeAttribute("aria-invalid");
+    }
+    const pct = $("errPct"), hint = $("errPctHint"), mode = $("errMode")?.value || "conservative";
+    if (pct) pct.disabled = mode === "none";
+    if (hint) hint.textContent = ERR_PCT_HINTS[mode] || ERR_PCT_HINTS.conservative;
   }
 
   function setPositioningCopy(mode) {
@@ -823,7 +852,9 @@
     DIET_PRESETS,
     CARB_GOALS,
     LOW_CARB_GOALS,
+    normCarbGoalKey,
     applyBrandPreset,
+    syncSettingsHints,
     setPositioningCopy,
     applyUseMode,
     closeMenu,

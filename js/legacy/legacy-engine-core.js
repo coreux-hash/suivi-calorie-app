@@ -49,6 +49,7 @@ function updateCarbCalcPanel(ctx){
   const capFromRatio = ctx?.capFromRatio;         // g/j (si ratio actif)
   const carbCapGPerKgApplied = ctx?.carbCapGPerKgApplied || 0; // g/kg/j réellement pris en compte
   const ratioCPApplied       = ctx?.ratioCPApplied || 0;       // ratio réellement pris en compte
+  const ratioFloorGPerKg     = ctx?.ratioFloorGPerKg || 0;     // v27.0.6 : bas de fourchette qui a remplacé le ratio
 
   // Pas de plafond actif => aucune limitation : glucides = calories restantes (après P+F)
   if (!(Number.isFinite(carbCapG) && carbCapG > 0)){
@@ -78,7 +79,9 @@ function updateCarbCalcPanel(ctx){
     srcs.push(`${round(carbCapGPerKgApplied, 1)} g/kg`);
   }
   if (Number.isFinite(capFromRatio) && Math.abs(carbCapG - capFromRatio) <= eps && ratioCPApplied > 0){
-    srcs.push(`ratio ${round(ratioCPApplied, 2)}`);
+    const sameAsGkg = ratioFloorGPerKg > 0 && Math.abs(ratioFloorGPerKg - carbCapGPerKgApplied) < 1e-9 && srcs.length > 0;
+    if (ratioFloorGPerKg > 0) { if (!sameAsGkg) srcs.push(`bas de la fourchette ${round(ratioFloorGPerKg, 1)} g/kg`); }
+    else srcs.push(`ratio ${round(ratioCPApplied, 2)}`);
   }
   if (srcEl) srcEl.textContent = srcs.length ? ` (${srcs.join(" ; ")})` : "";
 
@@ -203,7 +206,8 @@ function compute(saveToJournal = true, scrollToResults = false) {
     capFromGkg,
     capFromRatio,
     carbCapGPerKgApplied,
-    ratioCPApplied: targets.ratioCPApplied
+    ratioCPApplied: targets.ratioCPApplied,
+    ratioFloorGPerKg: targets.ratioFloorGPerKg
   });
 
   // ============================================================
@@ -482,6 +486,7 @@ else kpis.appendChild(groupBmr);
   // ============================================================
   window.DailyUI?.refresh();
   applyUseMode($("useMode")?.value || "simple");
+  window.__LegacyCompatUI?.syncSettingsHints?.(); // v27.0.5 : repères Taille et marge de la montre
 
   try {
     if (typeof diab_updateQuickKpis === "function") diab_updateQuickKpis(getSelectedDate());
