@@ -122,3 +122,6 @@ button:hover{ filter: brightness(1.05); }
   border:1px solid rgba(255,255,255,.10);
   border-radius:16px;
 }
+
+/* v27.0.5 : marge de la montre non appliquée (« Garder le chiffre tel quel ») : le pourcentage reste lisible, mais en retrait. */
+#errPct:disabled{opacity:.5}
