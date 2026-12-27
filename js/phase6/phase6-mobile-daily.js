@@ -105,7 +105,7 @@
         if (title?.nextElementSibling !== watchProfile) title?.insertAdjacentElement('afterend', watchProfile);
       }
       if (errModeField && watchBrandRow && moveForMobile(errModeField, watchBrandRow, 'errMode')) {
-        setMobileUseMode(errModeField, 'expert');
+        setMobileUseMode(errModeField, 'sport'); /* v27.0.7 : comme le pourcentage */
         errModeField.classList.add('mobileWatchErrMode');
         errModeRow?.classList.add('mobileWatchEmptyRow');
       }
