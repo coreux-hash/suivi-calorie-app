@@ -77,6 +77,7 @@
     let kcalRemaining = 0;
     let lowCarbKg = 0;
     let lowCarbImpossible = false;
+    let ratioFloorGPerKg = 0;
 
     if (lowCarbEnabled) {
       // Low-carb : glucides fixés bas, les lipides complètent jusqu'à la cible kcal.
@@ -122,6 +123,13 @@
 
       if (carbCapGPerKgApplied > 0) capFromGkg = carbCapGPerKgApplied * w;
       if (ratioCPApplied > 0) capFromRatio = ratioCPApplied * targetP;
+      /* v27.0.6 : le ratio ne fait plus descendre les glucides sous le bas de la fourchette de l'objectif.
+         Le seuil (g/kg) est fourni par la politique de ratio ; sans seuil, rien ne change. */
+      const floorGPerKg = ratioPolicy ? Math.max(0, toNum(ratioPolicy.minCapGPerKg)) : 0;
+      if (capFromRatio != null && floorGPerKg > 0 && capFromRatio < floorGPerKg * w) {
+        capFromRatio = floorGPerKg * w;
+        ratioFloorGPerKg = floorGPerKg;
+      }
       for (const v of [capFromGkg, capFromRatio]) {
         if (v != null && Number.isFinite(v) && v >= 0) {
           carbCapG = (carbCapG == null) ? v : Math.min(carbCapG, v);
@@ -143,7 +151,7 @@
       montreAdjusted, targetKcal,
       targetP, targetFbase, kcalLeftForCbase, targetCraw, targetC, targetF,
       carbCapGPerKg, ratioCP, carbCapGPerKgApplied, ratioCPApplied,
-      capFromGkg, capFromRatio, carbCapG, kcalRemaining,
+      capFromGkg, capFromRatio, carbCapG, kcalRemaining, ratioFloorGPerKg,
       lowCarbKg, lowCarbImpossible,
       bmr: bmr(input.sex, w, input.h, input.age)
     };
