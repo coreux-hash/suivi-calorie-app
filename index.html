@@ -2,20 +2,20 @@
 
 <html lang="fr">
 <head>
-<!-- SuiviCalorieApp 27.0.12 -->
+<!-- SuiviCalorieApp 27.0.16 -->
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Suivi quotidien · 27.0.12</title>
-<link rel="stylesheet" href="./css/base/foundation.css?v=27.0.12"/>
-<link rel="stylesheet" href="./css/components/primitives.css?v=27.0.12"/>
-<link rel="stylesheet" href="./css/layout/shell.css?v=27.0.12"/>
-<link rel="stylesheet" href="./css/layout/visibility.css?v=27.0.12"/>
-<link rel="stylesheet" href="./css/components/data-surfaces.css?v=27.0.12"/>
-<link rel="stylesheet" href="./css/components/overlays.css?v=27.0.12"/>
-<link rel="stylesheet" href="./css/screens/diabetes.css?v=27.0.12"/>
-<link rel="stylesheet" href="./css/screens/flowviz.css?v=27.0.12"/>
-<link rel="stylesheet" href="./css/screens/mobile-daily.css?v=27.0.12"/>
-<link rel="stylesheet" href="./css/utils/helpers.css?v=27.0.12"/>
+<title>Suivi quotidien · 27.0.16</title>
+<link rel="stylesheet" href="./css/base/foundation.css?v=27.0.16"/>
+<link rel="stylesheet" href="./css/components/primitives.css?v=27.0.16"/>
+<link rel="stylesheet" href="./css/layout/shell.css?v=27.0.16"/>
+<link rel="stylesheet" href="./css/layout/visibility.css?v=27.0.16"/>
+<link rel="stylesheet" href="./css/components/data-surfaces.css?v=27.0.16"/>
+<link rel="stylesheet" href="./css/components/overlays.css?v=27.0.16"/>
+<link rel="stylesheet" href="./css/screens/diabetes.css?v=27.0.16"/>
+<link rel="stylesheet" href="./css/screens/flowviz.css?v=27.0.16"/>
+<link rel="stylesheet" href="./css/screens/mobile-daily.css?v=27.0.16"/>
+<link rel="stylesheet" href="./css/utils/helpers.css?v=27.0.16"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 </script>
 <meta content="#0b1322" name="theme-color"/>
@@ -23,8 +23,8 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png"/>
 <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png"/>
 <link rel="manifest" href="./manifest.webmanifest"/>
-<link rel="stylesheet" href="./css/suivi.css?v=27.0.12"/>
-<link rel="stylesheet" href="./css/palette.css?v=27.0.12"/>
+<link rel="stylesheet" href="./css/suivi.css?v=27.0.16"/>
+<link rel="stylesheet" href="./css/palette.css?v=27.0.16"/>
 </head>
 <body>
 <!-- Appbar -->
@@ -1226,7 +1226,8 @@
 <div>
 <label>Ta montre</label>
 <select id="watchBrand">
-<option selected="" value="custom">Pas de montre / autre</option>
+<option selected="" value="none">Sans montre</option>
+<option value="custom">Autre montre</option>
 <option value="apple">Apple</option>
 <option value="garmin">Garmin</option>
 <option value="polar">Polar</option>
@@ -1237,7 +1238,7 @@
 <option value="amazfit">Amazfit</option>
 <option value="fitbit">Fitbit / Google</option>
 </select>
-<div class="muted mt-025">
+<div class="muted mt-025 watchOnlyHint">
             Le chiffre que ta montre t’annonce.
           </div>
 </div>
@@ -1250,11 +1251,21 @@
 </div>
 </div>
 </div>
+<!-- v27.0.13 : sans montre, la journée habituelle fixe l'estimation par défaut -->
+<div class="seg dayKindSeg" id="dayKindSeg" role="group" aria-label="Journée habituelle" hidden>
+<button type="button" data-day-kind="sit" aria-pressed="false">Assise</button>
+<button type="button" data-day-kind="move" aria-pressed="false">Active</button>
+<button type="button" data-day-kind="sport" aria-pressed="false">Avec sport</button>
+</div>
+<input type="hidden" id="dayKind" value=""/>
+<!-- v27.0.15 : mémoire des deux modes — dernier type de journée choisi, dernière valeur réglée avec une montre -->
+<input type="hidden" id="lastDayKind" value=""/>
+<input type="hidden" id="watchMontre" value=""/>
 <div class="row">
 <div>
 <label for="watchDefault">Estimation par défaut (kcal)</label>
 <input id="watchDefault" min="1" placeholder="ex: 2600" step="1" type="number" value="2600"/>
-<div class="muted">
+<div class="muted watchOnlyHint">
             La montre donne une estimation. Confirme la valeur du jour dans le Journal.
           </div>
 </div>
@@ -2673,6 +2684,32 @@ Chaque date est conservée. Pour une même date, les données les plus récentes
       </p>
     </div>
 
+    <!-- v27.0.13 : SANS MONTRE -->
+    <div class="notice notice--ok mt-06" id="lexiconNoWatch">
+      <div class="noticeTitle">Sans montre</div>
+      <p class="muted">
+        Dans Réglages › Ce que tu brûles, choisis <b>Sans montre</b>, puis ta journée habituelle :
+        <b>Assise</b>, <b>Active</b> ou <b>Avec sport</b>.
+      </p>
+      <p class="muted">
+        L’app estime alors ta dépense à partir de ton sexe, ton âge, ta taille et ton poids
+        (métabolisme de base × 1,2, 1,375 ou 1,55).
+        C’est un repère, pas une mesure : il peut s’écarter de 10 % ou plus de la réalité.
+      </p>
+      <p class="muted">
+        Si ton profil change, l’estimation suit. Si tu tapes ton propre chiffre, c’est lui qui est gardé.
+        Si tu choisis ensuite une montre, l’estimation « Avec sport » sert de valeur de départ.
+        Quand tu passes de l’un à l’autre, l’app retrouve ton dernier choix de journée et ta dernière valeur de montre.
+      </p>
+      <p class="muted">
+        Pas de marge à régler ni de calories à noter pour une séance : la durée suffit.
+        Un jour plus actif que d’habitude, corrige la dépense du jour dans le Journal.
+      </p>
+      <p class="muted">
+        Si tu confirmes ta dépense chaque jour, la charge d’activité (D) reflète ce que tu déclares, pas une mesure.
+      </p>
+    </div>
+
     <!-- 🍽️ MACROS & NUTRITION -->
     <div class="notice notice--ok mt-06">
       <div class="noticeTitle">Macros &amp; nutrition</div>
@@ -3045,40 +3082,40 @@ Chaque date est conservée. Pour une même date, les données les plus récentes
 
 
 <!-- Scripts -->
-<script src="./js/app-storage.js?v=27.0.12"></script>
-<script src="./js/viewport.js?v=27.0.12"></script>
-<script src="./js/day-domain.js?v=27.0.12"></script>
-<script src="./js/nutrition-engine.js?v=27.0.12"></script>
-<script src="./js/phase6/phase6-core.js?v=27.0.12"></script>
-<script src="./js/phase6/phase6-boundaries.js?v=27.0.12"></script>
-<script src="./js/phase6/phase6-render.js?v=27.0.12"></script>
-<script src="./js/phase6/phase6-flows.js?v=27.0.12"></script>
-<script src="./js/phase6/phase6-features.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-app-state-navigation.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-storage-days.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-core-runtime.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-profiles-settings.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-meals-body.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-history.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-sport-sleep.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-diabetes.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-watch-ui.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-engine-core.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-app-init.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-shell-observers.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-compat-ui.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-carb-patches.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-compromise-ui.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-training-load-matrix.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-cloud-refresh.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-cloud-sync.js?v=27.0.12"></script>
-<script src="./js/daily-ui.js?v=27.0.12"></script>
-<script src="./js/phase6/phase6-bootstrap.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-mobile-discrete-steppers.js?v=27.0.12"></script>
-<script src="./js/legacy/legacy-playful-tracking.js?v=27.0.12"></script>
-<script src="./js/phase6/phase6-nutriapp-bridge.js?v=27.0.12"></script>
-<script src="./js/phase6/phase6-mobile-daily.js?v=27.0.12"></script>
-<script src="./js/phase6/phase6-meal-suggest.js?v=27.0.12"></script>
+<script src="./js/app-storage.js?v=27.0.16"></script>
+<script src="./js/viewport.js?v=27.0.16"></script>
+<script src="./js/day-domain.js?v=27.0.16"></script>
+<script src="./js/nutrition-engine.js?v=27.0.16"></script>
+<script src="./js/phase6/phase6-core.js?v=27.0.16"></script>
+<script src="./js/phase6/phase6-boundaries.js?v=27.0.16"></script>
+<script src="./js/phase6/phase6-render.js?v=27.0.16"></script>
+<script src="./js/phase6/phase6-flows.js?v=27.0.16"></script>
+<script src="./js/phase6/phase6-features.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-app-state-navigation.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-storage-days.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-core-runtime.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-profiles-settings.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-meals-body.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-history.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-sport-sleep.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-diabetes.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-watch-ui.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-engine-core.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-app-init.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-shell-observers.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-compat-ui.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-carb-patches.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-compromise-ui.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-training-load-matrix.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-cloud-refresh.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-cloud-sync.js?v=27.0.16"></script>
+<script src="./js/daily-ui.js?v=27.0.16"></script>
+<script src="./js/phase6/phase6-bootstrap.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-mobile-discrete-steppers.js?v=27.0.16"></script>
+<script src="./js/legacy/legacy-playful-tracking.js?v=27.0.16"></script>
+<script src="./js/phase6/phase6-nutriapp-bridge.js?v=27.0.16"></script>
+<script src="./js/phase6/phase6-mobile-daily.js?v=27.0.16"></script>
+<script src="./js/phase6/phase6-meal-suggest.js?v=27.0.16"></script>
 <section class="card">
 <h2>Sources</h2>
 <p class="muted" style="margin-top:.4rem">
