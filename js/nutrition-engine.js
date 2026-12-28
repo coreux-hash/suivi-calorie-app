@@ -22,7 +22,7 @@
       h: toNum(raw.height),
       w: toNum(raw.weight),
       montre: toNum(raw.montre),
-      errPct: Math.max(0, toNum(raw.errPct)),
+      errPct: DayDomain.clampErrPct(toNum(raw.errPct)), // v27.0.19 (P1-2) : 0–50 %
       errMode: raw.errMode || 'conservative',
       dietMode: raw.dietMode || 'cut_standard',
       goalPctRaw,
@@ -91,7 +91,8 @@
       } else if (fatNeeded >= fatMin) {
         targetF = fatNeeded;
       } else {
-        // Incompatible avec la cible kcal et le plancher : plancher lipides conservé, glucides remontés.
+        // Incompatible avec la cible kcal et le plancher : plancher lipides conservé, les glucides prennent ce qui reste
+        // (moins que le palier demandé, jamais plus). v27.0.19 : commentaire corrigé, calcul inchangé.
         lowCarbImpossible = true;
         targetF = fatMin;
         targetC = Math.max(0, (targetKcal - (targetP * 4) - (targetF * 9)) / 4);

@@ -14,7 +14,15 @@
     const glucose=!!(d.diabGlucose?.length||d.diabMeals?.length||d.hba1c>0||Object.entries(meta).some(([k,x])=>k!=='updatedAt'&&x&&x!=='0'));
     return {sport,spend,meals,sleep,body,glucose,recorded:sport||spend||meals||sleep||body||glucose};
   }
+  /* v27.0.19 (P1-2) : la marge est bornée à 0–50 %. Au-delà de 100 %, « retirer la marge » donnait une dépense négative.
+     Même borne pour le champ #errPct, pour normalize() et ici. */
+  const ERR_PCT_MAX=50;
+  function clampErrPct(value){
+    const n=Number(value);
+    return Number.isFinite(n)?Math.min(ERR_PCT_MAX,Math.max(0,n)):0;
+  }
   function energy(raw,mode,error,pct){
+    error=clampErrPct(error);
     const factor=mode==='conservative' ? 1-error/100 : mode==='optimistic' ? 1+error/100 : 1;
     const montreAdjusted=raw*factor;
     return {montreAdjusted,targetKcal:montreAdjusted*(pct/100)};
@@ -121,7 +129,7 @@
       spendAvg:mean(spend),eatAvg:mean(eat),defAvg,projWkKg,theoWkKg:projWkKg,realWkKg,
       quality:{days:rows.length,spendDays:spend.length,eatDays:eat.length,weightDays:a.length,previousWeightDays:b.length,paired:paired.length,minPaired:TREND_MIN_PAIRED}};
   }
-  const api=Object.freeze({today,facts,energy,totals,withTotals,reconcile,windowDays,mealNeedsCheck,trend});
+  const api=Object.freeze({today,facts,ERR_PCT_MAX,clampErrPct,energy,totals,withTotals,reconcile,windowDays,mealNeedsCheck,trend});
   root.DayDomain=api;
   if(typeof module==='object')module.exports=api;
 })(globalThis);
