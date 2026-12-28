@@ -173,6 +173,16 @@
     return 10*weightKg + 6.25*heightCm - 5*ageY - 161;
   }
 
+  /* v27.0.13 : dépense journalière estimée sans montre = métabolisme de base × facteur de la journée habituelle,
+     arrondie à 10 kcal. null si le type de journée est inconnu ou si le profil ne permet pas le calcul. */
+  const DAY_KIND_FACTORS = Object.freeze({ sit: 1.2, move: 1.375, sport: 1.55 });
+  function estimateSpend(sex, weightKg, heightCm, ageY, kind){
+    const factor = Object.prototype.hasOwnProperty.call(DAY_KIND_FACTORS, kind) ? DAY_KIND_FACTORS[kind] : 0;
+    if (!factor || !(weightKg > 0) || !(heightCm > 0) || !(ageY > 0)) return null;
+    const value = Math.round(bmr(sex, weightKg, heightCm, ageY) * factor / 10) * 10;
+    return value > 0 ? value : null;
+  }
+
   /* Durée d'une nuit entre deux heures « HH:MM ». null si l'une des deux est illisible. */
   function sleepMinutes(bed, wake){
     if (!bed || !wake) return null;
@@ -189,7 +199,7 @@
     return per100 * grams / 100;
   }
 
-  const api = Object.freeze({ toNum, clamp, normalize, effectiveFat, plan, remaining, bmr, sleepMinutes, portion });
+  const api = Object.freeze({ toNum, clamp, normalize, effectiveFat, plan, remaining, bmr, sleepMinutes, portion, DAY_KIND_FACTORS, estimateSpend });
   root.NutritionEngine = api;
   if (typeof module === 'object') module.exports = api;
 })(globalThis);
