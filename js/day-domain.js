@@ -32,6 +32,28 @@
     }
     return {...day,eaten,remaining};
   }
+  /* v27.0.17 (P0-2) : la copie récente reste la base. Une rubrique qu'elle ne porte pas du tout est reprise de l'ancienne ;
+     une rubrique présente mais vide ({}, [], agrégat à zéro) est une suppression, respectée. Rien n'est fusionné à l'intérieur
+     d'une rubrique : si les deux copies la portent, la récente gagne.
+     Mesures du corps : `null` est écrit aussi bien par un effacement que par un simple enregistrement de la journée ;
+     il est traité comme « non saisi », champ par champ.
+     Dépense et cibles : écrites ensemble par le calcul, reprises ensemble quand la copie récente n'a pas de dépense confirmée
+     et que l'ancienne en a une, ou quand la copie récente n'a aucun de ces champs. */
+  const SECTIONS=[['sport','sportSessions'],['sleep'],['diabGlucose'],['diabMeals'],['diabMeta'],['diabSettings']];
+  const BODY=['morningWeight','fatPct','musclePct','boneKg'];
+  const COMPUTED=['watchBrand','montreRaw','montreAdjusted','energyExplicit','errPct','errMode','dietMode','goalPct','protPerKg','fatPerKgEff',
+    'targetKcal','targetP','targetC','targetF','targetCraw','carbGoal','carbCapGPerKg','ratioCP','bmr'];
+  function inherit(result,newer,older){
+    const has=(d,k)=>d[k]!=null;
+    for(const keys of SECTIONS){
+      if(keys.some(k=>has(newer,k)))continue;
+      for(const k of keys)if(has(older,k))result[k]=older[k];
+    }
+    for(const k of BODY)if(!has(newer,k)&&older[k]>0)result[k]=older[k];
+    if(!facts(newer).spend&&(facts(older).spend||!COMPUTED.some(k=>has(newer,k)))){
+      for(const k of COMPUTED)if(has(older,k))result[k]=older[k];
+    }
+  }
   // Old snapshots have no deletion log. The newest explicit list is authoritative.
   // Two tracked lists can merge disjoint additions and honour explicit deletions.
   function reconcile(a,b){
@@ -39,7 +61,9 @@
     const tracked=Array.isArray(newer.removedMealIds)&&Array.isArray(older.removedMealIds);
     const removed=new Set([...(newer.removedMealIds||[]),...(older.removedMealIds||[])]);
     const result={...newer};
+    inherit(result,newer,older);
     if(!Array.isArray(newer.meals)&&!newer.eaten&&Array.isArray(older.meals))result.meals=older.meals;
+    else if(!Array.isArray(newer.meals)&&!newer.eaten&&older.eaten)result.eaten=older.eaten; // v27.0.17 : ancien format, total sans liste
     if(Array.isArray(result.meals)){
       const rows=tracked?[...(older.meals||[]),...result.meals]:result.meals;
       const map=new Map(), seen=new Map();
