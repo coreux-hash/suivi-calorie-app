@@ -1169,6 +1169,7 @@ $("sportSessionsList")?.addEventListener("click", (ev) => {
   // Transfert manuel entre appareils (presse-papier / fichier)
   $("btnCopyDays")?.addEventListener("click", () => window.copyDaysJson?.());
   $("btnDownloadDays")?.addEventListener("click", () => window.downloadDaysJson?.());
+  $("btnDownloadRawDays")?.addEventListener("click", () => window.downloadRawDays?.()); // v27.0.18
   $("btnImportDaysFile")?.addEventListener("click", () => $("daysJsonFile")?.click());
   $("daysJsonFile")?.addEventListener("change", (ev) => {
     const file = ev.target?.files?.[0];

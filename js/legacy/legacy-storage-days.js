@@ -35,12 +35,69 @@
     return global.saveProfileSettings();
   }
 
-  function loadDays() {
-    try { return JSON.parse(global.AppStorage.get(global.DAYS_KEY()) || '[]'); }
-    catch (_) { return []; }
+  /* v27.0.18 (P0-3) : trois états de lecture du journal d'un profil.
+     'empty'      rien d'enregistré (clé absente ou vide) ;
+     'ok'         une liste JSON lisible ;
+     'unreadable' un contenu présent qui n'est pas une liste JSON (tronqué, abîmé).
+     Dans le troisième état, la clé n'est plus écrite et son contenu brut reste tel quel. */
+  function readDaysState(profileId) {
+    let raw = null;
+    try { raw = global.AppStorage.get(profileId ? global.AppStorage.keys.days(profileId) : global.DAYS_KEY()); }
+    catch (_) { raw = null; }
+    if (raw == null || raw === '') return { status: 'empty', days: [], raw: null };
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return { status: 'ok', days: parsed, raw };
+    } catch (_) {}
+    return { status: 'unreadable', days: [], raw };
   }
 
-  function saveDays(days) { global.AppStorage.set(global.DAYS_KEY(), JSON.stringify(days)); }
+  /* Seul message de cet état : affiché tant que le journal du profil actif est illisible. */
+  function syncDaysNotice(state) {
+    const el = $('daysUnreadableNotice');
+    if (!el) return;
+    const show = state.status === 'unreadable';
+    if (el.hidden !== show) return;
+    el.hidden = !show;
+    /* Le message vit dans la barre fixe : sa hauteur est remesurée pour décaler le contenu. */
+    if (typeof global.phase6SyncAppbarHeightVar === 'function') global.phase6SyncAppbarHeightVar();
+  }
+
+  /* Vrai si le journal du profil (actif par défaut) est illisible : l'appelant n'écrit ni n'envoie rien. */
+  function daysWriteBlocked(profileId) {
+    const state = readDaysState(profileId);
+    if (!profileId || String(profileId) === String(activeProfileId())) syncDaysNotice(state);
+    return state.status === 'unreadable';
+  }
+
+  function downloadRawDays() {
+    const state = readDaysState();
+    if (state.status !== 'unreadable') return false;
+    try {
+      const blob = new global.Blob([state.raw], { type: 'text/plain;charset=utf-8' });
+      const url = global.URL.createObjectURL(blob);
+      const a = global.document.createElement('a');
+      a.href = url;
+      a.download = 'suivicalorieapp-' + activeProfileId() + '-journal-brut-' + isoToday() + '.txt';
+      global.document.body.appendChild(a);
+      a.click();
+      global.document.body.removeChild(a);
+      global.setTimeout(function () { try { global.URL.revokeObjectURL(url); } catch (_) {} }, 0);
+      return true;
+    } catch (_) { return false; }
+  }
+
+  function loadDays() {
+    const state = readDaysState();
+    syncDaysNotice(state);
+    return state.days;
+  }
+
+  function saveDays(days) {
+    if (daysWriteBlocked()) return false;
+    global.AppStorage.set(global.DAYS_KEY(), JSON.stringify(days));
+    return true;
+  }
 
   function getDay(dateStr) { return loadDays().find(d => d.date === dateStr) || null; }
 
@@ -128,6 +185,7 @@
   function importDaysFromText(text) {
     const raw = String(text || '').trim();
     if (!raw) return false;
+    if (daysWriteBlocked()) return false; // v27.0.18 : journal illisible, rien n'est fusionné ni écrit
 
     let payload;
     try { payload = JSON.parse(raw); }
@@ -336,6 +394,9 @@
   global.phase6CompatRenderHistoryPanels = phase6CompatRenderHistoryPanels;
   global.phase6CompatRenderHistory = phase6CompatRenderHistory;
   global.phase6CompatSaveProfileSettings = phase6CompatSaveProfileSettings;
+  global.readDaysState = readDaysState;
+  global.daysWriteBlocked = daysWriteBlocked;
+  global.downloadRawDays = downloadRawDays;
   global.loadDays = loadDays;
   global.saveDays = saveDays;
   global.getDay = getDay;

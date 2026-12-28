@@ -147,20 +147,26 @@ async function cloudGetUser(){
 function buildLocalSnapshot(profileId){
   let settings = null;
   try { settings = JSON.parse(AppStorage.get(settingsKeyFor(profileId)) || 'null'); } catch {}
-  let days = [];
-  try { days = JSON.parse(AppStorage.get(daysKeyFor(profileId)) || '[]'); } catch { days = []; }
+  // v27.0.18 : même lecture à trois états que loadDays ; un journal illisible n'est jamais envoyé (cloudDaysBlocked).
+  const days = readDaysState(profileId).days;
 
   return {
     schemaVersion: 1,
     profileId,
     settings: settings || null,
-    days: Array.isArray(days) ? days : [],
+    days,
     updatedAt: new Date().toISOString()
   };
 }
 
+/* v27.0.18 (P0-3) : journal illisible = aucun transfert, dans aucun sens. */
+function cloudDaysBlocked(){
+  return daysWriteBlocked(getActiveProfile() || 'default');
+}
+
 function writeSnapshotToLocal(snapshot){
   const profileId = snapshot?.profileId || getActiveProfile() || 'default';
+  if (daysWriteBlocked(profileId)) return false;
   if (snapshot?.settings) AppStorage.set(settingsKeyFor(profileId), JSON.stringify(snapshot.settings));
   if (Array.isArray(snapshot?.days)) AppStorage.set(daysKeyFor(profileId), JSON.stringify(snapshot.days));
 }
@@ -199,6 +205,7 @@ function mergeSnapshots(localSnap, cloudSnap){
 }
 
 async function cloudPull(){
+  if (cloudDaysBlocked()) return;
   if (!cloudMarkReadyState()) return;
   const user = await cloudGetUser();
   if (!user) { setCloudStatusFromState('Non connecté. Demande un lien puis valide-le dans ta boîte mail.', { includeRedirect: true }); return; }
@@ -228,6 +235,7 @@ async function cloudPull(){
 }
 
 async function cloudPush(){
+  if (cloudDaysBlocked()) return;
   if (!cloudMarkReadyState()) return;
   const user = await cloudGetUser();
   if (!user) { setCloudStatusFromState('Non connecté. Demande un lien puis valide-le dans ta boîte mail.', { includeRedirect: true }); return; }
@@ -254,6 +262,7 @@ async function cloudPush(){
 }
 
 async function cloudSync(){
+  if (cloudDaysBlocked()) return;
   if (!cloudMarkReadyState()) return;
   const user = await cloudGetUser();
   if (!user) { setCloudStatusFromState('Non connecté. Demande un lien puis valide-le dans ta boîte mail.', { includeRedirect: true }); return; }
