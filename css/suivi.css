@@ -187,3 +187,9 @@ details summary::before{margin-right:.5rem}
 /* Ordinateur : le marqueur natif s'ajoutait à la flèche « ▸ » (deux flèches). Même règle que sur mobile depuis la v23. */
 details>summary{list-style:none}
 details>summary::marker{content:""}
+
+/* v27.0.13 : sans montre — trois boutons de journée habituelle dans « Ce que tu brûles ». */
+.dayKindSeg{width:100%;margin:.6rem 0 .2rem}
+.dayKindSeg[hidden]{display:none}
+.dayKindSeg button{flex:1 1 0;min-width:0;min-height:44px;padding:.45rem .2rem;font-size:.92rem;white-space:nowrap}
+.card.is-noWatch .watchOnlyHint{display:none}
