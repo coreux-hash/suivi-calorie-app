@@ -114,3 +114,21 @@ test('moteur : aucune dépendance au DOM ni au stockage', () => {
   const source = require('node:fs').readFileSync(require.resolve('../js/nutrition-engine.js'), 'utf8');
   assert.doesNotMatch(source, /document\.|getElementById|querySelector|localStorage|sessionStorage|window\./);
 });
+
+/* v27.0.13 : dépense estimée sans montre. */
+test('moteur : estimation sans montre selon la journée habituelle', () => {
+  // homme, 30 ans, 70 kg, 175 cm : métabolisme de base 1 648,75
+  assert.equal(E.estimateSpend('M', 70, 175, 30, 'sit'), 1980);
+  assert.equal(E.estimateSpend('M', 70, 175, 30, 'move'), 2270);
+  assert.equal(E.estimateSpend('M', 70, 175, 30, 'sport'), 2560);
+  // femme, mêmes mesures : 1 482,75
+  assert.equal(E.estimateSpend('F', 70, 175, 30, 'move'), 2040);
+  assert.deepEqual(E.DAY_KIND_FACTORS, { sit: 1.2, move: 1.375, sport: 1.55 });
+});
+test('moteur : estimation sans montre refusée si le type ou le profil manque', () => {
+  for (const kind of ['', 'none', 'toString', undefined, null]) assert.equal(E.estimateSpend('M', 70, 175, 30, kind), null);
+  assert.equal(E.estimateSpend('M', 0, 175, 30, 'move'), null);
+  assert.equal(E.estimateSpend('M', 70, 0, 30, 'move'), null);
+  assert.equal(E.estimateSpend('M', 70, 175, 0, 'move'), null);
+  assert.equal(E.estimateSpend('F', 20, 100, 90, 'sit'), 260); // valeurs extrêmes : 214 × 1,2 arrondi à 10
+});

@@ -22,12 +22,12 @@ function seed(s){ if(localStorage.length)return; const d={termsAccepted_v1:'1'};
   assert.equal(r.mode,'none');assert.equal(r.disabled,true);
   for(const brand of ['polar','garmin','apple']){await set(p,'watchBrand',brand);await p.waitForTimeout(400);r=await read(p);
     assert.equal(r.brand,brand);assert.equal(r.mode,'none',brand);assert.equal(r.disabled,true);assert.match(r.info,/Marge proposée : \d+ %/)}
-  assert.equal(r.pct,'25');
+  assert.equal(r.pct,'0'); // v27.0.14 : 0 affiché tant que la marge n'est pas appliquée (25 % reste proposé)
   assert.deepEqual(p.errors,[]);await p.close();
   // 2. Profil existant : son choix de marge est conservé au chargement
   for(const [mode,adj] of [['conservative',2400],['optimistic',3600],['none',3000]]){
     p=await open({...base,errPct:20,errMode:mode,useMode:'expert'});r=await read(p);
-    assert.equal(r.mode,mode);assert.equal(r.pct,'20');assert.equal(r.adj,adj);assert.equal(r.disabled,mode==='none');
+    assert.equal(r.mode,mode);assert.equal(r.pct,mode==='none'?'0':'20');assert.equal(r.adj,adj);assert.equal(r.disabled,mode==='none');
     assert.deepEqual(p.errors,[]);await p.close();
   }
   // 3. Mode Sportif : le choix du mode est visible, et retirer la marge fonctionne
