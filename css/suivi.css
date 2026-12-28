@@ -193,3 +193,9 @@ details>summary::marker{content:""}
 .dayKindSeg[hidden]{display:none}
 .dayKindSeg button{flex:1 1 0;min-width:0;min-height:44px;padding:.45rem .2rem;font-size:.92rem;white-space:nowrap}
 .card.is-noWatch .watchOnlyHint{display:none}
+/* v27.0.18 : journal illisible — seul message de cet état, dans la barre fixe (hauteur remesurée par --appbar-h). */
+.daysUnreadable{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4rem .75rem;padding:.5rem .85rem;background:linear-gradient(var(--warn),var(--warn)),var(--surface);border-top:1px solid var(--warn-b);color:var(--text26)}
+.daysUnreadable[hidden]{display:none}
+.daysUnreadable p{margin:0;min-width:0}
+.daysUnreadable button{flex:0 0 auto;width:auto;min-height:44px;margin:0}
+@media (min-width:861px){.appbar:has(.daysUnreadable:not([hidden]))~.container{padding-top:calc(var(--appbar-h,72px) + 9px)}}
