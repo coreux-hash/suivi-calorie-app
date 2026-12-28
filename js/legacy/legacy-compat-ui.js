@@ -73,6 +73,8 @@
      mais le mode par défaut est « Garder le chiffre tel quel » : l'utilisateur choisit de la retirer ou de l'ajouter.
      Avant : conservative ou optimistic selon la marque (Polar, Garmin, COROS, Suunto ajoutaient la marge). */
   const WATCH_ESTIMATION_PROFILES = {
+    /* v27.0.13 : pas de montre. Aucune marge ; l'estimation par défaut vient de la journée habituelle. */
+    none:{ label:"Sans montre", defaultErrPct:0, defaultMode:"none", confidence:"variable", role:"estimation à partir du profil", notes:"Pas de chiffre de montre. La dépense est estimée à partir du profil et de la journée habituelle." },
     custom:{ label:"Personnalisé", defaultErrPct:20, defaultMode:"none", confidence:"variable", role:"aucune hypothèse", notes:"Aucune hypothèse implicite. L’erreur est définie par l’utilisateur." },
     apple:{ label:"Apple Watch", defaultErrPct:25, defaultMode:"none", confidence:"modérée", role:"profil statistique", notes:"Profil d’estimation initial. Forte variabilité selon l’activité." },
     garmin:{ label:"Garmin", defaultErrPct:20, defaultMode:"none", confidence:"modérée", role:"profil statistique", notes:"Profil d’estimation initial. Variabilité importante selon contexte." },
@@ -85,7 +87,11 @@
     fitbit:{ label:"Fitbit / Google", defaultErrPct:25, defaultMode:"none", confidence:"modérée", role:"profil statistique", notes:"Variabilité importante selon activité. Utile pour tendances." }
   };
 
-  function applyBrandPreset(brandKey, force = false) {
+  /* v27.0.16 : options.fresh = formulaire remis aux valeurs d'origine avant la lecture des réglages d'un profil
+     (loadProfileSettings). Comme au démarrage, la marque affichée juste avant ne compte pas : aucune bascule
+     montre / sans montre, rien n'est écrit. */
+  function applyBrandPreset(brandKey, force = false, options = {}) {
+    if (options && options.fresh) shownBrand = null;
     const p = WATCH_ESTIMATION_PROFILES[brandKey] || WATCH_ESTIMATION_PROFILES.custom;
     const infoEl = global.document.getElementById("watchProfileInfo");
 
@@ -102,9 +108,89 @@
     }
 
     if (force) {
-      if ($("errPct")) $("errPct").value = p.defaultErrPct;
+      if ($("errPct")) { delete $("errPct").dataset.keptPct; $("errPct").value = p.defaultErrPct; }
       if ($("errMode")) $("errMode").value = p.defaultMode;
+      syncErrPctDisplay(); // v27.0.14 : 0 affiché tant que la marge n'est pas appliquée
+      /* v27.0.13 : la journée habituelle ne vaut que sans montre. */
+      if (brandKey !== NO_WATCH_BRAND && $("dayKind")) $("dayKind").value = "";
+      /* v27.0.15 : chaque mode retrouve sa valeur. shownBrand vaut null au démarrage : rien n'est écrit au chargement.
+         - Sans montre -> montre : la dernière valeur réglée avec une montre ; s'il n'y en a jamais eu,
+           l'estimation « Avec sport » (v27.0.14).
+         - Montre -> sans montre : la valeur de la montre est mémorisée, le dernier type de journée choisi
+           est rallumé (« Avec sport » s'il n'y en a jamais eu) et l'estimation recalculée.
+         - D'une montre à une autre : rien. */
+      const wasNoWatch = shownBrand === NO_WATCH_BRAND, nowNoWatch = brandKey === NO_WATCH_BRAND;
+      if (shownBrand !== null && wasNoWatch && !nowNoWatch) {
+        const kept = Number($("watchMontre")?.value);
+        writeDefaultSpend(kept > 0 ? kept : estimateDefaultSpend("sport"));
+      } else if (shownBrand !== null && !wasNoWatch && nowNoWatch) {
+        const current = Number($("watchDefault")?.value);
+        if ($("watchMontre") && current > 0) $("watchMontre").value = String(current);
+        const kinds = global.NutritionEngine?.DAY_KIND_FACTORS || {};
+        const last = $("lastDayKind")?.value || "";
+        const kind = Object.prototype.hasOwnProperty.call(kinds, last) ? last : "sport";
+        if ($("dayKind")) $("dayKind").value = kind;
+        if ($("lastDayKind")) $("lastDayKind").value = kind;
+        writeDefaultSpend(estimateDefaultSpend(kind));
+      }
     }
+  }
+
+  /* v27.0.14 : marge non appliquée (mode « Garder le chiffre tel quel » ou sans montre) -> le champ grisé affiche 0.
+     Le pourcentage réel reste dans data-kept-pct : c'est lui que lisent la sauvegarde du profil et le calcul,
+     et il revient dans le champ dès que la marge est de nouveau appliquée. */
+  let shownBrand = null; // dernière marque vue par syncSettingsHints
+  function syncErrPctDisplay() {
+    const pct = $("errPct");
+    if (!pct) return;
+    const off = isNoWatch() || ($("errMode")?.value || "conservative") === "none";
+    if (off) {
+      if (pct.value !== "0") pct.dataset.keptPct = pct.value;
+      else if (pct.dataset.keptPct == null) pct.dataset.keptPct = "0";
+      pct.value = "0";
+    } else if (pct.dataset.keptPct != null) {
+      if (pct.value === "0") pct.value = pct.dataset.keptPct;
+      delete pct.dataset.keptPct;
+    }
+  }
+
+  /* v27.0.13 : mode « Sans montre ». Le type de journée (#dayKind : sit, move, sport ou vide) est un réglage du profil.
+     Tant qu'il est renseigné, « Estimation par défaut » vaut NutritionEngine.estimateSpend(profil, type). */
+  const NO_WATCH_BRAND = "none";
+  const isNoWatch = () => $("watchBrand")?.value === NO_WATCH_BRAND;
+  function estimateDefaultSpend(kind) {
+    const NE = global.NutritionEngine;
+    if (!NE?.estimateSpend) return null;
+    return NE.estimateSpend($("sex")?.value, NE.toNum($("weight")?.value), NE.toNum($("height")?.value), NE.toNum($("age")?.value), kind);
+  }
+  function writeDefaultSpend(value) {
+    const field = $("watchDefault");
+    if (!field || !(value > 0) || Number(field.value) === value) return false;
+    field.value = String(value);
+    field.dispatchEvent(new Event("change", { bubbles: true })); // chemin existant : validation, sauvegarde, recalcul
+    return true;
+  }
+  /* Appui sur un des trois boutons. */
+  function chooseDayKind(kind) {
+    if (!isNoWatch() || !$("dayKind") || !global.NutritionEngine?.DAY_KIND_FACTORS?.[kind]) return;
+    $("dayKind").value = kind;
+    if ($("lastDayKind")) $("lastDayKind").value = kind; // v27.0.15
+    if (!writeDefaultSpend(estimateDefaultSpend(kind))) {
+      if (typeof global.saveProfileSettings === "function") global.saveProfileSettings();
+      syncSettingsHints();
+    }
+  }
+  /* Sexe, âge, taille ou poids modifié : l'estimation suit tant qu'un bouton est allumé. */
+  function refreshDayKindEstimate() {
+    const kind = $("dayKind")?.value || "";
+    if (!isNoWatch() || !kind) return;
+    writeDefaultSpend(estimateDefaultSpend(kind));
+  }
+  /* Chiffre tapé à la main dans « Estimation par défaut » : il prime, les boutons s'éteignent. */
+  function clearDayKind() {
+    if (!$("dayKind") || !$("dayKind").value) return;
+    $("dayKind").value = "";
+    syncSettingsHints();
   }
 
   /* v27.0.5 : deux repères de saisie dans les Réglages. Aucun calcul, aucune valeur modifiée.
@@ -127,8 +213,35 @@
       if (odd) height.setAttribute("aria-invalid", "true"); else height.removeAttribute("aria-invalid");
     }
     const pct = $("errPct"), hint = $("errPctHint"), mode = $("errMode")?.value || "conservative";
-    if (pct) pct.disabled = mode === "none";
-    if (hint) hint.textContent = ERR_PCT_HINTS[mode] || ERR_PCT_HINTS.conservative;
+    /* v27.0.13 : sans montre, marge et kcal de séance grisés, trois boutons de journée habituelle affichés. */
+    const noWatch = isNoWatch();
+    syncErrPctDisplay();
+    shownBrand = $("watchBrand")?.value ?? null;
+    if (pct) pct.disabled = noWatch || mode === "none";
+    if ($("errMode")) $("errMode").disabled = noWatch;
+    if (hint) { hint.textContent = ERR_PCT_HINTS[mode] || ERR_PCT_HINTS.conservative; hint.hidden = noWatch; }
+    $("watchBrand")?.closest(".card")?.classList.toggle("is-noWatch", noWatch);
+    const seg = $("dayKindSeg");
+    if (seg) {
+      seg.hidden = !noWatch;
+      const kind = $("dayKind")?.value || "";
+      seg.querySelectorAll("[data-day-kind]").forEach((button) => {
+        const on = button.dataset.dayKind === kind;
+        button.classList.toggle("is-active", on);
+        button.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    const sportKcal = $("sportKcal");
+    if (sportKcal) {
+      sportKcal.disabled = noWatch;
+      if (noWatch) {
+        sportKcal.placeholder = "Sans montre";
+        if (!(Number(sportKcal.value) > 0)) sportKcal.value = "";
+      } else {
+        sportKcal.removeAttribute("placeholder");
+        if (sportKcal.value === "") sportKcal.value = "0";
+      }
+    }
   }
 
   function setPositioningCopy(mode) {
@@ -855,6 +968,10 @@
     normCarbGoalKey,
     applyBrandPreset,
     syncSettingsHints,
+    chooseDayKind,
+    refreshDayKindEstimate,
+    clearDayKind,
+    syncErrPctDisplay,
     setPositioningCopy,
     applyUseMode,
     closeMenu,

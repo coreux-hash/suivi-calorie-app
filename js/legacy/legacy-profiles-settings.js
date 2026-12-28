@@ -75,8 +75,11 @@ const ACTIVE_PROFILE_KEY = AppStorage.keys.activeProfile;
 
           watchBrand: $("watchBrand").value,
           montre: toNum($("watchDefault").value),
-          errPct: toNum($("errPct")?.value),
+          errPct: toNum($("errPct")?.dataset.keptPct ?? $("errPct")?.value), // v27.0.14
           errMode: $("errMode")?.value,
+          dayKind: $("dayKind")?.value || "", // v27.0.13 : journée habituelle, sans montre
+          lastDayKind: $("lastDayKind")?.value || "", // v27.0.15 : dernier type de journée choisi
+          watchMontre: toNum($("watchMontre")?.value), // v27.0.15 : dernière valeur par défaut réglée avec une montre
 
           dietMode: $("dietMode")?.value,
           goalPct: toNum($("goalPct")?.value),
@@ -101,6 +104,41 @@ const ACTIVE_PROFILE_KEY = AppStorage.keys.activeProfile;
         AppStorage.set(SETTINGS_KEY(), JSON.stringify(payload));
       }
 
+      /* v27.0.16 (P0-1) : avant de lire les réglages d'un profil, le formulaire est remis aux valeurs d'origine
+         de index.html (attributs value, selected et checked), dont « Sans montre » et 2 600. Avant, un champ
+         absent des réglages lus gardait la valeur du profil précédent : un profil neuf héritait de tout, un ancien
+         profil partiel de ce qui lui manquait, et la première modification l'enregistrait chez lui.
+         Le résultat est le même qu'à l'ouverture de l'app sur ce profil. Rien n'est enregistré ici : aucun
+         événement n'est émis, saveProfileSettings n'est pas appelé.
+         #lowCarbStep n'est pas encore enregistré dans les réglages (P1-3) : il n'est remis à l'origine que si
+         le profil chargé change, pour ne pas l'effacer lors d'une simple relecture du même profil. */
+      const PROFILE_SETTINGS_FIELD_IDS = [
+        "sex", "age", "height", "weight",
+        "watchBrand", "watchDefault", "montre", "errPct", "errMode", "dayKind", "lastDayKind", "watchMontre",
+        "dietMode", "goalPct", "protPerKg", "fatPerKg", "fatFloorGPerKg",
+        "carbGoal", "carbCapGPerKg", "ratioCP", "lowCarbEnabled", "lowCarbLevel", "lowCarbStep",
+        "useMode", "diabEnabled"
+      ];
+      const PROFILE_UNSAVED_FIELD_IDS = ["lowCarbStep"];
+      let lastLoadedSettingsProfile = null;
+      function resetProfileSettingsForm(sameProfile) {
+        for (const id of PROFILE_SETTINGS_FIELD_IDS) {
+          const field = $(id);
+          if (!field || (sameProfile && PROFILE_UNSAVED_FIELD_IDS.includes(id))) continue;
+          if (field.type === "checkbox") field.checked = field.defaultChecked;
+          else if (field.tagName === "SELECT") {
+            const initial = Array.from(field.options).findIndex(option => option.defaultSelected);
+            field.selectedIndex = initial >= 0 ? initial : 0;
+          } else field.value = field.defaultValue;
+        }
+        if ($("compromiseSelect")) {
+          $("compromiseSelect").dataset.pendingCompromiseId = "";
+          window.__CompromiseUI?.reloadCustomCompromises?.({ preferredValue: "" });
+          $("compromiseSelect").value = "";
+        }
+        applyBrandPreset($("watchBrand")?.value, true, { fresh: true }); // comme au démarrage (afterAppBoot)
+      }
+
       function loadProfileSettings() {
         let payload = null;
         let hasPersistedSettings = false;
@@ -110,6 +148,16 @@ const ACTIVE_PROFILE_KEY = AppStorage.keys.activeProfile;
           payload = raw ? JSON.parse(raw) : null;
         } catch {}
 
+        /* v27.0.16 (P0-1). Réglages présents mais illisibles : comportement inchangé, le formulaire n'est pas touché. */
+        if (payload || !hasPersistedSettings) {
+          const profileId = getActiveProfile() || "default";
+          resetProfileSettingsForm(profileId === lastLoadedSettingsProfile);
+          lastLoadedSettingsProfile = profileId;
+        }
+        if ($("dayKind")) $("dayKind").value = ""; // v27.0.13 : jamais hérité du profil précédent
+        if ($("lastDayKind")) $("lastDayKind").value = ""; // v27.0.15
+        if ($("watchMontre")) $("watchMontre").value = ""; // v27.0.15
+        if ($("errPct")) delete $("errPct").dataset.keptPct; // v27.0.14
         if (!payload && !hasPersistedSettings) {
           const defaultDietMode = 'cut_standard';
           if ($('dietMode')) $('dietMode').value = defaultDietMode;
@@ -119,6 +167,12 @@ const ACTIVE_PROFILE_KEY = AppStorage.keys.activeProfile;
           if (typeof updateFatFloorUI === 'function') updateFatFloorUI($('carbGoal')?.value || 'none');
           if (typeof lockMacroControls === 'function') lockMacroControls(false);
           window.normalizeDietPresetInputs?.(defaultDietMode);
+          /* v27.0.16 : mêmes rafraîchissements que pour un profil enregistré (plus bas), sinon l'affichage
+             dérivé (fourchette low-carb, fiche du compromis, glycémie, niveau d'affichage) reste celui du profil précédent. */
+          window.__CompromiseUI?.refresh?.({ openOnChange:false });
+          if (typeof window.syncCarbUiZone === 'function') window.syncCarbUiZone({ reason:'profile-load', refreshGoalOptions:false, keepGoalValue:true, closeHelp:true });
+          applyDiabMode($("diabEnabled")?.checked);
+          applyUseMode($("useMode")?.value || "simple");
           return;
         }
         if (!payload) return;
@@ -137,6 +191,10 @@ const ACTIVE_PROFILE_KEY = AppStorage.keys.activeProfile;
         if (has("montre")) $("watchDefault").value = $("montre").value = payload.montre;
         if (has("errPct") && $("errPct")) $("errPct").value = payload.errPct;
         if (has("errMode") && payload.errMode && $("errMode")) $("errMode").value = payload.errMode;
+        if ($("dayKind") && ["sit","move","sport"].includes(payload.dayKind) && $("watchBrand").value === "none") $("dayKind").value = payload.dayKind;
+        /* v27.0.15 : un profil 27.0.13/27.0.14 n'a pas lastDayKind ; son dayKind en tient lieu. */
+        if ($("lastDayKind")) $("lastDayKind").value = ["sit","move","sport"].includes(payload.lastDayKind) ? payload.lastDayKind : (["sit","move","sport"].includes(payload.dayKind) ? payload.dayKind : "");
+        if ($("watchMontre") && toNum(payload.watchMontre) > 0) $("watchMontre").value = String(toNum(payload.watchMontre));
 
         if (has("dietMode") && payload.dietMode && $("dietMode")) $("dietMode").value = payload.dietMode;
 

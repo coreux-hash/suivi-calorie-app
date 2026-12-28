@@ -125,7 +125,7 @@ function readComputeFields() {
     height: $("height").value,
     weight: $("weight").value,
     montre: $("montre").value,
-    errPct: $("errPct")?.value,
+    errPct: $("errPct")?.dataset.keptPct ?? $("errPct")?.value, // v27.0.14 : valeur réelle quand le champ grisé affiche 0
     errMode: $("errMode")?.value,
     dietMode: $("dietMode")?.value,
     goalPct: $("goalPct")?.value,

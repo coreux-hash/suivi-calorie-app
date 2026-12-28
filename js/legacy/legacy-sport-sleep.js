@@ -22,6 +22,7 @@ function fillSportInputsFromSession(session){
   if ($("sportMm")) $("sportMm").value = String(mm);
   if ($("sportMin")) $("sportMin").value = mins;
   if ($("sportKcal")) $("sportKcal").value = Math.max(0, toNum(session?.kcal) || 0);
+  window.__LegacyCompatUI?.syncSettingsHints?.(); // v27.0.13
 }
 
 function editSportSession(dateStr, sessionId){
@@ -43,6 +44,7 @@ function loadSportSleepIntoUI(dateStr){
   if ($("sportKcal")) $("sportKcal").value = 0;
   if ($("sportType")) $("sportType").value = "";
   resetSportEditorState();
+  window.__LegacyCompatUI?.syncSettingsHints?.(); // v27.0.13
 
   // Liste des séances déjà sauvegardées
   renderSportSessionsList(dateStr);
@@ -279,6 +281,7 @@ function clearSportInputs(){
   if ($("sportKcal")) $("sportKcal").value = 0;
   if ($("sportType")) $("sportType").value = "";
   resetSportEditorState();
+  window.__LegacyCompatUI?.syncSettingsHints?.(); // v27.0.13
 }
 
 function addSportSessionFromInputs(dateStr){

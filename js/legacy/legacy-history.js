@@ -293,6 +293,7 @@ function loadDayIntoForm(dateStr) {
 
         if (d.watchBrand) $("watchBrand").value = d.watchBrand;
         applyBrandPreset($("watchBrand").value, false);
+        if ($("errPct")) delete $("errPct").dataset.keptPct; // v27.0.14 : le pourcentage vient de cette journée
 
         if (d.montreRaw != null) $("montre").value = d.montreRaw;
         if (d.errPct != null && $("errPct")) $("errPct").value = d.errPct;

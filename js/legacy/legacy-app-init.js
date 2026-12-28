@@ -933,6 +933,19 @@ document.querySelector("#settingsTutoModal .modal__backdrop")?.addEventListener(
   $("watchBrand")?.addEventListener("change", () => {
     runSettings('handleWatchBrandChange');
   });
+  // v27.0.13 : sans montre — journée habituelle
+  $("dayKindSeg")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-day-kind]");
+    if (button) window.__LegacyCompatUI?.chooseDayKind?.(button.dataset.dayKind);
+  });
+  $("watchDefault")?.addEventListener("input", () => window.__LegacyCompatUI?.clearDayKind?.());
+  // v27.0.14 : pourcentage de marge affiché à 0 quand la marge n'est pas appliquée
+  document.addEventListener("change", (event) => {
+    if (event.target?.id === "errMode") window.__LegacyCompatUI?.syncErrPctDisplay?.();
+  }, true);
+  ["sex","age","height","weight"].forEach((id) => {
+    $(id)?.addEventListener("change", () => window.__LegacyCompatUI?.refreshDayKindEstimate?.());
+  });
 
   // Régime
   $("dietMode")?.addEventListener("change", () => {
