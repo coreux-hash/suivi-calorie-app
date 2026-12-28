@@ -124,4 +124,4 @@ button:hover{ filter: brightness(1.05); }
 }
 
 /* v27.0.5 : marge de la montre non appliquée (« Garder le chiffre tel quel ») : le pourcentage reste lisible, mais en retrait. */
-#errPct:disabled{opacity:.5}
+#errPct:disabled,#errMode:disabled,#sportKcal:disabled{opacity:.5}
