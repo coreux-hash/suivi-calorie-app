@@ -140,9 +140,23 @@
      Le pourcentage réel reste dans data-kept-pct : c'est lui que lisent la sauvegarde du profil et le calcul,
      et il revient dans le champ dès que la marge est de nouveau appliquée. */
   let shownBrand = null; // dernière marque vue par syncSettingsHints
+  /* v27.0.19 (P1-2) : marge ramenée dans 0–50 %, dans le champ et dans data-kept-pct. Un champ vide reste vide. */
+  function clampErrPctField() {
+    const pct = $("errPct");
+    const bound = global.DayDomain?.clampErrPct;
+    if (!pct || !bound) return;
+    const fix = (text) => {
+      const n = Number(String(text).replace(",", "."));
+      return (String(text).trim() === "" || !Number.isFinite(n) || bound(n) === n) ? text : String(bound(n));
+    };
+    const shown = fix(pct.value);
+    if (shown !== pct.value) pct.value = shown;
+    if (pct.dataset.keptPct != null) pct.dataset.keptPct = fix(pct.dataset.keptPct);
+  }
   function syncErrPctDisplay() {
     const pct = $("errPct");
     if (!pct) return;
+    clampErrPctField();
     const off = isNoWatch() || ($("errMode")?.value || "conservative") === "none";
     if (off) {
       if (pct.value !== "0") pct.dataset.keptPct = pct.value;
@@ -972,6 +986,7 @@
     refreshDayKindEstimate,
     clearDayKind,
     syncErrPctDisplay,
+    clampErrPctField,
     setPositioningCopy,
     applyUseMode,
     closeMenu,

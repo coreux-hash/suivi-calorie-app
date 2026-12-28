@@ -1,4 +1,11 @@
 /* Extracted from legacy-engine-compute.js — compute engine */
+/* v27.0.19 (P1-4) : low-carb impossible = protéines et lipides minimums laissent moins de glucides que le palier demandé.
+   Grammes entiers ; une décimale si les deux arrondis coïncident. */
+function lowCarbShortfallText(targetC, askedC) {
+  const whole = Math.round(targetC) !== Math.round(askedC);
+  const g = (v) => whole ? String(Math.round(v)) : (Math.round(v * 10) / 10).toFixed(1).replace(".", ",");
+  return `Avec ces minimums, il reste ${g(targetC)} g de glucides sur les ${g(askedC)} demandés.`;
+}
 function updateCarbCalcPanel(ctx){
   const rawEl = $("carbCalcRawG");
   const capEl = $("carbCalcCapG");
@@ -39,7 +46,7 @@ function updateCarbCalcPanel(ctx){
     }
     if (srcEl) srcEl.textContent = " (low-carb)";
     stEl.textContent = lowCarbImpossible
-      ? "Low-carb impossible à cette cible : lipides au plancher, glucides remontés pour respecter les calories."
+      ? lowCarbShortfallText(targetC, toNum(ctx?.lowCarbKg) * w)
       : "Low-carb : glucides plafonnés, lipides ajustés.";
     return;
   }
@@ -373,7 +380,7 @@ else kpis.appendChild(groupBmr);
     // Modes
     if (lowCarbEnabled) {
       note += ` Mode low-carb: ${round(lowCarbKg, 2)} g/kg/j.`;
-      if (lowCarbImpossible) note += " ⚠️ Low-carb incompatible avec cette cible kcal + tes planchers (on a dû remonter les glucides pour atteindre la cible kcal).";
+      if (lowCarbImpossible) note += " ⚠️ " + lowCarbShortfallText(targetC, lowCarbKg * w);
     } else if (!carbGuardEnabled) {
       note += " Repères glucidiques: désactivés.";
     }

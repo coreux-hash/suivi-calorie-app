@@ -942,6 +942,7 @@ document.querySelector("#settingsTutoModal .modal__backdrop")?.addEventListener(
   // v27.0.14 : pourcentage de marge affiché à 0 quand la marge n'est pas appliquée
   document.addEventListener("change", (event) => {
     if (event.target?.id === "errMode") window.__LegacyCompatUI?.syncErrPctDisplay?.();
+    if (event.target?.id === "errPct") window.__LegacyCompatUI?.clampErrPctField?.(); // v27.0.19 (P1-2) : avant la sauvegarde automatique
   }, true);
   ["sex","age","height","weight"].forEach((id) => {
     $(id)?.addEventListener("change", () => window.__LegacyCompatUI?.refreshDayKindEstimate?.());

@@ -296,7 +296,7 @@ function loadDayIntoForm(dateStr) {
         if ($("errPct")) delete $("errPct").dataset.keptPct; // v27.0.14 : le pourcentage vient de cette journée
 
         if (d.montreRaw != null) $("montre").value = d.montreRaw;
-        if (d.errPct != null && $("errPct")) $("errPct").value = d.errPct;
+        if (d.errPct != null && $("errPct")) { $("errPct").value = d.errPct; window.__LegacyCompatUI?.clampErrPctField?.(); } // v27.0.19 (P1-2)
         if (d.errMode && $("errMode")) $("errMode").value = d.errMode;
 
         if (d.dietMode && $("dietMode")) $("dietMode").value = d.dietMode;

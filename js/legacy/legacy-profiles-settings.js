@@ -75,7 +75,7 @@ const ACTIVE_PROFILE_KEY = AppStorage.keys.activeProfile;
 
           watchBrand: $("watchBrand").value,
           montre: toNum($("watchDefault").value),
-          errPct: toNum($("errPct")?.dataset.keptPct ?? $("errPct")?.value), // v27.0.14
+          errPct: DayDomain.clampErrPct(toNum($("errPct")?.dataset.keptPct ?? $("errPct")?.value)), // v27.0.14 ; v27.0.19 : 0–50 %
           errMode: $("errMode")?.value,
           dayKind: $("dayKind")?.value || "", // v27.0.13 : journée habituelle, sans montre
           lastDayKind: $("lastDayKind")?.value || "", // v27.0.15 : dernier type de journée choisi
@@ -93,6 +93,7 @@ const ACTIVE_PROFILE_KEY = AppStorage.keys.activeProfile;
           ratioCP: toNum($("ratioCP")?.value),
           lowCarbEnabled: !!$("lowCarbEnabled")?.checked,
           lowCarbLevel: $("lowCarbLevel")?.value || "moderate",
+          lowCarbStep: toNum($("lowCarbStep")?.value), // v27.0.19 (P1-3)
 
           useMode: $("useMode")?.value || "simple",
           compromiseId: $("compromiseSelect")?.value || "",
@@ -110,8 +111,7 @@ const ACTIVE_PROFILE_KEY = AppStorage.keys.activeProfile;
          profil partiel de ce qui lui manquait, et la première modification l'enregistrait chez lui.
          Le résultat est le même qu'à l'ouverture de l'app sur ce profil. Rien n'est enregistré ici : aucun
          événement n'est émis, saveProfileSettings n'est pas appelé.
-         #lowCarbStep n'est pas encore enregistré dans les réglages (P1-3) : il n'est remis à l'origine que si
-         le profil chargé change, pour ne pas l'effacer lors d'une simple relecture du même profil. */
+         v27.0.19 (P1-3) : #lowCarbStep est enregistré ; il suit la même règle que les autres champs. */
       const PROFILE_SETTINGS_FIELD_IDS = [
         "sex", "age", "height", "weight",
         "watchBrand", "watchDefault", "montre", "errPct", "errMode", "dayKind", "lastDayKind", "watchMontre",
@@ -119,12 +119,10 @@ const ACTIVE_PROFILE_KEY = AppStorage.keys.activeProfile;
         "carbGoal", "carbCapGPerKg", "ratioCP", "lowCarbEnabled", "lowCarbLevel", "lowCarbStep",
         "useMode", "diabEnabled"
       ];
-      const PROFILE_UNSAVED_FIELD_IDS = ["lowCarbStep"];
-      let lastLoadedSettingsProfile = null;
-      function resetProfileSettingsForm(sameProfile) {
+      function resetProfileSettingsForm() {
         for (const id of PROFILE_SETTINGS_FIELD_IDS) {
           const field = $(id);
-          if (!field || (sameProfile && PROFILE_UNSAVED_FIELD_IDS.includes(id))) continue;
+          if (!field) continue;
           if (field.type === "checkbox") field.checked = field.defaultChecked;
           else if (field.tagName === "SELECT") {
             const initial = Array.from(field.options).findIndex(option => option.defaultSelected);
@@ -149,11 +147,7 @@ const ACTIVE_PROFILE_KEY = AppStorage.keys.activeProfile;
         } catch {}
 
         /* v27.0.16 (P0-1). Réglages présents mais illisibles : comportement inchangé, le formulaire n'est pas touché. */
-        if (payload || !hasPersistedSettings) {
-          const profileId = getActiveProfile() || "default";
-          resetProfileSettingsForm(profileId === lastLoadedSettingsProfile);
-          lastLoadedSettingsProfile = profileId;
-        }
+        if (payload || !hasPersistedSettings) resetProfileSettingsForm();
         if ($("dayKind")) $("dayKind").value = ""; // v27.0.13 : jamais hérité du profil précédent
         if ($("lastDayKind")) $("lastDayKind").value = ""; // v27.0.15
         if ($("watchMontre")) $("watchMontre").value = ""; // v27.0.15
@@ -189,7 +183,7 @@ const ACTIVE_PROFILE_KEY = AppStorage.keys.activeProfile;
         applyBrandPreset($("watchBrand").value, false);
 
         if (has("montre")) $("watchDefault").value = $("montre").value = payload.montre;
-        if (has("errPct") && $("errPct")) $("errPct").value = payload.errPct;
+        if (has("errPct") && $("errPct")) { $("errPct").value = payload.errPct; window.__LegacyCompatUI?.clampErrPctField?.(); } // v27.0.19 (P1-2)
         if (has("errMode") && payload.errMode && $("errMode")) $("errMode").value = payload.errMode;
         if ($("dayKind") && ["sit","move","sport"].includes(payload.dayKind) && $("watchBrand").value === "none") $("dayKind").value = payload.dayKind;
         /* v27.0.15 : un profil 27.0.13/27.0.14 n'a pas lastDayKind ; son dayKind en tient lieu. */
@@ -213,6 +207,13 @@ const ACTIVE_PROFILE_KEY = AppStorage.keys.activeProfile;
         if (has("ratioCP") && $("ratioCP")) $("ratioCP").value = payload.ratioCP ?? 0;
         if (has("lowCarbEnabled") && $("lowCarbEnabled")) $("lowCarbEnabled").checked = !!payload.lowCarbEnabled;
         if (has("lowCarbLevel") && $("lowCarbLevel") && payload.lowCarbLevel) $("lowCarbLevel").value = payload.lowCarbLevel;
+        /* v27.0.19 (P1-3) : palier relu, borné à la plage du niveau. Absent ou illisible : valeur d'origine, que
+           l'affichage ramène ensuite dans la plage du niveau (comme avant). */
+        if (has("lowCarbStep") && $("lowCarbStep")) {
+          const range = window.__LegacyCompatUI?.LOW_CARB_GOALS?.[$("lowCarbLevel")?.value || "moderate"]?.range;
+          const step = toNum(payload.lowCarbStep);
+          if (range && step > 0) $("lowCarbStep").value = (Math.round(Math.max(range[0], Math.min(range[1], step)) * 10) / 10).toFixed(1);
+        }
         if (hadCompromiseId && $("compromiseSelect")) {
           $("compromiseSelect").dataset.pendingCompromiseId = payload.compromiseId || "";
           window.__CompromiseUI?.reloadCustomCompromises?.({ preferredValue: payload.compromiseId || '' });
