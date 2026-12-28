@@ -182,10 +182,12 @@ function diab_deleteDiabDataForDay(dateStr){
   const d = getDay(dateStr);
   if (!d) return;
   // On supprime uniquement les données diabète (journal + meta), sans toucher aux repas V1.
+  // v27.0.17 (P0-2) : rubriques laissées vides, pas retirées. Une rubrique absente serait reprise
+  // d'une copie plus ancienne à la fusion (DayDomain.reconcile) ; vide, la suppression est respectée.
   const dayObj = { ...d };
-  delete dayObj.diabGlucose;
-  delete dayObj.diabMeta;
-  delete dayObj.diabMeals; // si jamais existait dans d'anciennes versions
+  dayObj.diabGlucose = [];
+  dayObj.diabMeta = {};
+  dayObj.diabMeals = []; // si jamais existait dans d'anciennes versions
   dayObj.updatedAt = new Date().toISOString();
   upsertDay(dayObj);
 
@@ -206,10 +208,11 @@ function diab_deleteDiabHistoryRow(dateStr){
   // sans toucher aux repas V1 stockés dans d.meals
   const dayObj = { ...d };
 
-  delete dayObj.diabGlucose;
-  delete dayObj.diabMeta;
-  delete dayObj.diabSettings;
-  delete dayObj.diabMeals; // au cas où legacy
+  // v27.0.17 (P0-2) : rubriques laissées vides, pas retirées (voir diab_deleteDiabDataForDay).
+  dayObj.diabGlucose = [];
+  dayObj.diabMeta = {};
+  dayObj.diabSettings = {};
+  dayObj.diabMeals = []; // au cas où legacy
 
   dayObj.updatedAt = new Date().toISOString();
   upsertDay(dayObj);
