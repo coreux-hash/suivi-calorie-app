@@ -291,11 +291,11 @@ details>summary::marker{content:""}
 
 /* v27.0.23 — Aujourd'hui sur ordinateur : une valeur, un seul endroit. À 860 px et moins, cet espace est rendu par la surface mobile. */
 @media(min-width:861px){
- .phase2Screen :is(.phase2HeroCard--today,.phase2HeroCard--journal).phase2HeroCard{display:flex!important;align-items:center;gap:18px}
- .phase2Screen .phase2HeroCard :is(.phase2HeroQuickNav--today,.phase2HeroQuickNav--journal){flex:1;display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin:0!important;padding:0!important;border:0;background:none;box-shadow:none}
+ .phase2Screen :is(.phase2HeroCard--today,.phase2HeroCard--journal,.phase2HeroCard--history).phase2HeroCard{display:flex!important;align-items:center;gap:18px}
+ .phase2Screen .phase2HeroCard :is(.phase2HeroQuickNav--today,.phase2HeroQuickNav--journal,.phase2HeroQuickNav--history){flex:1;display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin:0!important;padding:0!important;border:0;background:none;box-shadow:none}
  .phase2HeroQuickNav--today>.quickNavNudgeWrap{width:auto;flex:none}
- .phase2Screen:is([data-tabsection=today],[data-tabsection=journalEntry]) .phase2HeroCard :is(.phase2HeroQuickNav--today,.phase2HeroQuickNav--journal) :is(.phase2HeroQuickNav__btn--today,.phase2HeroQuickNav__btn--journal){width:auto;min-height:40px!important;padding:7px 14px!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
- .phase2Screen:is([data-tabsection=today],[data-tabsection=journalEntry]) .phase2HeroCard :is(.phase2HeroQuickNav--today,.phase2HeroQuickNav--journal) :is(.phase2HeroQuickNav__btn--today,.phase2HeroQuickNav__btn--journal)>strong{min-height:0;line-height:1.2}
+ .phase2Screen:is([data-tabsection=today],[data-tabsection=journalEntry],[data-tabsection=history]) .phase2HeroCard :is(.phase2HeroQuickNav--today,.phase2HeroQuickNav--journal,.phase2HeroQuickNav--history) :is(.phase2HeroQuickNav__btn--today,.phase2HeroQuickNav__btn--journal,.phase2HeroQuickNav__btn--history){width:auto;min-height:40px!important;padding:7px 14px!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
+ .phase2Screen:is([data-tabsection=today],[data-tabsection=journalEntry],[data-tabsection=history]) .phase2HeroCard :is(.phase2HeroQuickNav--today,.phase2HeroQuickNav--journal,.phase2HeroQuickNav--history) :is(.phase2HeroQuickNav__btn--today,.phase2HeroQuickNav__btn--journal,.phase2HeroQuickNav__btn--history)>strong{min-height:0;line-height:1.2}
  /* « Jour » et « Le compte » menaient à ce qui est déjà à l'écran. L'astérisque est expliqué dans l'aide « ? ». */
  .phase2HeroQuickNav--today>:is([data-today-jump=reading],[data-today-jump=summary]),.phase2HeroCard--today>.phase2HeroQuickNavNote,
  #todayReadingPanel>.phase2Panel__head .phase2Panel__desc,#todayGoalSummarySlot,
@@ -333,3 +333,38 @@ details>summary::marker{content:""}
  #phase3BodyMetricsCard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
  #phase3BodyMetricsCard>.phase3MiniGrid{display:contents}
 }
+
+/* v27.0.25 — Historique sur ordinateur : résultats en texte, un seul niveau de cadre, pas de colonne vide. */
+@media(min-width:861px){
+ /* « Tendances » et « Poids et corps » sont juste sous « Ta semaine ». L'astérisque est expliqué dans l'aide « ? ». */
+ .phase2HeroQuickNav--history>:is([data-history-jump=trend],[data-history-jump=health]),.phase2HeroCard--history>.phase2HeroQuickNavNote,
+ .histZone .phase2Panel__desc,#historyHealthSlot .phase1SplitNote,:is(#accTrendExpert,#accHistAdvanced)>summary::after{display:none!important}
+ /* Le guide explique comment obtenir une charge : inutile dès qu'elle existe (même signal que la pastille « Sport * »). */
+ body:has(#loadSeedNudge[data-onboarding-visible="0"]) .histChargeGuide{display:none}
+ .histZone :is(#accTrendExpert,#accHistAdvanced,#historyV2Card),#sportSleep7d .card{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+ .histActivityBody.histActivityBody{grid-template-columns:minmax(0,1fr)}
+ .histZone .accTile:has(:is(#deltaRealVsTheo,#dataQuality7,#bmiWeightUsed)){grid-column:1/-1}
+ /* Mois, date et « Modifier » sur une ligne. */
+ #historyV2Card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+ .phase2Screen[data-tabsection=history] #historyV2Card>.historyV2Head{grid-template-columns:auto minmax(0,1fr);align-items:center;margin:0}
+ .phase2Screen[data-tabsection=history] #historyV2Card .historyDatePick{max-width:280px;justify-self:end}
+ #historyV2Card>#editArchive{width:auto;margin:0;padding:10px 16px}
+ #historyV2Card>.historyV2Layout{grid-column:1/-1;margin:0}
+ #histMonth{width:190px}
+ #histCalendar .calDay{height:62px;min-height:0;aspect-ratio:auto}
+}
+@media(min-width:981px){
+ #historyAnalysisZone{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto 1fr}
+ #historyAnalysisZone>.histZone__head,#playfulTrajectoryPanel{grid-column:1/-1}
+ #historyAnalysisZone .phase2HistoryRail.phase2HistoryRail{display:contents}
+ #historyTrendPanel{grid-column:1;grid-row:3/5}
+ #historyHealthPanel{grid-column:2;grid-row:3}
+ #historyActivityPanel{grid-column:2;grid-row:4}
+ /* Hors affichage « Tout », Tendances est masqué : Poids à gauche, Activité à droite. */
+ body:not([data-usemode=expert]) #historyHealthPanel{grid-column:1}
+ body:not([data-usemode=expert]) #historyActivityPanel{grid-row:3}
+}
+/* Résultats calculés : du texte, pas des champs. Même couche que les fonds de champs de palette.css. */
+@media(min-width:861px){@layer chroma{
+ html body .histZone .accGrid .accTile input[disabled]:not([type=checkbox],[type=radio]),html body .histZone #avg7Weight#avg7Weight{height:auto!important;min-height:0!important;padding:0!important;background:none!important;background-color:transparent!important;border-color:transparent!important;border-width:0!important;box-shadow:none!important;font-size:1.08rem!important;font-weight:800!important;opacity:1!important;-webkit-text-fill-color:var(--text26)}
+}}
