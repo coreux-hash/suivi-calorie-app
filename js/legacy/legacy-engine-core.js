@@ -197,9 +197,23 @@ function compute(saveToJournal = true, scrollToResults = false) {
     ? (ctx) => window.__TrainingLoadMatrix.getRuntimeRatioPolicy(ctx)
     : null;
   const targets = NutritionEngine.plan(input, fatPerKgEff, { ratioPolicy });
-  const { montreAdjusted, targetKcal, targetP, targetFbase, kcalLeftForCbase, targetCraw, targetC, targetF,
+  const { montreAdjusted, targetFbase, kcalLeftForCbase,
           carbCapGPerKg, ratioCP, carbCapGPerKgApplied, capFromGkg, capFromRatio, carbCapG, kcalRemaining,
-          lowCarbKg, lowCarbImpossible, bmr } = targets;
+          lowCarbKg, lowCarbImpossible } = targets;
+  let { targetKcal, targetP, targetCraw, targetC, targetF, bmr } = targets;
+
+  /* v27.0.20 (P1-1) : une journée autre qu'aujourd'hui garde ses cibles enregistrées. Le calcul ci-dessus part du formulaire,
+     donc du poids, de l'âge et du low-carb du profil du moment ; il ne remplace plus les cibles de cette journée, ni à l'écran
+     ni dans le journal. Seule exception : la dépense de cette journée vient d'être corrigée (la cible kcal en dépend).
+     Journée sans cibles complètes : l'écran montre le calcul du moment, rien n'en est écrit. */
+  const spendCommitted = window.__scaEnergyExplicitCommitDate === dateForDay;
+  const dayKept = dateForDay !== DayDomain.today() && !spendCommitted;
+  const kept = dayKept ? DayDomain.keptTargets(getDay(dateForDay)) : null;
+  if (kept) {
+    ({ targetKcal, targetP, targetC, targetF } = kept);
+    targetCraw = kept.targetCraw ?? targetC;
+    bmr = kept.bmr ?? bmr;
+  }
 
   // ---- UI : repères glucidiques (pédagogie)
   // v27.0.2 : la source « ratio » du plafond est transmise (elle valait toujours 0 auparavant).
@@ -220,7 +234,7 @@ function compute(saveToJournal = true, scrollToResults = false) {
   // ============================================================
   // 5) Restes (cibles - consommé)
   // ============================================================
-  const rem = NutritionEngine.remaining(targets, eaten);
+  const rem = NutritionEngine.remaining(kept ? { ...targets, ...kept } : targets, eaten);
   const remK = rem.k, remP = rem.p, remC = rem.c, remF = rem.f;
 
   window.dayBalance={date:dateForDay,montreAdjusted,targetKcal,eatenK,remK,remP,remC,remF};
@@ -441,7 +455,7 @@ else kpis.appendChild(groupBmr);
   // ============================================================
   // 10) Sauvegarde journal + settings (si demandé)
   // ============================================================
-  if (saveToJournal) {
+  if (saveToJournal && !dayKept) { // v27.0.20 (P1-1) : repas et mesures d'une autre journée sont déjà enregistrés par leur propre écriture
     const existing = getDay(dateForDay) || { date: dateForDay };
     const meals    = getMealsForDay(dateForDay);
     const energyExplicit = window.__scaEnergyExplicitCommitDate === dateForDay
