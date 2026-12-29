@@ -20,7 +20,8 @@
   };
 
   const PORTS = [
-    { selector: '.phase1PulseCard--spendEdit', mobile: 'mobileDailySpendSlot', desktop: '#journalSpend' },
+    /* v27.0.24 : hôte propre à la saisie, pour que « Confirmer la dépense » reste après elle au retour sur ordinateur. */
+    { selector: '.phase1PulseCard--spendEdit', mobile: 'mobileDailySpendSlot', desktop: '#journalSpendSlot' },
     { selector: '.phase2JournalPanel--meals', mobile: 'mobileDailyMealsSlot', desktop: '.phase2Grid--journal' },
     { selector: '.phase2JournalPanel--activity', mobile: 'mobileDailyActivitySlot', desktop: '.phase2Grid--journal' },
     { selector: '.phase2JournalPanel--sleep', mobile: 'mobileDailyMoreSlot', desktop: '.phase2Grid--journal' },
