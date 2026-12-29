@@ -5,6 +5,15 @@ window.DailyUI=(()=>{
   const fmt=d=>new Intl.DateTimeFormat('fr-BE',{day:'numeric',month:'short',year:'numeric'}).format(new Date(d+'T12:00:00'));
   const current=()=>el('dayDate')?.value||DayDomain.today();
   let binding='', previousDate='', previousProfile='', ready=false;
+  /* v27.0.21 (lot 5 bis) : seule règle qui remplit la dépense du formulaire (#montre et #todaySpendEdit).
+     La journée active garde sa dépense : confirmée, ou déjà notée si ce n'est pas aujourd'hui. Sinon, l'estimation par défaut
+     du profil. Appelée par bindDay et juste après chaque chargement des réglages d'un profil (phase6-boundaries.js), qui
+     remet #montre à la valeur par défaut. Rien n'est enregistré ici, aucun événement n'est émis. */
+  function bindSpend(date=current()){
+    const day=getDay(date), kept=DayDomain.facts(day).spend||date!==DayDomain.today();
+    el('montre').value=(kept?day?.montreRaw:null)??el('watchDefault').value;
+    el('todaySpendEdit').value=el('montre').value;
+  }
   function bindDay(date){
     const profile=getActiveProfile();
     const key=JSON.stringify([profile,date]);
@@ -20,8 +29,7 @@ window.DailyUI=(()=>{
       if(previousProfile===profile && previousDate!==DayDomain.today())window.loadProfileSettings?.();
     }
     previousProfile=profile;previousDate=date;binding=key;
-    el('montre').value=getDay(date)?.montreRaw??el('watchDefault').value;
-    el('todaySpendEdit').value=el('montre').value;
+    bindSpend(date);
     if(el('diabHistDate')) el('diabHistDate').value=date;
     window.__scaEnergyExplicitCommitDate='';
   }
@@ -132,5 +140,5 @@ window.DailyUI=(()=>{
     setTimeout(place,400);
   }
   document.addEventListener('DOMContentLoaded',()=>setTimeout(start,180));
-  return {enter,bindDay,show,refresh};
+  return {enter,bindDay,bindSpend,show,refresh};
 })();
