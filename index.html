@@ -2,20 +2,20 @@
 
 <html lang="fr">
 <head>
-<!-- SuiviCalorieApp 27.0.21 -->
+<!-- SuiviCalorieApp 27.0.22 -->
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Suivi quotidien · 27.0.21</title>
-<link rel="stylesheet" href="./css/base/foundation.css?v=27.0.21"/>
-<link rel="stylesheet" href="./css/components/primitives.css?v=27.0.21"/>
-<link rel="stylesheet" href="./css/layout/shell.css?v=27.0.21"/>
-<link rel="stylesheet" href="./css/layout/visibility.css?v=27.0.21"/>
-<link rel="stylesheet" href="./css/components/data-surfaces.css?v=27.0.21"/>
-<link rel="stylesheet" href="./css/components/overlays.css?v=27.0.21"/>
-<link rel="stylesheet" href="./css/screens/diabetes.css?v=27.0.21"/>
-<link rel="stylesheet" href="./css/screens/flowviz.css?v=27.0.21"/>
-<link rel="stylesheet" href="./css/screens/mobile-daily.css?v=27.0.21"/>
-<link rel="stylesheet" href="./css/utils/helpers.css?v=27.0.21"/>
+<title>Suivi quotidien · 27.0.22</title>
+<link rel="stylesheet" href="./css/base/foundation.css?v=27.0.22"/>
+<link rel="stylesheet" href="./css/components/primitives.css?v=27.0.22"/>
+<link rel="stylesheet" href="./css/layout/shell.css?v=27.0.22"/>
+<link rel="stylesheet" href="./css/layout/visibility.css?v=27.0.22"/>
+<link rel="stylesheet" href="./css/components/data-surfaces.css?v=27.0.22"/>
+<link rel="stylesheet" href="./css/components/overlays.css?v=27.0.22"/>
+<link rel="stylesheet" href="./css/screens/diabetes.css?v=27.0.22"/>
+<link rel="stylesheet" href="./css/screens/flowviz.css?v=27.0.22"/>
+<link rel="stylesheet" href="./css/screens/mobile-daily.css?v=27.0.22"/>
+<link rel="stylesheet" href="./css/utils/helpers.css?v=27.0.22"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 </script>
 <meta content="#0b1322" name="theme-color"/>
@@ -23,8 +23,8 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png"/>
 <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png"/>
 <link rel="manifest" href="./manifest.webmanifest"/>
-<link rel="stylesheet" href="./css/suivi.css?v=27.0.21"/>
-<link rel="stylesheet" href="./css/palette.css?v=27.0.21"/>
+<link rel="stylesheet" href="./css/suivi.css?v=27.0.22"/>
+<link rel="stylesheet" href="./css/palette.css?v=27.0.22"/>
 </head>
 <body>
 <!-- Appbar -->
@@ -715,8 +715,14 @@
       </div>
       <div class="quickNavNudgeWrap" data-setup-section="watch">
       <button class="phase2HeroQuickNav__btn phase2HeroQuickNav__btn--settings" data-settings-jump="watch" data-ready="missing" type="button">
-        <strong>Montre</strong>
+        <strong>Ce que tu brûles</strong>
         <span class="phase2HeroQuickNav__state" id="settingsQuickStatusWatch">Montre et kcal · à compléter</span>
+      </button>
+      </div>
+      <div class="quickNavNudgeWrap" data-setup-section="compromise">
+      <button class="phase2HeroQuickNav__btn phase2HeroQuickNav__btn--settings" data-settings-jump="compromise" data-ready="missing" type="button" id="settingsQuickCompromiseBtn">
+        <strong>Ce que tu vises</strong>
+        <span class="phase2HeroQuickNav__state" id="settingsQuickStatusCompromise">Ce que tu vises · requis</span>
       </button>
       </div>
       <div class="quickNavNudgeWrap" data-setup-section="goals">
@@ -727,17 +733,11 @@
       </div>
       <div class="quickNavNudgeWrap" data-onboarding-step="load-seed">
 <button class="phase2HeroQuickNav__btn phase2HeroQuickNav__btn--settings" data-settings-jump="load" data-ready="missing" type="button" id="settingsQuickLoadBtn">
-        <strong>Sport</strong>
+        <strong>Sport *</strong>
         <span class="phase2HeroQuickNav__state" id="settingsQuickStatusLoad">Tes 7 derniers jours · à compléter</span>
       </button>
 <button class="chargeNudgeDot" id="loadSeedNudge" type="button" aria-label="Ouvrir Historique et le calendrier pour compléter les 7 derniers jours" title="Compléter les 7 derniers jours dans l’historique" data-onboarding-visible="0"></button>
 </div>
-      <div class="quickNavNudgeWrap" data-setup-section="compromise">
-      <button class="phase2HeroQuickNav__btn phase2HeroQuickNav__btn--settings" data-settings-jump="compromise" data-ready="missing" type="button" id="settingsQuickCompromiseBtn">
-        <strong>Ce que tu vises</strong>
-        <span class="phase2HeroQuickNav__state" id="settingsQuickStatusCompromise">Ce que tu vises · requis</span>
-      </button>
-      </div>
       </div>
   </div>
 
@@ -756,6 +756,8 @@
   <div class="phase2Grid phase2Grid--settings">
     <div class="phase2MainCol">
       <div class="phase2SettingsGrid phase2SettingsGrid--settingsV2">
+        <!-- v27.0.22 : places ordinateur de « Ce que tu veux voir » et de « Qui utilise l’app » (masquées à 860 px et moins). -->
+        <div class="settingsPcHost" id="settingsModeHost"></div>
 
         <div class="phase2Panel settingsPanel settingsPanel--profile">
           <div class="phase2Panel__head">
@@ -786,6 +788,7 @@
           </div>
           <div class="phase2Slot phase4Slot" id="settingsGoalsSlot"></div>
         </div>
+        <div class="settingsPcHost" id="settingsUsersHost"></div>
 </div>
     </div>
   </div>
@@ -1131,7 +1134,7 @@
 </details>
 
 
-<div style="flex:1 1 100%;min-width:100%">
+<div id="settingsModeBlock" style="flex:1 1 100%;min-width:100%">
   <details class="notice mt-06" open>
     <summary class="noticeTitle">Ce que tu veux voir <span class="muted" style="font-weight:400">— déroule pour choisir</span></summary>
 
@@ -1247,13 +1250,22 @@
             Le chiffre que ta montre t’annonce.
           </div>
 </div>
-<!-- Sport+Expert : référence preset (info) -->
-<div data-um="sport">
+<!-- v27.0.7 : choix du mode de marge, visible comme le pourcentage (Sportif + Expert). v27.0.22 : à côté de la marque, comme sur mobile. -->
+<div class="watchErrModeField" data-um="sport">
+<label>Comment appliquer la marge</label>
+<!-- Sport+Expert : référence preset (info) ; sur mobile, portée sous le titre de la carte -->
+<div data-um="sport" class="watchProfileBlock">
 <label>Marge de sécurité</label>
 <div class="muted mt-015">
-            Pourquoi retenir moins ?
+            <span class="watchProfileText">Pourquoi retenir moins ?</span>
             <span aria-label="Pourquoi retenir moins ?" class="info-dot" id="watchProfileInfo" role="button" tabindex="0">ℹ️</span>
 </div>
+</div>
+<select id="errMode">
+<option value="none">Garder le chiffre tel quel</option>
+<option selected="" value="conservative">Retirer la marge (prudent)</option>
+<option value="optimistic">Ajouter la marge (large)</option>
+</select>
 </div>
 </div>
 <!-- v27.0.13 : sans montre, la journée habituelle fixe l'estimation par défaut -->
@@ -1284,18 +1296,7 @@
           </p>
 </div>
 </div>
-<!-- v27.0.7 : choix du mode de marge, visible comme le pourcentage (Sportif + Expert) -->
-<div class="row" data-um="sport">
-<div>
-<label>Comment appliquer la marge</label>
-<select id="errMode">
-<option value="none">Garder le chiffre tel quel</option>
-<option selected="" value="conservative">Retirer la marge (prudent)</option>
-<option value="optimistic">Ajouter la marge (large)</option>
-</select>
-</div>
-</div>
-<p class="muted m-02-0">
+<p class="muted m-02-0 watchRetainedHint">
         C’est le chiffre retenu qui fixe ta cible du jour.
       </p>
 </div>
@@ -1331,7 +1332,7 @@
      (sans boutons, sans modal)
      ========================================================= -->
 <div class="card panel-subtle uxDecisionCard" id="settingsCompromiseCard">
-  <h2>Ton choix <span aria-label="Informations — niveaux de charge" class="info-dot" role="button" tabindex="0" data-modaltext="Le niveau de charge adapte le compromis. Les seuils complets sont dans le détail expert.">ℹ️</span></h2>
+  <h2><span class="onMobile">Ton choix</span><span class="onPc">Ce que tu vises</span> <span aria-label="Informations — niveaux de charge" class="info-dot" role="button" tabindex="0" data-modaltext="Le niveau de charge adapte le compromis. Les seuils complets sont dans le détail expert.">ℹ️</span></h2>
   <p class="muted">
     Ce que tu cherches, et si ton corps peut suivre en ce moment.
   </p>
@@ -1378,6 +1379,7 @@
      ========================================================= -->
 
 <!-- Régime + objectif -->
+<h2 class="onPc" id="settingsDietTitle">Façon de manger</h2>
 <div class="row settingsRow settingsRow--macros" id="settingsMacrosAnchor">
   <div>
     <label>
@@ -1511,7 +1513,7 @@
     <div class="row mt-04" id="carbGuardBox" style="display:none">
       <div>
         <label>
-          Repères glucides (g/kg/j)
+          <span class="onMobile">Repères glucides (g/kg/j)</span><span class="onPc">Objectif (g/kg/j)</span>
           <span aria-label="Informations sur l’objectif calorique" class="info-dot" data-modaltext="Repère glucidique proposé par preset." role="button" tabindex="0">ℹ️</span>
         </label>
         <select id="carbGoal">
@@ -2715,6 +2717,14 @@ Chaque date est conservée. Pour une même date, les données les plus récentes
       </p>
     </div>
 
+    <!-- v27.0.22 : phrases retirées de Réglages sur ordinateur (elles restent à leur place sur mobile) -->
+    <div class="notice notice--ok mt-06 onPc" id="lexiconWeight">
+      <div class="noticeTitle">Ton poids</div>
+      <p class="muted">
+        Celui de Réglages sert aux calculs. Celui du jour se note dans le Journal, pour suivre l’évolution.
+      </p>
+    </div>
+
     <!-- 🍽️ MACROS & NUTRITION -->
     <div class="notice notice--ok mt-06">
       <div class="noticeTitle">Macros &amp; nutrition</div>
@@ -3087,40 +3097,40 @@ Chaque date est conservée. Pour une même date, les données les plus récentes
 
 
 <!-- Scripts -->
-<script src="./js/app-storage.js?v=27.0.21"></script>
-<script src="./js/viewport.js?v=27.0.21"></script>
-<script src="./js/day-domain.js?v=27.0.21"></script>
-<script src="./js/nutrition-engine.js?v=27.0.21"></script>
-<script src="./js/phase6/phase6-core.js?v=27.0.21"></script>
-<script src="./js/phase6/phase6-boundaries.js?v=27.0.21"></script>
-<script src="./js/phase6/phase6-render.js?v=27.0.21"></script>
-<script src="./js/phase6/phase6-flows.js?v=27.0.21"></script>
-<script src="./js/phase6/phase6-features.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-app-state-navigation.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-storage-days.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-core-runtime.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-profiles-settings.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-meals-body.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-history.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-sport-sleep.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-diabetes.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-watch-ui.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-engine-core.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-app-init.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-shell-observers.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-compat-ui.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-carb-patches.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-compromise-ui.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-training-load-matrix.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-cloud-refresh.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-cloud-sync.js?v=27.0.21"></script>
-<script src="./js/daily-ui.js?v=27.0.21"></script>
-<script src="./js/phase6/phase6-bootstrap.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-mobile-discrete-steppers.js?v=27.0.21"></script>
-<script src="./js/legacy/legacy-playful-tracking.js?v=27.0.21"></script>
-<script src="./js/phase6/phase6-nutriapp-bridge.js?v=27.0.21"></script>
-<script src="./js/phase6/phase6-mobile-daily.js?v=27.0.21"></script>
-<script src="./js/phase6/phase6-meal-suggest.js?v=27.0.21"></script>
+<script src="./js/app-storage.js?v=27.0.22"></script>
+<script src="./js/viewport.js?v=27.0.22"></script>
+<script src="./js/day-domain.js?v=27.0.22"></script>
+<script src="./js/nutrition-engine.js?v=27.0.22"></script>
+<script src="./js/phase6/phase6-core.js?v=27.0.22"></script>
+<script src="./js/phase6/phase6-boundaries.js?v=27.0.22"></script>
+<script src="./js/phase6/phase6-render.js?v=27.0.22"></script>
+<script src="./js/phase6/phase6-flows.js?v=27.0.22"></script>
+<script src="./js/phase6/phase6-features.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-app-state-navigation.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-storage-days.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-core-runtime.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-profiles-settings.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-meals-body.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-history.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-sport-sleep.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-diabetes.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-watch-ui.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-engine-core.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-app-init.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-shell-observers.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-compat-ui.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-carb-patches.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-compromise-ui.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-training-load-matrix.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-cloud-refresh.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-cloud-sync.js?v=27.0.22"></script>
+<script src="./js/daily-ui.js?v=27.0.22"></script>
+<script src="./js/phase6/phase6-bootstrap.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-mobile-discrete-steppers.js?v=27.0.22"></script>
+<script src="./js/legacy/legacy-playful-tracking.js?v=27.0.22"></script>
+<script src="./js/phase6/phase6-nutriapp-bridge.js?v=27.0.22"></script>
+<script src="./js/phase6/phase6-mobile-daily.js?v=27.0.22"></script>
+<script src="./js/phase6/phase6-meal-suggest.js?v=27.0.22"></script>
 <section class="card">
 <h2>Sources</h2>
 <p class="muted" style="margin-top:.4rem">
