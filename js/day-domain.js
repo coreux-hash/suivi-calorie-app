@@ -27,6 +27,17 @@
     const montreAdjusted=raw*factor;
     return {montreAdjusted,targetKcal:montreAdjusted*(pct/100)};
   }
+  /* v27.0.20 (P1-1) : cibles enregistrées d'une journée, à garder telles quelles quand la journée n'est plus celle d'aujourd'hui.
+     Rendues seulement si les quatre sont là et lisibles (cible kcal positive) ; sinon null : rien n'est déduit ni complété. */
+  function keptTargets(day){
+    const d=day||{}, num=k=>typeof d[k]==='number'&&Number.isFinite(d[k]);
+    if(!['targetKcal','targetP','targetC','targetF'].every(num))return null;
+    if(!(d.targetKcal>0)||d.targetP<0||d.targetC<0||d.targetF<0)return null;
+    const out={targetKcal:d.targetKcal,targetP:d.targetP,targetC:d.targetC,targetF:d.targetF};
+    if(num('targetCraw'))out.targetCraw=d.targetCraw;
+    if(num('bmr')&&d.bmr>0)out.bmr=d.bmr;
+    return out;
+  }
   function totals(meals){
     const sum={k:0,p:0,c:0,f:0};
     for(const meal of meals) for(const key of Object.keys(sum)) sum[key]+=Math.max(0,Number(meal[key])||0);
@@ -129,7 +140,7 @@
       spendAvg:mean(spend),eatAvg:mean(eat),defAvg,projWkKg,theoWkKg:projWkKg,realWkKg,
       quality:{days:rows.length,spendDays:spend.length,eatDays:eat.length,weightDays:a.length,previousWeightDays:b.length,paired:paired.length,minPaired:TREND_MIN_PAIRED}};
   }
-  const api=Object.freeze({today,facts,ERR_PCT_MAX,clampErrPct,energy,totals,withTotals,reconcile,windowDays,mealNeedsCheck,trend});
+  const api=Object.freeze({today,facts,ERR_PCT_MAX,clampErrPct,energy,keptTargets,totals,withTotals,reconcile,windowDays,mealNeedsCheck,trend});
   root.DayDomain=api;
   if(typeof module==='object')module.exports=api;
 })(globalThis);
