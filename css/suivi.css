@@ -199,3 +199,92 @@ details>summary::marker{content:""}
 .daysUnreadable p{margin:0;min-width:0}
 .daysUnreadable button{flex:0 0 auto;width:auto;min-height:44px;margin:0}
 @media (min-width:861px){.appbar:has(.daysUnreadable:not([hidden]))~.container{padding-top:calc(var(--appbar-h,72px) + 9px)}}
+
+/* v27.0.22 — Réglages sur ordinateur : même ordre et mêmes intitulés que sur mobile, un seul niveau de cadre.
+   Rien ici ne s'applique à 860 px et moins, sauf le masquage des éléments propres à l'ordinateur. */
+@media(max-width:860px){
+ .onPc,.settingsPcHost{display:none!important}
+ /* « Qui utilise l'app » suit maintenant « Toi » dans le HTML : mêmes marges qu'avant l'échange. */
+ #settingsProfileSlot>.settingsCardInfos.settingsCardInfos{margin-bottom:0}
+ #settingsProfileSlot>.settingsCardUsers.settingsCardUsers{margin-bottom:.9rem}
+}
+@media(min-width:861px){
+ .onMobile{display:none!important}
+ /* Titre et raccourcis sur une ligne ; le statut n'apparaît que s'il manque quelque chose. */
+ .phase2Screen .phase2HeroCard--settings.phase2HeroCard--settings{display:flex!important;align-items:center;gap:18px}
+ .phase2Screen .phase2HeroCard .phase2HeroQuickNav--settings{flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin:0!important;padding:0!important;border:0;background:none;box-shadow:none}
+ .phase2HeroQuickNav--settings>.quickNavNudgeWrap{width:auto;flex:none}
+ .phase2Screen[data-tabsection=settings] .phase2HeroCard .phase2HeroQuickNav--settings .phase2HeroQuickNav__btn--settings{width:auto;min-height:40px!important;padding:7px 14px!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
+ .phase2Screen[data-tabsection=settings] .phase2HeroCard .phase2HeroQuickNav--settings .phase2HeroQuickNav__btn--settings>strong{min-height:0;line-height:1.2}
+ .phase2Screen .phase2HeroCard .phase2HeroQuickNav--settings .phase2HeroQuickNav__btn[data-ready=missing]:not(#settingsQuickLoadBtn)>.phase2HeroQuickNav__state{display:block!important;min-height:0;line-height:1.2;color:var(--attention)!important;opacity:1}
+ .quickStatusName{display:none}
+
+ .phase2Screen[data-tabsection=settings] .phase2SettingsGrid--settingsV2{align-items:stretch}
+ .settingsPcHost{grid-column:1/-1;min-width:0}
+ #settingsModeHost details.notice{margin:0}
+ .settingsPanel--goals>.phase2Panel__head,.settingsPanel :is(.settingsCardInfos,.uxDecisionCard)>p.muted,.settingsPanel--profile .settingsCardInfos>h2,.settingsPanel--profile .phase2Panel__desc,
+ .settingsPanel--watch .card>h2,.settingsPanel--watch .phase2Panel__desc,.settingsPanel--watch :is(.watchOnlyHint,#errPctHint,.watchRetainedHint),
+ #settingsMacrosCard>:is(h2:not(.onPc),p.muted),.uxCarbPanel>.muted>:is(h3,p.muted),.settingsCarbOptionsPanel__note,
+ #settingsMacrosAnchor #goalPct~.muted,#ratioCPExample,#carbAutoBox>.muted,#carbGuardBox .row+.muted{display:none!important}
+ .settingsPanel :is(.settingsCardInfos,#settingsWatchSlot>.card,#settingsMacrosCard,.uxDecisionCard,.uxCarbPanel,.settingsCarbOptionsPanel),#settingsWatchSlot>.card,.settingsPanel .settingsCarbGuardHead,.settingsPanel .settingsCarbGuardToggle{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+ .phase2Screen[data-tabsection=settings] .settingsPanel>.phase2Panel__head{margin-bottom:12px}
+
+ .settingsPanel--profile .settingsRow--infos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 12px}
+ .settingsPanel--profile .row.mt-035{margin:0}
+ .settingsPanel :is(.settingsRow,#settingsWatchSlot .card,#carbGuardBox,#lowCarbBox)>div{min-width:0}
+
+ /* Ce que tu brûles : marque et mode de marge, puis estimation et pourcentage. */
+ #settingsWatchSlot>.card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #settingsWatchSlot>.card>.row{display:contents}
+ #settingsWatchSlot>.card>.dayKindSeg{grid-column:1/-1;margin:0}
+ #settingsWatchSlot .row>div>label{display:flex;align-items:center;min-height:26px;margin:0 0 4px}
+ body:is([data-usemode=sport],[data-usemode=expert]) #settingsWatchSlot .watchErrModeField{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-content:start}
+ .watchErrModeField>.watchProfileBlock{align-self:center;margin:0 0 4px}
+ .watchErrModeField>.watchProfileBlock>.muted{margin:0}
+ .watchErrModeField>.watchProfileBlock :is(label,.watchProfileText){display:none}
+ .watchErrModeField>#errMode{grid-column:1/-1;min-width:0}
+ .is-noWatch .watchErrModeField>.watchProfileBlock{display:none!important}
+
+ /* Ce que tu vises à gauche, Façon de manger à droite. */
+ #settingsMacrosCard{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto auto auto 1fr;gap:12px 32px;align-items:start}
+ #settingsMacrosCard>#settingsCompromiseCard{grid-column:1;grid-row:1/-1;align-self:stretch}
+ #settingsMacrosCard>:not(#settingsCompromiseCard){grid-column:2;min-width:0}
+ #settingsCompromiseCard{position:relative}
+ #settingsCompromiseCard::after{content:"";position:absolute;inset:0 -16px 0 auto;width:1px;background:var(--line)}
+ #settingsMacrosCard>#settingsDietTitle{margin:0;min-height:26px}
+ .phase2Screen[data-tabsection=settings] #settingsMacrosCard :is(.settingsRow--macros,.settingsRow--macrosSecondary,#carbGuardBox,#lowCarbBox){flex-wrap:nowrap;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+ /* Les menus ont la plus grande part : aucun choix n'est coupé. */
+ .phase2Screen[data-tabsection=settings] #settingsMacrosCard #settingsMacrosAnchor{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+ /* Ces deux lignes sont en flex : legacy-compat-ui.js pose leur display. */
+ .phase2Screen[data-tabsection=settings] #settingsMacrosCard :is(#carbGuardBox,#lowCarbBox)>div{flex:2 1 0;min-width:0}
+ .phase2Screen[data-tabsection=settings] #settingsMacrosCard #carbGuardBox{align-items:flex-end}
+ .phase2Screen[data-tabsection=settings] #settingsMacrosCard :is(#carbGuardBox,#lowCarbBox)>div:first-child{flex-grow:5}
+ #settingsMacrosCard :is(.settingsRow--macros,.settingsRow--macrosSecondary){display:grid}
+ #compromiseBox th{width:32%!important}
+ #compromiseBox td ul{padding-left:1.1rem}
+ #settingsMacrosCard .settingsRow--macros>div>label,#carbAutoBox>label,#carbGuardBox>div>label{display:flex;align-items:center;gap:8px;min-height:26px;margin:0 0 4px}
+ .settingsPanel .settingsCarbGuardHead{margin:0 0 10px!important}
+ .settingsPanel .settingsCarbOptionsPanel{margin-top:12px!important}
+
+ /* Qui utilise l'app : une ligne. */
+ #settingsUsersHost .settingsCardUsers{margin:0;padding:14px}
+ #settingsUsersHost .settingsRow--users{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;align-items:end;gap:12px}
+ #settingsUsersHost .settingsRow--users>div{min-width:0}
+ #settingsUsersHost .settingsRow--users button{width:auto;white-space:nowrap}
+ #settingsUsersHost .settingsCardUsers>p{margin:10px 0 0}
+}
+@media(min-width:861px) and (max-width:1200px){
+ /* Entre 861 et 1200 px, les menus aux choix longs prennent toute la largeur. */
+ #settingsMacrosCard{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .phase2Screen[data-tabsection=settings] #settingsMacrosCard :is(#carbGuardBox,#lowCarbBox){flex-wrap:wrap}
+ .phase2Screen[data-tabsection=settings] #settingsMacrosCard :is(#carbGuardBox,#lowCarbBox)>div:first-child{flex-basis:100%}
+ #settingsWatchSlot>.card{grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:12px 10px;align-items:end}
+ .settingsPanel select{padding-left:12px;padding-right:4px}
+ .phase2Screen[data-tabsection=settings] #settingsMacrosCard #settingsMacrosAnchor{grid-template-columns:minmax(0,1fr)}
+}
+/* Sous 981 px, la grille de Réglages passe à une colonne (flowviz.css) : même chose dans ce panneau. */
+@media(min-width:861px) and (max-width:980px){
+ #settingsMacrosCard{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+ #settingsCompromiseCard::after{content:none}
+ #settingsMacrosCard>#settingsCompromiseCard,#settingsMacrosCard>:not(#settingsCompromiseCard){grid-column:1;grid-row:auto}
+}
