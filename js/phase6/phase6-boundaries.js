@@ -63,6 +63,7 @@
 
         if (kind === 'profile-settings') {
           safeCall(originals.loadProfileSettings);
+          global.DailyUI?.bindSpend?.(); // v27.0.21 : la dépense de la journée active, avant tout calcul et tout enregistrement
           if (typeof LegacyBridges.updateDiabetesVisibility === 'function') LegacyBridges.updateDiabetesVisibility();
           AppState.syncProfileSelect(AppState.getActiveProfile());
           return { kind, profileId: AppState.getActiveProfile(), source: 'loadProfileSettings' };
