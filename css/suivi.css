@@ -291,11 +291,11 @@ details>summary::marker{content:""}
 
 /* v27.0.23 — Aujourd'hui sur ordinateur : une valeur, un seul endroit. À 860 px et moins, cet espace est rendu par la surface mobile. */
 @media(min-width:861px){
- .phase2Screen .phase2HeroCard--today.phase2HeroCard--today{display:flex!important;align-items:center;gap:18px}
- .phase2Screen .phase2HeroCard .phase2HeroQuickNav--today{flex:1;display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin:0!important;padding:0!important;border:0;background:none;box-shadow:none}
+ .phase2Screen :is(.phase2HeroCard--today,.phase2HeroCard--journal).phase2HeroCard{display:flex!important;align-items:center;gap:18px}
+ .phase2Screen .phase2HeroCard :is(.phase2HeroQuickNav--today,.phase2HeroQuickNav--journal){flex:1;display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin:0!important;padding:0!important;border:0;background:none;box-shadow:none}
  .phase2HeroQuickNav--today>.quickNavNudgeWrap{width:auto;flex:none}
- .phase2Screen[data-tabsection=today] .phase2HeroCard .phase2HeroQuickNav--today .phase2HeroQuickNav__btn--today{width:auto;min-height:40px!important;padding:7px 14px!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
- .phase2Screen[data-tabsection=today] .phase2HeroCard .phase2HeroQuickNav--today .phase2HeroQuickNav__btn--today>strong{min-height:0;line-height:1.2}
+ .phase2Screen:is([data-tabsection=today],[data-tabsection=journalEntry]) .phase2HeroCard :is(.phase2HeroQuickNav--today,.phase2HeroQuickNav--journal) :is(.phase2HeroQuickNav__btn--today,.phase2HeroQuickNav__btn--journal){width:auto;min-height:40px!important;padding:7px 14px!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
+ .phase2Screen:is([data-tabsection=today],[data-tabsection=journalEntry]) .phase2HeroCard :is(.phase2HeroQuickNav--today,.phase2HeroQuickNav--journal) :is(.phase2HeroQuickNav__btn--today,.phase2HeroQuickNav__btn--journal)>strong{min-height:0;line-height:1.2}
  /* « Jour » et « Le compte » menaient à ce qui est déjà à l'écran. L'astérisque est expliqué dans l'aide « ? ». */
  .phase2HeroQuickNav--today>:is([data-today-jump=reading],[data-today-jump=summary]),.phase2HeroCard--today>.phase2HeroQuickNavNote,
  #todayReadingPanel>.phase2Panel__head .phase2Panel__desc,#todayGoalSummarySlot,
@@ -310,4 +310,26 @@ details>summary::marker{content:""}
  #out .uxResponsiveTable tr>:nth-child(2){display:none}
  #todayMacroExpert .kpis-group{padding:0;border:0;background:none;box-shadow:none}
  body[data-usemode=expert] #todayExpertKpis>.kpis-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+
+/* v27.0.24 — Journal sur ordinateur : un seul niveau de cadre et de titre par bloc. */
+@media(min-width:861px){
+ /* « Repas » menait au premier bloc, déjà à l'écran. */
+ .phase2HeroQuickNav--journal>[data-journal-jump=meals],
+ #journalActivitySlot #sportCard h2,#journalSleepSlot #sleepCard h2,#journalSleepSlot #sleepSummary>.muted,
+ .phase2JournalPanel--metrics>.phase2MicroHead p,#phase3BodyMetricsCard :is(.phase3Divider,.phase3Hint,.tiny),
+ #journalMealsSlot .phase2DietNoteDisclosure>summary::after{display:none!important}
+ #journalSpendSlot{display:contents}
+ #journalMealsSlot>.card,#journalMealsSlot :is(#mealPanelManual,#mealPanelQuick),#phase3BodyMetricsCard,#phase3BodyMetricsCard .accTile{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+ :is(#sportCard,#sleepCard)>.row:first-child{min-height:0}
+ #sportCard>#sportSessionsList,#sleepCard>:is(#sleepSummary,#sleepEmptyNote){margin-top:0!important}
+ .phase2Screen[data-tabsection=journalEntry] #btnSleepDelete{width:36px;min-width:36px;height:36px;padding:0}
+ #journalMealsSlot #mealPanelQuick{padding-top:8px!important}
+ #journalMealsSlot :is(.mealActions,.mealQuickActions){margin-top:6px}
+ .phase2Screen[data-tabsection=journalEntry] :is(#mealPanelManual,#mealPanelQuick)>.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
+ :is(#mealPanelManual,#mealPanelQuick)>.row>div{min-width:0}
+ .phase2Screen[data-tabsection=journalEntry] .phase2Grid--journal{align-items:stretch}
+ /* Poids et composition : une ligne de quatre cases. */
+ #phase3BodyMetricsCard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ #phase3BodyMetricsCard>.phase3MiniGrid{display:contents}
 }
