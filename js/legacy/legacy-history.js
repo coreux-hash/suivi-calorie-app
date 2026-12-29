@@ -154,11 +154,13 @@ function historyV2_renderSidebar(dateStr){
   const side = $("histSideSummary");
   if (!side) return;
 
+  /* v27.0.25 : même écriture que dans la barre du haut (29 déc. 2026). */
+  const dateLabel = dateStr ? (window.DailyUI?.fmt?.(dateStr) || dateStr) : "";
   const d = getDay(dateStr);
   if (!d){
     side.innerHTML = `
       <div class="sideCard">
-        <h3>${escapeHtml(dateStr || "")}</h3>
+        <h3>${escapeHtml(dateLabel)}</h3>
         <div class="muted">Aucune donnée enregistrée pour cette date.</div>
       </div>
     `;
@@ -239,7 +241,7 @@ function historyV2_renderSidebar(dateStr){
   side.innerHTML = `
     <div class="sideCard" data-metric="k">
       <div class="sideTitleRow">
-        <h3 style="margin:0">${escapeHtml(dateStr)}</h3>
+        <h3 style="margin:0">${escapeHtml(dateLabel)}</h3>
         <span class="pill gapReading${delta===0 && DayDomain.facts(d).spend ? " ok" : ""}">
           <span class="mini">${delta==null ? "—" : (delta>0?"+":"") + delta}</span>
           <span class="muted">${delta===0 && DayDomain.facts(d).spend ? "kcal d’écart · cible atteinte" : "kcal d’écart à la cible"}</span>
