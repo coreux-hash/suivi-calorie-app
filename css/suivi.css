@@ -288,3 +288,26 @@ details>summary::marker{content:""}
  #settingsCompromiseCard::after{content:none}
  #settingsMacrosCard>#settingsCompromiseCard,#settingsMacrosCard>:not(#settingsCompromiseCard){grid-column:1;grid-row:auto}
 }
+
+/* v27.0.23 — Aujourd'hui sur ordinateur : une valeur, un seul endroit. À 860 px et moins, cet espace est rendu par la surface mobile. */
+@media(min-width:861px){
+ .phase2Screen .phase2HeroCard--today.phase2HeroCard--today{display:flex!important;align-items:center;gap:18px}
+ .phase2Screen .phase2HeroCard .phase2HeroQuickNav--today{flex:1;display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin:0!important;padding:0!important;border:0;background:none;box-shadow:none}
+ .phase2HeroQuickNav--today>.quickNavNudgeWrap{width:auto;flex:none}
+ .phase2Screen[data-tabsection=today] .phase2HeroCard .phase2HeroQuickNav--today .phase2HeroQuickNav__btn--today{width:auto;min-height:40px!important;padding:7px 14px!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
+ .phase2Screen[data-tabsection=today] .phase2HeroCard .phase2HeroQuickNav--today .phase2HeroQuickNav__btn--today>strong{min-height:0;line-height:1.2}
+ /* « Jour » et « Le compte » menaient à ce qui est déjà à l'écran. L'astérisque est expliqué dans l'aide « ? ». */
+ .phase2HeroQuickNav--today>:is([data-today-jump=reading],[data-today-jump=summary]),.phase2HeroCard--today>.phase2HeroQuickNavNote,
+ #todayReadingPanel>.phase2Panel__head .phase2Panel__desc,#todayGoalSummarySlot,
+ #out>:is(.phase2MicroHead,h2,.panel-subtle,.modeTeaser),#kpis .kpiGoalPct{display:none!important}
+ #todayReadingPanel>.phase2Panel__head{margin-bottom:12px}
+ #todayReadingPanel .phase1PulseCard{min-height:0}
+ .phase2Screen[data-tabsection=today] #todayReadingPanel>.phase1PulseGrid>.phase1PulseCard--goalSummary{display:block}
+ #todayMainSlot>#out{margin:0;padding:0;border:0;background:none;box-shadow:none}
+ /* Les kcal sont dans les trois tuiles : le tableau garde les grammes. */
+ #out .uxResponsiveTable{margin:0 0 12px}
+ #out .uxResponsiveTable table{width:100%}
+ #out .uxResponsiveTable tr>:nth-child(2){display:none}
+ #todayMacroExpert .kpis-group{padding:0;border:0;background:none;box-shadow:none}
+ body[data-usemode=expert] #todayExpertKpis>.kpis-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
