@@ -283,7 +283,7 @@ if (scrollToResults && (activeTab === "goal" || activeTab === "repas")) {
     const groupDiet = document.createElement("div");
     groupDiet.className = "kpis-group kpis-group-diet";
     groupDiet.appendChild(mk("Régime", makeDietBadge(dietMode, goalPct)));
-    groupDiet.appendChild(mk("Cible énergétique (%)", round(goalPct, 0) + "%"));
+    groupDiet.appendChild(mk("Cible énergétique (%)", round(goalPct, 0) + "%", "kpiGoalPct"));
     kpis.appendChild(groupDiet);
 
     // Groupe 2 : Dépenses & cible kcal
@@ -336,6 +336,7 @@ else kpis.appendChild(groupBmr);
   // 8) Remplissage tableaux Résultats (targets / eaten / remaining)
   // ============================================================
   if ($("tK")) $("tK").textContent = round(targetKcal, 0);
+  document.querySelectorAll("[data-day-target]").forEach(x => { x.textContent = round(targetKcal, 0); });
   if ($("tP")) $("tP").textContent = round(targetP, 1);
   if ($("tC")) $("tC").textContent = round(targetC, 1);
 
@@ -378,6 +379,7 @@ else kpis.appendChild(groupBmr);
     if (c) c.value = String(round(remCShow, 1));
     if (f) f.value = String(round(remFShow, 1));
   };
+  document.querySelectorAll("[data-day-remaining]").forEach(x => { x.textContent = round(remKShow, 0); });
   setMini("miniGoal");
   setMini("miniRepas");
 
