@@ -36,6 +36,8 @@
     { selector: '#historyMainPanel', mobile: 'mobileDailyHistoryMainSlot', desktop: '.phase2Grid--history .phase2MainCol' },
     { selector: '#historyDiabPanel', mobile: 'mobileDailyHistoryDiabSlot', desktop: '#historyArchiveDiabHost' },
     { selector: '#playfulBadgesPanel', mobile: 'mobileDailyHistoryPlayfulSlot', desktop: '#historyArchiveBadgesHost' },
+    /* v27.0.22 : « Qui utilise l'app » en bas de Réglages sur ordinateur, dans l'étape « Toi » sur mobile. */
+    { selector: '.settingsCardUsers', mobile: 'settingsProfileSlot', desktop: '#settingsUsersHost' },
     { selector: '.phase2Grid--settings', mobile: 'mobileDailySettingsSlot', desktop: '.phase2Screen[data-tabsection="settings"]' }
   ];
 
@@ -107,7 +109,8 @@
       if (errModeField && watchBrandRow && moveForMobile(errModeField, watchBrandRow, 'errMode')) {
         setMobileUseMode(errModeField, 'sport'); /* v27.0.7 : comme le pourcentage */
         errModeField.classList.add('mobileWatchErrMode');
-        errModeRow?.classList.add('mobileWatchEmptyRow');
+        /* v27.0.22 : le champ est déjà dans la ligne de « Ta montre » ; cette ligne n'est pas vide. */
+        if (errModeRow !== watchBrandRow) errModeRow?.classList.add('mobileWatchEmptyRow');
       }
       return;
     }
