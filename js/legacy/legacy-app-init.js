@@ -251,16 +251,16 @@ function phase6SyncSettingsAccessUi(){
   if (quickCompromise) quickCompromise.setAttribute('data-ready', compromise.ready ? 'ready' : 'missing');
   if (quickProfileLabel) quickProfileLabel.innerHTML = profile.ready
     ? 'Toi · <strong>prêt</strong>'
-    : `Toi · ${profile.completeCount}/${profile.totalCount} requis`;
+    : `<i class="quickStatusName">Toi · </i>${profile.completeCount}/${profile.totalCount} requis`;
   if (quickWatchLabel) quickWatchLabel.innerHTML = watch.ready
     ? 'Montre et kcal · <strong>prêt</strong>'
-    : `Montre et kcal · ${watch.completeCount}/${watch.totalCount} requis`;
+    : `<i class="quickStatusName">Montre et kcal · </i>${watch.completeCount}/${watch.totalCount} requis`;
   if (quickGoalsLabel) quickGoalsLabel.innerHTML = goals.ready
     ? 'Façon de manger · <strong>prêt</strong>'
-    : 'Façon de manger · requis';
+    : '<i class="quickStatusName">Façon de manger · </i>requis';
   if (quickCompromiseLabel) quickCompromiseLabel.innerHTML = compromise.ready
     ? 'Ce que tu vises · <strong>prêt</strong>'
-    : 'Ce que tu vises · requis';
+    : '<i class="quickStatusName">Ce que tu vises · </i>requis';
   phase6SyncSetupNudgeUi({ setup });
 }
 function phase6MaybeOpenTermsGateOnLockedApp(){

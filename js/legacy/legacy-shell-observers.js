@@ -816,7 +816,7 @@ function phaseEllipsisTapText(el){
     return (el.options?.[el.selectedIndex]?.textContent || '').replace(/\s+/g, ' ').trim();
   }
   const node = phaseEllipsisTapContentNode(el);
-  return (node?.textContent || '').replace(/\s+/g, ' ').trim();
+  return (node?.innerText || '').replace(/\s+/g, ' ').trim(); /* v27.0.22 : texte affiché seulement (libellés mobile / ordinateur) */
 }
 function phaseEllipsisTapIsTruncated(el){
   if (!el) return false;

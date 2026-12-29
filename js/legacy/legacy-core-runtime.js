@@ -386,6 +386,9 @@ function initPhase0Shell(){
 
   phase0MoveChildren('section[data-tabsection="welcome"]', 'settingsWelcomeSlot');
   phase0MoveChildren('section[data-tabsection="dash"]', 'settingsProfileSlot');
+  /* v27.0.22 : places ordinateur ; phase6-mobile-daily.js les porte sur mobile. */
+  phase0MoveNode('#settingsModeBlock', 'settingsModeHost');
+  phase0MoveNode('.settingsCardUsers', 'settingsUsersHost');
   phase0MoveChildren('section[data-tabsection="goal"]', 'settingsGoalsSlot');
   phase0MoveChildren('section[data-tabsection="repas"]', 'journalMealsSlot');
   phase0MoveChildren('section[data-tabsection="synth"]', 'todayMainSlot');
