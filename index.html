@@ -2,20 +2,20 @@
 
 <html lang="fr">
 <head>
-<!-- SuiviCalorieApp 27.0.23 -->
+<!-- SuiviCalorieApp 27.0.24 -->
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Suivi quotidien · 27.0.23</title>
-<link rel="stylesheet" href="./css/base/foundation.css?v=27.0.23"/>
-<link rel="stylesheet" href="./css/components/primitives.css?v=27.0.23"/>
-<link rel="stylesheet" href="./css/layout/shell.css?v=27.0.23"/>
-<link rel="stylesheet" href="./css/layout/visibility.css?v=27.0.23"/>
-<link rel="stylesheet" href="./css/components/data-surfaces.css?v=27.0.23"/>
-<link rel="stylesheet" href="./css/components/overlays.css?v=27.0.23"/>
-<link rel="stylesheet" href="./css/screens/diabetes.css?v=27.0.23"/>
-<link rel="stylesheet" href="./css/screens/flowviz.css?v=27.0.23"/>
-<link rel="stylesheet" href="./css/screens/mobile-daily.css?v=27.0.23"/>
-<link rel="stylesheet" href="./css/utils/helpers.css?v=27.0.23"/>
+<title>Suivi quotidien · 27.0.24</title>
+<link rel="stylesheet" href="./css/base/foundation.css?v=27.0.24"/>
+<link rel="stylesheet" href="./css/components/primitives.css?v=27.0.24"/>
+<link rel="stylesheet" href="./css/layout/shell.css?v=27.0.24"/>
+<link rel="stylesheet" href="./css/layout/visibility.css?v=27.0.24"/>
+<link rel="stylesheet" href="./css/components/data-surfaces.css?v=27.0.24"/>
+<link rel="stylesheet" href="./css/components/overlays.css?v=27.0.24"/>
+<link rel="stylesheet" href="./css/screens/diabetes.css?v=27.0.24"/>
+<link rel="stylesheet" href="./css/screens/flowviz.css?v=27.0.24"/>
+<link rel="stylesheet" href="./css/screens/mobile-daily.css?v=27.0.24"/>
+<link rel="stylesheet" href="./css/utils/helpers.css?v=27.0.24"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 </script>
 <meta content="#0b1322" name="theme-color"/>
@@ -23,8 +23,8 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png"/>
 <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png"/>
 <link rel="manifest" href="./manifest.webmanifest"/>
-<link rel="stylesheet" href="./css/suivi.css?v=27.0.23"/>
-<link rel="stylesheet" href="./css/palette.css?v=27.0.23"/>
+<link rel="stylesheet" href="./css/suivi.css?v=27.0.24"/>
+<link rel="stylesheet" href="./css/palette.css?v=27.0.24"/>
 </head>
 <body>
 <!-- Appbar -->
@@ -451,11 +451,11 @@
     <div class="playfulMissions playfulMissions--compact" id="playfulJournalMissions"></div>
   </div>
 
-  <div class="spendHost" id="journalSpend">          <div class="phase1PulseCard phase1PulseCard--spendEdit">
+  <div class="spendHost" id="journalSpend"><div id="journalSpendSlot"><div class="phase1PulseCard phase1PulseCard--spendEdit">
             <div class="phase1PulseLabel"><label for="todaySpendEdit">Dépense du jour (kcal)</label></div>
             <input class="phase1PulseValueInput" id="todaySpendEdit" type="number" min="1" step="1" inputmode="numeric" placeholder="ex: 2600" aria-label="Ajuster ce que tu brûles aujourd’hui"/>
             <div class="phase1PulseMeta">L’app retient : <span id="p1TodaySpend">—</span> · pour cette date</div>
-          </div>
+          </div></div>
 <button id="desktopConfirm" type="button">Confirmer la dépense</button></div>
   <div class="phase2Grid phase2Grid--journal">
     <div class="phase2Panel phase2JournalPanel phase2JournalPanel--meals">
@@ -758,7 +758,7 @@
   <div class="phase2Grid phase2Grid--settings">
     <div class="phase2MainCol">
       <div class="phase2SettingsGrid phase2SettingsGrid--settingsV2">
-        <!-- v27.0.23 : places ordinateur de « Ce que tu veux voir » et de « Qui utilise l’app » (masquées à 860 px et moins). -->
+        <!-- v27.0.24 : places ordinateur de « Ce que tu veux voir » et de « Qui utilise l’app » (masquées à 860 px et moins). -->
         <div class="settingsPcHost" id="settingsModeHost"></div>
 
         <div class="phase2Panel settingsPanel settingsPanel--profile">
@@ -1252,7 +1252,7 @@
             Le chiffre que ta montre t’annonce.
           </div>
 </div>
-<!-- v27.0.7 : choix du mode de marge, visible comme le pourcentage (Sportif + Expert). v27.0.23 : à côté de la marque, comme sur mobile. -->
+<!-- v27.0.7 : choix du mode de marge, visible comme le pourcentage (Sportif + Expert). v27.0.24 : à côté de la marque, comme sur mobile. -->
 <div class="watchErrModeField" data-um="sport">
 <label>Comment appliquer la marge</label>
 <!-- Sport+Expert : référence preset (info) ; sur mobile, portée sous le titre de la carte -->
@@ -1689,12 +1689,6 @@
 
 <div class="card">
 <div class="phase2MealCardTitleRow"><h2>Repas du jour</h2></div>
-<details class="phase2DietNoteDisclosure mt-02">
-<summary class="phase2DietNoteDisclosure__summary">D’où viennent tes cibles</summary>
-<div class="phase2DietNoteDisclosure__body"><p class="muted" id="dietNote">
-      Type de régime = valeurs de départ. Si tu modifies la cible énergétique, les protéines ou les lipides, l’app bascule en “Personnalisé”.
-    </p></div>
-</details>
 
 <!-- Mode d'encodage (Manuel / Rapide) -->
 <div class="row phase2MealModeRow" style="align-items:center; justify-content:space-between; gap:12px; margin-top:.2rem" role="tablist" aria-label="Façon de noter le repas">
@@ -1783,6 +1777,12 @@
 <div class="row" style="justify-content:flex-end; margin-top:.35rem">
   <button class="btn-danger btn-ghost" id="btnClearMeals" type="button" hidden>Vider les repas</button>
 </div>
+<details class="phase2DietNoteDisclosure mt-02">
+<summary class="phase2DietNoteDisclosure__summary">D’où viennent tes cibles</summary>
+<div class="phase2DietNoteDisclosure__body"><p class="muted" id="dietNote">
+      Type de régime = valeurs de départ. Si tu modifies la cible énergétique, les protéines ou les lipides, l’app bascule en “Personnalisé”.
+    </p></div>
+</details>
 </div><!-- /card Repas -->
 
 <!-- ✅ Mini synthèse (lecture rapide) — Repas
@@ -2719,7 +2719,7 @@ Chaque date est conservée. Pour une même date, les données les plus récentes
       </p>
     </div>
 
-    <!-- v27.0.23 : phrases retirées de Réglages sur ordinateur (elles restent à leur place sur mobile) -->
+    <!-- v27.0.24 : phrases retirées de Réglages sur ordinateur (elles restent à leur place sur mobile) -->
     <div class="notice notice--ok mt-06 onPc" id="lexiconWeight">
       <div class="noticeTitle">Ton poids</div>
       <p class="muted">
@@ -3099,40 +3099,40 @@ Chaque date est conservée. Pour une même date, les données les plus récentes
 
 
 <!-- Scripts -->
-<script src="./js/app-storage.js?v=27.0.23"></script>
-<script src="./js/viewport.js?v=27.0.23"></script>
-<script src="./js/day-domain.js?v=27.0.23"></script>
-<script src="./js/nutrition-engine.js?v=27.0.23"></script>
-<script src="./js/phase6/phase6-core.js?v=27.0.23"></script>
-<script src="./js/phase6/phase6-boundaries.js?v=27.0.23"></script>
-<script src="./js/phase6/phase6-render.js?v=27.0.23"></script>
-<script src="./js/phase6/phase6-flows.js?v=27.0.23"></script>
-<script src="./js/phase6/phase6-features.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-app-state-navigation.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-storage-days.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-core-runtime.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-profiles-settings.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-meals-body.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-history.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-sport-sleep.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-diabetes.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-watch-ui.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-engine-core.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-app-init.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-shell-observers.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-compat-ui.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-carb-patches.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-compromise-ui.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-training-load-matrix.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-cloud-refresh.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-cloud-sync.js?v=27.0.23"></script>
-<script src="./js/daily-ui.js?v=27.0.23"></script>
-<script src="./js/phase6/phase6-bootstrap.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-mobile-discrete-steppers.js?v=27.0.23"></script>
-<script src="./js/legacy/legacy-playful-tracking.js?v=27.0.23"></script>
-<script src="./js/phase6/phase6-nutriapp-bridge.js?v=27.0.23"></script>
-<script src="./js/phase6/phase6-mobile-daily.js?v=27.0.23"></script>
-<script src="./js/phase6/phase6-meal-suggest.js?v=27.0.23"></script>
+<script src="./js/app-storage.js?v=27.0.24"></script>
+<script src="./js/viewport.js?v=27.0.24"></script>
+<script src="./js/day-domain.js?v=27.0.24"></script>
+<script src="./js/nutrition-engine.js?v=27.0.24"></script>
+<script src="./js/phase6/phase6-core.js?v=27.0.24"></script>
+<script src="./js/phase6/phase6-boundaries.js?v=27.0.24"></script>
+<script src="./js/phase6/phase6-render.js?v=27.0.24"></script>
+<script src="./js/phase6/phase6-flows.js?v=27.0.24"></script>
+<script src="./js/phase6/phase6-features.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-app-state-navigation.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-storage-days.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-core-runtime.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-profiles-settings.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-meals-body.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-history.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-sport-sleep.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-diabetes.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-watch-ui.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-engine-core.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-app-init.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-shell-observers.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-compat-ui.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-carb-patches.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-compromise-ui.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-training-load-matrix.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-cloud-refresh.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-cloud-sync.js?v=27.0.24"></script>
+<script src="./js/daily-ui.js?v=27.0.24"></script>
+<script src="./js/phase6/phase6-bootstrap.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-mobile-discrete-steppers.js?v=27.0.24"></script>
+<script src="./js/legacy/legacy-playful-tracking.js?v=27.0.24"></script>
+<script src="./js/phase6/phase6-nutriapp-bridge.js?v=27.0.24"></script>
+<script src="./js/phase6/phase6-mobile-daily.js?v=27.0.24"></script>
+<script src="./js/phase6/phase6-meal-suggest.js?v=27.0.24"></script>
 <section class="card">
 <h2>Sources</h2>
 <p class="muted" style="margin-top:.4rem">
