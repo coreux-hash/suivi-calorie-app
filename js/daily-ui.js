@@ -140,5 +140,5 @@ window.DailyUI=(()=>{
     setTimeout(place,400);
   }
   document.addEventListener('DOMContentLoaded',()=>setTimeout(start,180));
-  return {enter,bindDay,bindSpend,show,refresh};
+  return {enter,bindDay,bindSpend,show,refresh,fmt};
 })();
